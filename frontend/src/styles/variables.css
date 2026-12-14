@@ -1,0 +1,21 @@
+:root {
+  --aureus-navy-950: #000105;
+  --aureus-navy-900: #0b1c30;
+  --aureus-navy-850: #0b1b3a;
+  --aureus-gold-200: #ffdf9e;
+  --aureus-gold-300: #fdd275;
+  --aureus-gold-500: #d4af5a;
+  --aureus-gold-700: #795902;
+  --aureus-gold-950: #261a00;
+  --aureus-surface-50: #f8f9ff;
+  --aureus-surface-100: #f7f8fc;
+  --aureus-surface-200: #eff4ff;
+  --aureus-surface-300: #dce9ff;
+  --aureus-ink-900: #45464e;
+  --aureus-ink-500: #7684a8;
+  --aureus-border-subtle: #c5c6cf;
+  --aureus-success-600: #16a37f;
+  --aureus-warning-500: #f59e0b;
+  --aureus-danger-700: #ba1a1a;
+  --aureus-danger-500: #e5484d;
+}
