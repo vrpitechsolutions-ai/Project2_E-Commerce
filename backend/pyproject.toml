@@ -1,0 +1,23 @@
+# Package metadata and dependency configuration for the modular e-commerce backend.
+[project]
+name = "aura-luxe-ecommerce-backend"
+version = "0.1.0"
+description = "Modular FastAPI + SQLAlchemy backend for Aura Luxe E-Commerce & Fintech"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.32.0,<1.0.0",
+    "sqlalchemy[asyncio]>=2.0.35,<3.0.0",
+    "alembic>=1.14.0,<2.0.0",
+    "pydantic-settings>=2.6.0,<3.0.0",
+    "python-jose[cryptography]>=3.3.0,<4.0.0",
+    "passlib[bcrypt]>=1.7.4,<2.0.0",
+    "email-validator>=2.2.0,<3.0.0",
+    "aiosqlite>=0.20.0,<1.0.0",
+]
+
+# Configure pytest so test discovery runs cleanly from e-commerce/backend
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["app/modules", "tests"]
+asyncio_mode = "auto"
