@@ -2,12 +2,13 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
-import Button from "@/components/ui/Button";
-import Field from "@/components/ui/Field";
-import FormError from "@/components/ui/FormError";
-import PasswordInput from "@/components/ui/PasswordInput";
-import { ROUTES } from "@/utils/constants";
-import { parseIdentifier } from "@/utils/validators";
+import Button from "../../../components/ui/Button";
+import Field from "../../../components/ui/Field";
+import FormError from "../../../components/ui/FormError";
+import PasswordInput from "../../../components/ui/PasswordInput";
+import type { IdentifierValue } from "../../../types/common.types";
+import { ROUTES } from "../../../utils/constants";
+import { emptyIdentifier, getFieldErrors, toIdentifier } from "../../../utils/validators";
 import { useAuth } from "../hooks/useAuth";
 import { loginSchema } from "../schemas/authSchema";
 import IdentifierInput from "./IdentifierInput";
@@ -15,57 +16,103 @@ import SocialButtons from "./SocialButtons";
 
 export default function LoginForm() {
   const { login } = useAuth();
-  const [identifier, setIdentifier] = useState("");
+  const [identifier, setIdentifier] = useState<IdentifierValue>(emptyIdentifier);
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isOtpMode, setIsOtpMode] = useState(false);
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError("");
     login.reset();
 
-    const result = loginSchema.safeParse({ identifier, password });
-    const id = parseIdentifier(identifier);
-    if (!result.success || !id) return setError(result.error?.issues[0].message ?? "");
+    const id = toIdentifier(identifier);
 
+
+    if (isOtpMode) {
+      if (!id) {
+        setErrors({ identifier: "Please enter a valid mobile number or email" });
+        return;
+      }
+      setErrors({});
+      // TODO: Call your sendOtp mutation here, e.g., sendOtp.mutate(id)
+      console.log("Sending OTP to:", id);
+      return;
+    }
+
+    // Standard Password validation & login
+    const result = loginSchema.safeParse({ identifier, password });
+    if (!result.success || !id) {
+      setErrors(result.success ? {} : getFieldErrors(result.error));
+      return;
+    }
+
+    setErrors({});
     login.mutate({ ...id, password }); // TODO: redirect once a post-login page exists
   }
 
   return (
     <form onSubmit={onSubmit} className="space-y-3" noValidate>
-      <Field label="Mobile number or email address">
-        <IdentifierInput value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
-      </Field>
-
-      <div className="text-right">
-        <button type="button" className="text-sm font-medium text-gold-700 hover:underline">
-          Log in with One-Time Password (OTP) instead
-        </button>
-      </div>
-
-      <Field
-        label="Password"
-        aside={
-          <Link to={ROUTES.forgotPassword} className="text-base font-medium text-slate-700 hover:underline">
-            Forgot password?
-          </Link>
-        }
-      >
-        <PasswordInput
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
+      <Field label="Mobile number or email address" error={errors.identifier}>
+        <IdentifierInput
+          value={identifier}
+          onChange={(v) => {
+            setIdentifier(v);
+            setErrors((er) => ({ ...er, identifier: "" }));
+          }}
         />
       </Field>
 
-      <FormError message={error || login.error?.message} />
+
+      <div className="text-right">
+        <button
+          type="button"
+          onClick={() => {
+            setIsOtpMode((prev) => !prev);
+            setErrors({});
+          }}
+          className="text-base font-medium text-gold-700 hover:underline"
+        >
+          {isOtpMode ? "Log in with Password instead?" : "Log in with OTP instead?"}
+        </button>
+      </div>
+
+
+      {!isOtpMode && (
+        <Field
+          label="Password"
+          error={errors.password}
+          aside={
+            <Link to={ROUTES.forgotPassword} className="text-base font-medium text-slate-700 hover:underline">
+              Forgot password?
+            </Link>
+          }
+        >
+          <PasswordInput
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setErrors((er) => ({ ...er, password: "" }));
+            }}
+            autoComplete="current-password"
+          />
+        </Field>
+      )}
+
+      <FormError message={login.error?.message} />
       {login.isSuccess && (
         <p role="status" className="text-emerald-700">Signed in successfully.</p>
       )}
 
+      {/* 5. Update the submit button text dynamically */}
       <div className="pt-4">
         <Button type="submit" disabled={login.isPending}>
-          {login.isPending ? "Signing in..." : <>Continue <ArrowRight className="h-5 w-5" /></>}
+          {isOtpMode ? (
+            <>Send OTP <ArrowRight className="h-5 w-5" /></>
+          ) : login.isPending ? (
+            "Signing in..."
+          ) : (
+            <>Continue <ArrowRight className="h-5 w-5" /></>
+          )}
         </Button>
       </div>
 

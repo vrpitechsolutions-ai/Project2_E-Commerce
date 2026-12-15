@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
+import FieldError from "./FieldError";
 
 interface FieldProps {
   label: string;
   aside?: ReactNode;
+  error?: string;
   children: ReactNode;
 }
 
-export default function Field({ label, aside, children }: FieldProps) {
+export default function Field({ label, aside, error, children }: FieldProps) {
   return (
     <div>
       <div className="mb-2.5 flex items-center justify-between">
@@ -14,6 +16,7 @@ export default function Field({ label, aside, children }: FieldProps) {
         {aside}
       </div>
       {children}
+      <FieldError message={error} />
     </div>
   );
 }

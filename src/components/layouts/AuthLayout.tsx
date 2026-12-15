@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
+import Footer from "@/components/common/Footer";
+import Header from "@/components/common/Header";
 import HeroPanel from "./HeroPanel";
 import { ROUTES } from "@/utils/constants";
 
@@ -11,7 +13,7 @@ interface AuthLayoutProps {
   children: ReactNode;
 }
 
-//updating auth layout
+
 export default function AuthLayout({ active, title, subtitle, children }: AuthLayoutProps) {
   const tab = (key: AuthLayoutProps["active"], label: string, href: string) => (
     <Link
@@ -25,8 +27,9 @@ export default function AuthLayout({ active, title, subtitle, children }: AuthLa
   );
 
   return (
-    <>
-    <main className="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
+    <div className="flex min-h-dvh flex-col">
+    <Header />
+    <main className="grid flex-1 grid-cols-1 lg:grid-cols-2">
       <HeroPanel />
      
      <section className="flex items-center justify-center px-4 py-10 sm:px-8">
@@ -55,13 +58,13 @@ export default function AuthLayout({ active, title, subtitle, children }: AuthLa
 
 {/* Footer navigation */}
 <div className="mt-4 flex flex-wrap justify-center gap-3 text-sm sm:text-base">
-  <Link to="/terms" className="transition hover:text-ink">
+  <Link to={ROUTES.terms} className="transition hover:text-ink">
     Terms of Service
   </Link>
 
   <span>•</span>
 
-  <Link to="/privacy" className="transition hover:text-ink">
+  <Link to={ROUTES.privacy} className="transition hover:text-ink">
     Privacy Policy
   </Link>
 </div>
@@ -72,8 +75,8 @@ export default function AuthLayout({ active, title, subtitle, children }: AuthLa
         </div>
       </section>
     </main>
-
-    </>
+    <Footer />
+    </div>
   );
 }
 
