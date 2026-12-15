@@ -1,0 +1,33 @@
+import cors from "cors";
+import express from "express";
+import helmet from "helmet";
+import swaggerUi from "swagger-ui-express";
+import { apiRouter } from "./api/router";
+import { settings } from "./core/config";
+import { errorHandler } from "./core/exceptions";
+import { openApiSpec } from "./core/openapi";
+
+export function createApp() {
+  const app = express();
+
+  app.use(helmet({ contentSecurityPolicy: false }));
+  app.use(
+    cors({
+      origin: settings.CORS_ORIGIN_LIST,
+      credentials: true,
+    })
+  );
+  app.use(express.json());
+
+  app.get("/openapi.json", (_req, res) => {
+    res.json(openApiSpec);
+  });
+  app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
+
+  app.use("/api", apiRouter);
+  app.use(errorHandler);
+
+  return app;
+}
+
+export const app = createApp();
