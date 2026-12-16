@@ -1,40 +1,30 @@
+import "dotenv/config";
 import { execSync } from "node:child_process";
-import fs from "node:fs";
-import path from "node:path";
 import { afterAll, beforeAll } from "vitest";
 
-const testDbPath = path.resolve(process.cwd(), "prisma", "test.db");
+const envDbUrl = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
+const testDatabaseUrl =
+  envDbUrl && /^postgres(ql)?:\/\//.test(envDbUrl)
+    ? envDbUrl
+    : "postgresql://postgres@127.0.0.1:15432/aura_luxe_test?schema=public";
 
-// Set env vars BEFORE any dynamic import of ../src/db/client so Prisma binds to test.db
+// Set env vars BEFORE any dynamic import of ../src/config/database.config so Prisma binds to the test DB
 process.env.ENVIRONMENT = "test";
-process.env.DATABASE_URL = `file:${testDbPath}`;
-
-function safeRemoveTestDb(): void {
-  for (const suffix of ["", "-journal", "-wal", "-shm"]) {
-    const filePath = `${testDbPath}${suffix}`;
-    try {
-      if (fs.existsSync(filePath)) {
-        fs.unlinkSync(filePath);
-      }
-    } catch {
-      // Ignore transient Windows file-lock errors during cleanup
-    }
-  }
-}
+process.env.DATABASE_URL = testDatabaseUrl;
 
 beforeAll(async () => {
-  safeRemoveTestDb();
   execSync("npx prisma migrate deploy", {
     stdio: "inherit",
-    env: { ...process.env, DATABASE_URL: `file:${testDbPath}` },
+    env: { ...process.env, DATABASE_URL: testDatabaseUrl },
   });
-  const { seedDatabase } = await import("../src/db/seed");
-  const { prisma } = await import("../src/db/client");
+  const { prisma, seedDatabase } = await import("../src/config/database.config");
+  await prisma.$executeRawUnsafe(
+    'TRUNCATE TABLE "audit_logs", "login_attempts", "otp_codes", "password_resets", "sessions", "user_accounts", "roles", "kyc_tiers", "membership_tiers" RESTART IDENTITY CASCADE;'
+  );
   await seedDatabase(prisma);
 });
 
 afterAll(async () => {
-  const { prisma } = await import("../src/db/client");
+  const { prisma } = await import("../src/config/database.config");
   await prisma.$disconnect();
-  safeRemoveTestDb();
 });
