@@ -13,8 +13,7 @@ export const loginSchema = z.object({
 
 export const ssoLoginSchema = z.object({
   provider: z.enum(["google", "apple"]),
-  email: z.string().trim().email().transform((v) => v.toLowerCase()),
-  full_name: z.string().trim().min(2).max(120).default("Sovereign Patron"),
+  id_token: z.string().trim().min(1),
 });
 
 export const refreshTokenSchema = z.object({

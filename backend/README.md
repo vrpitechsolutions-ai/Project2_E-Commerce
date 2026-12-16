@@ -64,7 +64,7 @@ Base URL: `http://127.0.0.1:8000/api/v1`
 | `GET` | `/health` | Public | — | `200` `{"status": "ok"}` |
 | `POST` | `/auth/register` | Public | `full_name`, `email`, `password` (min 8 chars) | `201` `TokenResponse`, `409` duplicate email, `422` validation error |
 | `POST` | `/auth/login` | Public | `email`, `password` | `200` `TokenResponse`, `401` invalid credentials, `422` validation error |
-| `POST` | `/auth/sso` | Public | `provider` (`"google"` \| `"apple"`), `email`, `full_name` | `200` `TokenResponse`, `422` unsupported provider |
+| `POST` | `/auth/sso` | Public | `provider` (`"google"` \| `"apple"`), `id_token` | `200` `TokenResponse`, `401` invalid SSO token, `422` unsupported provider |
 | `POST` | `/auth/refresh` | Public | `refresh_token` | `200` `TokenResponse`, `401` invalid/non-refresh token |
 | `GET` | `/auth/me` | Bearer JWT | `Authorization: Bearer <access_token>` | `200` `UserSummary`, `401` missing/invalid/non-access token |
 

@@ -33,11 +33,10 @@ export const openApiSpec = {
       },
       SsoLoginRequest: {
         type: "object",
-        required: ["provider", "email"],
+        required: ["provider", "id_token"],
         properties: {
           provider: { type: "string", enum: ["google", "apple"], example: "google" },
-          email: { type: "string", format: "email", example: "user@example.com" },
-          full_name: { type: "string", example: "Sovereign Patron" },
+          id_token: { type: "string", example: "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..." },
         },
       },
       RefreshTokenRequest: {
@@ -74,7 +73,10 @@ export const openApiSpec = {
           content: { "application/json": { schema: { $ref: "#/components/schemas/RegisterRequest" } } },
         },
         responses: {
-          "201": { description: "Successful Response" },
+          "201": {
+            description: "Successful Response",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/TokenResponse" } } },
+          },
           "409": { description: "Email is already registered." },
           "422": { description: "Validation Error" },
         },
@@ -89,7 +91,10 @@ export const openApiSpec = {
           content: { "application/json": { schema: { $ref: "#/components/schemas/LoginRequest" } } },
         },
         responses: {
-          "200": { description: "Successful Response" },
+          "200": {
+            description: "Successful Response",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/TokenResponse" } } },
+          },
           "401": { description: "Invalid email or password." },
           "422": { description: "Validation Error" },
         },
@@ -104,7 +109,11 @@ export const openApiSpec = {
           content: { "application/json": { schema: { $ref: "#/components/schemas/SsoLoginRequest" } } },
         },
         responses: {
-          "200": { description: "Successful Response" },
+          "200": {
+            description: "Successful Response",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/TokenResponse" } } },
+          },
+          "401": { description: "Invalid or expired SSO token." },
           "422": { description: "Validation Error" },
         },
       },
@@ -118,7 +127,10 @@ export const openApiSpec = {
           content: { "application/json": { schema: { $ref: "#/components/schemas/RefreshTokenRequest" } } },
         },
         responses: {
-          "200": { description: "Successful Response" },
+          "200": {
+            description: "Successful Response",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/TokenResponse" } } },
+          },
           "401": { description: "Invalid refresh token." },
         },
       },

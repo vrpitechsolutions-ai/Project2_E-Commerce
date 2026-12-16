@@ -1,8 +1,14 @@
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { app } from "../../app";
+import { UnauthorizedError } from "../../core/exceptions";
+import * as security from "../../core/security";
 
 describe("Auth module", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("registers, logs in, refreshes, and fetches /me", async () => {
     const reg = await request(app).post("/api/v1/auth/register").send({
       full_name: "Kiran Shivu",
@@ -60,26 +66,38 @@ describe("Auth module", () => {
     expect(badLogin.status).toBe(401);
   });
 
-  it("supports seeded admin login, SSO, and validation", async () => {
+  it("supports seeded admin login, verified SSO id_token, and validation", async () => {
     const seeded = await request(app).post("/api/v1/auth/login").send({
       email: "client@auraluxe.com",
       password: "StrongPassword123",
     });
     expect(seeded.status).toBe(200);
 
+    vi.spyOn(security, "verifySsoIdToken").mockResolvedValueOnce({
+      email: "sso.patron@auraluxe.com",
+    });
+
     const ssoOk = await request(app).post("/api/v1/auth/sso").send({
       provider: "google",
-      email: "sso.patron@auraluxe.com",
-      full_name: "SSO Patron",
+      id_token: "mock-valid-google-id-token",
     });
     expect(ssoOk.status).toBe(200);
     expect(ssoOk.body.access_token).toBeTruthy();
 
-    const ssoBad = await request(app).post("/api/v1/auth/sso").send({
-      provider: "unknown",
-      email: "sso.patron@auraluxe.com",
+    vi.spyOn(security, "verifySsoIdToken").mockRejectedValueOnce(
+      new UnauthorizedError("Invalid Google ID token.")
+    );
+    const ssoInvalidToken = await request(app).post("/api/v1/auth/sso").send({
+      provider: "google",
+      id_token: "forged-token",
     });
-    expect(ssoBad.status).toBe(422);
+    expect(ssoInvalidToken.status).toBe(401);
+
+    const ssoBadProvider = await request(app).post("/api/v1/auth/sso").send({
+      provider: "unknown",
+      id_token: "mock-token",
+    });
+    expect(ssoBadProvider.status).toBe(422);
 
     const shortPw = await request(app).post("/api/v1/auth/register").send({
       full_name: "Short Pw",

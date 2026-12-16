@@ -17,12 +17,15 @@ export function createApp() {
       credentials: true,
     })
   );
-  app.use(express.json());
+  app.use(express.json({ limit: "1mb" }));
 
-  app.get("/openapi.json", (_req, res) => {
-    res.json(openApiSpec);
-  });
-  app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
+  if (settings.ENVIRONMENT !== "production") {
+    app.get("/openapi.json", (req, res) => {
+      void req;
+      res.json(openApiSpec);
+    });
+    app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
+  }
 
   app.use("/api", apiRouter);
   app.use(errorHandler);

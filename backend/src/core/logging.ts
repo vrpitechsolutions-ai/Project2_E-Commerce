@@ -3,5 +3,5 @@ import { settings } from "./config";
 
 export const logger = pino({
   name: "ecommerce",
-  level: settings.ENVIRONMENT === "test" ? "silent" : "info",
+  level: settings.LOG_LEVEL ?? (settings.ENVIRONMENT === "test" ? "error" : "info"),
 });

@@ -1,15 +1,13 @@
-import type { UserAccount } from "@prisma/client";
 import type { NextFunction, Request, Response } from "express";
 import { asyncHandler, ForbiddenError, UnauthorizedError } from "../../core/exceptions";
 import { decodeToken } from "../../core/security";
 import { prisma } from "../../db/client";
 import { AuthRepository } from "./auth.repository";
 
-export interface AuthenticatedRequest extends Request {
-  currentUser?: UserAccount;
-}
+const authRepository = new AuthRepository(prisma);
 
-export const requireAuth = asyncHandler(async (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
+export const requireAuth = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+  void res;
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     throw new UnauthorizedError("Missing Bearer token.");
@@ -22,7 +20,7 @@ export const requireAuth = asyncHandler(async (req: AuthenticatedRequest, _res: 
   if (claims.type !== "access") {
     throw new UnauthorizedError("Invalid access token.");
   }
-  const user = await new AuthRepository(prisma).getById(claims.sub);
+  const user = await authRepository.getById(claims.sub);
   if (!user || !user.isActive) {
     throw new UnauthorizedError("User account not found or inactive.");
   }
@@ -30,7 +28,8 @@ export const requireAuth = asyncHandler(async (req: AuthenticatedRequest, _res: 
   next();
 });
 
-export function requireAdmin(req: AuthenticatedRequest, _res: Response, next: NextFunction): void {
+export function requireAdmin(req: Request, res: Response, next: NextFunction): void {
+  void res;
   if (!req.currentUser || req.currentUser.role !== "admin") {
     throw new ForbiddenError("Admin role required.");
   }

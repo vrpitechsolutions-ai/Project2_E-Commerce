@@ -1,8 +1,8 @@
-import { Router, type Response } from "express";
+import { Router, type Request, type Response } from "express";
 import { asyncHandler } from "../../core/exceptions";
 import { validateBody } from "../../core/validate";
 import { prisma } from "../../db/client";
-import { type AuthenticatedRequest, requireAuth } from "./auth.middleware";
+import { requireAuth } from "./auth.middleware";
 import { AuthRepository } from "./auth.repository";
 import { loginSchema, refreshTokenSchema, registerSchema, ssoLoginSchema } from "./auth.schemas";
 import { AuthService } from "./auth.service";
@@ -46,7 +46,7 @@ authRouter.post(
   })
 );
 
-authRouter.get("/me", requireAuth, (req: AuthenticatedRequest, res: Response) => {
+authRouter.get("/me", requireAuth, (req: Request, res: Response) => {
   const user = req.currentUser!;
   res.status(200).json({
     id: user.id,
