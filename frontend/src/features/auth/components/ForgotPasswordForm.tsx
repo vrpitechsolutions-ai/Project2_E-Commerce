@@ -45,6 +45,7 @@ export default function ForgotPasswordForm() {
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
       <Field label="Mobile number or email address" error={errors.identifier}>
         <IdentifierInput
+        id="identifier"
           value={identifier}
           onChange={(v) => {
             setIdentifier(v);

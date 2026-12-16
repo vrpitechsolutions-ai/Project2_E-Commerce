@@ -58,8 +58,9 @@ export default function RegisterForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
-      <Field label="Full name" error={errors.name}>
+      <Field label="Full name" error={errors.name} htmlFor="name">
         <Input
+          id="name"
           value={form.name}
           onChange={(e) => update("name", e.target.value)}
           placeholder="As on your government ID"
@@ -68,20 +69,23 @@ export default function RegisterForm() {
         />
       </Field>
 
-      <Field label="Mobile number or email address" error={errors.identifier}>
-        <IdentifierInput value={form.identifier} onChange={(v) => update("identifier", v)} />
+      <Field label="Mobile number or email address" error={errors.identifier} htmlFor="identifier">
+        <IdentifierInput id="identifier" value={form.identifier} onChange={(v) => update("identifier", v)} />
       </Field>
 
-      <Field label="Password" error={errors.password}>
+      <Field label="Password" error={errors.password} htmlFor="password">
         <PasswordInput
+          id="password"
+          name="password"
           value={form.password}
           onChange={(e) => update("password", e.target.value)}
           autoComplete="new-password"
         />
       </Field>
 
-      <Field label="Confirm password" error={errors.confirm}>
+      <Field label="Confirm password" error={errors.confirm} htmlFor="confirm">
         <PasswordInput
+          id="confirm"
           name="confirm"
           value={form.confirm}
           onChange={(e) => update("confirm", e.target.value)}
@@ -92,6 +96,7 @@ export default function RegisterForm() {
       <div>
         <label className="flex items-start gap-3 text-base text-slate-600">
           <input
+
             type="checkbox"
             checked={form.agree}
             onChange={(e) => update("agree", e.target.checked)}

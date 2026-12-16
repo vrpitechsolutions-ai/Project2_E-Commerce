@@ -4,7 +4,7 @@ import Input from "../../../components/ui/Input";
 import type { IdentifierMethod, IdentifierValue } from "../../../types/common.types";
 import { toIdentifier } from "../../../utils/validators";
 
-// [country name, dial code]. One entry per dial code; add more as needed.
+
 const COUNTRIES: [string, string][] = [
   ["India", "+91"],
   ["United States / Canada", "+1"],
@@ -121,11 +121,12 @@ function CountryCodeSelect({ value, onChange }: { value: string; onChange: (dial
 }
 
 interface IdentifierInputProps {
+  id?: string;
   value: IdentifierValue;
   onChange: (value: IdentifierValue) => void;
 }
 
-export default function IdentifierInput({ value, onChange }: IdentifierInputProps) {
+export default function IdentifierInput({ id,value, onChange }: IdentifierInputProps) {
   const check = toIdentifier(value) && <CircleCheck className="mr-5 h-6 w-6 shrink-0 text-gold-700" />;
 
   return (
@@ -153,6 +154,7 @@ export default function IdentifierInput({ value, onChange }: IdentifierInputProp
 
       {value.method === "mobile" ? (
         <Input
+        id={id}
           key="mobile"
           name="mobile"
           type="tel"
@@ -171,6 +173,7 @@ export default function IdentifierInput({ value, onChange }: IdentifierInputProp
         />
       ) : (
         <Input
+        id={id}
           key="email"
           name="email"
           type="email"

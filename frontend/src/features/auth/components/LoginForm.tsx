@@ -53,8 +53,9 @@ export default function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-3" noValidate>
-      <Field label="Mobile number or email address" error={errors.identifier}>
+      <Field label="Mobile number or email address" htmlFor="identifier" error={errors.identifier}>
         <IdentifierInput
+          id="identifier"
           value={identifier}
           onChange={(v) => {
             setIdentifier(v);
@@ -80,7 +81,9 @@ export default function LoginForm() {
 
       {!isOtpMode && (
         <Field
+        
           label="Password"
+          htmlFor="password"
           error={errors.password}
           aside={
             <Link to={ROUTES.forgotPassword} className="text-base font-medium text-slate-700 hover:underline">
@@ -89,6 +92,7 @@ export default function LoginForm() {
           }
         >
           <PasswordInput
+            id="password"
             value={password}
             onChange={(e) => {
               setPassword(e.target.value);

@@ -3,16 +3,24 @@ import { Eye, EyeOff } from "lucide-react";
 import Input from "./Input";
 
 interface PasswordInputProps {
+  id?: string;
   value: string;
   onChange: ChangeEventHandler<HTMLInputElement>;
   name?: string;
   autoComplete?: string;
 }
 
-export default function PasswordInput({ value, onChange, name = "password", autoComplete }: PasswordInputProps) {
+export default function PasswordInput({
+  id,
+  value,
+  onChange,
+  name = "password",
+  autoComplete,
+}: PasswordInputProps) {
   const [show, setShow] = useState(false);
   return (
     <Input
+      id={id}
       name={name}
       type={show ? "text" : "password"}
       value={value}

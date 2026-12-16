@@ -33,7 +33,7 @@ export default function HeroPanel() {
           THE SOVEREIGN FINANCIAL NETWORK
         </p>
 
-        <h1 className="mt-6 font-display text-white font-semibold  text-4xl leading-[1.1] tracking-tight sm:text-5xl">
+        <h1 className="mt-6 font-display text-white font-semibold  text-2xl leading-[1.1] tracking-tight sm:text-5xl">
           One platform for every payment
         </h1>
 
