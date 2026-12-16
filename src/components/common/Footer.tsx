@@ -1,5 +1,5 @@
+import { Fragment } from "react";
 import { Link } from "react-router-dom";
-import { BadgeCheck } from "lucide-react";
 import { ROUTES } from "../../utils/constants";
 
 const links = [
@@ -11,25 +11,26 @@ const links = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-white">
-      <div className="flex flex-col items-center justify-between gap-3 px-4 py-4 text-xs font-medium uppercase tracking-wider text-slate-600 sm:px-10 lg:flex-row">
-        <p className="flex items-center gap-2 text-center">
-          <BadgeCheck className="h-4 w-4 shrink-0 text-gold-700" />
-          256-bit encryption • Secure payments • 24/7 support
-        </p>
-
-        <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-8 gap-y-2">
+    <footer className="border-t border-slate-200/80 bg-white">
+      <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-2.5 sm:px-8">
+        <nav
+          aria-label="Legal"
+          className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] font-medium text-slate-500 sm:gap-x-4 sm:text-xs">
           {links.map(({ label, to }, i) => (
-            <Link
-              key={label}
-              to={to}
-              className={`transition hover:text-ink ${i === links.length - 1 ? "font-bold text-ink" : ""}`}
-            >
-              {label}
-            </Link>
+            <Fragment key={label}>
+              <Link
+                to={to}
+                className={`whitespace-nowrap transition-colors hover:text-ink ${
+                  i === links.length - 1 ? "font-semibold text-slate-800" : ""
+                }`}>
+                {label}
+              </Link>
+              {i < links.length - 1 && (
+                <span className="text-slate-300 select-none" aria-hidden="true"> ·</span>
+              )}
+            </Fragment>
           ))}
         </nav>
       </div>
     </footer>
-  );
-}
+  );}

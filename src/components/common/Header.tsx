@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { Box, CircleHelp, Lock } from "lucide-react";
+import { Box, CircleHelp, Lock, ShieldCheck } from "lucide-react";
 import { BRAND_NAME, ROUTES } from "../../utils/constants";
 
 const navItems = [
@@ -18,7 +18,6 @@ export default function Header() {
           </div>
           <span className="font-display text-xl font-semibold tracking-tight text-ink">{BRAND_NAME}</span>
         </Link>
-
         <nav aria-label="Primary" className="hidden h-full items-center gap-10 md:flex">
           {navItems.map(({ label, to }) => (
             <NavLink
@@ -36,19 +35,30 @@ export default function Header() {
             </NavLink>
           ))}
         </nav>
-
         <div className="flex items-center gap-3 sm:gap-5">
           <Link
             to={ROUTES.support}
-            className="hidden rounded-full border border-slate-300 px-5 py-2.5 text-base font-semibold text-ink transition hover:bg-slate-50 sm:block"
+            aria-label="Help"
+            title="Support"
+            className="text-ink transition hover:text-gold-700 md:hidden"
           >
-            Contact Concierge
-          </Link>
-          <Link to={ROUTES.support} aria-label="Help" className="text-ink transition hover:text-gold-700">
             <CircleHelp className="h-6 w-6" />
           </Link>
-          <Link to={ROUTES.security} aria-label="Security" className="text-ink transition hover:text-gold-700">
+          <Link
+            to={ROUTES.security}
+            aria-label="Security"
+            title="Security"
+            className="text-ink transition hover:text-gold-700 md:hidden"
+          >
             <Lock className="h-6 w-6" />
+          </Link>
+          <Link
+            to={ROUTES.privacy}
+            aria-label="Privacy"
+            title="Privacy"
+            className="text-ink transition hover:text-gold-700 md:hidden"
+          >
+            <ShieldCheck className="h-6 w-6" />
           </Link>
         </div>
       </div>
