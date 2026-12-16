@@ -1,9 +1,8 @@
 import type { Server } from "node:http";
 import { app } from "./app";
-import { settings } from "./core/config";
-import { logger } from "./core/logging";
-import { prisma } from "./db/client";
-import { seedDatabase } from "./db/seed";
+import { prisma, seedDatabase } from "./config/database.config";
+import { settings } from "./config/env.config";
+import { logger } from "./config/logger.config";
 
 let server: Server | undefined;
 let isShuttingDown = false;
