@@ -1,6 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
 import { Box, CircleHelp, Lock } from "lucide-react";
-import { BRAND_NAME, ROUTES } from "@/utils/constants";
+import { BRAND_NAME, ROUTES } from "../../utils/constants";
 
 const navItems = [
   { label: "Support", to: ROUTES.support },
