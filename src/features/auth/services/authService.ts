@@ -1,6 +1,6 @@
-import { axiosInstance } from "@/services/api/axiosInstance";
-import { API } from "@/services/api/apiEndpoints";
-import type { Identifier } from "@/types/common.types";
+import { axiosInstance } from "../../../services/api/axiosInstance";
+import { API } from "../../../services/api/apiEndpoints";
+import type { Identifier } from "../../../types/common.types";
 
 export type LoginPayload = Identifier & { password: string };
 export type RegisterPayload = Identifier & { name: string; password: string };

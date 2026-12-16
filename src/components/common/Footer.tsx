@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { BadgeCheck } from "lucide-react";
-import { ROUTES } from "@/utils/constants";
+import { ROUTES } from "../../utils/constants";
 
 const links = [
   { label: "Terms of Service", to: ROUTES.terms },

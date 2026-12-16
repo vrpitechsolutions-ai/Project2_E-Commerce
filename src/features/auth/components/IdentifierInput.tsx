@@ -61,12 +61,10 @@ const methods: { key: IdentifierMethod; label: string }[] = [
   { key: "email", label: "Email" },
 ];
 
-// Scrollable country-code dropdown (only used inside this file)
 function CountryCodeSelect({ value, onChange }: { value: string; onChange: (dial: string) => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  // Close when clicking outside
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent | TouchEvent) => {

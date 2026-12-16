@@ -28,7 +28,7 @@ export function toIdentifier(v: IdentifierValue): Identifier | null {
   return ok ? { type: "phone", countryCode: v.countryCode, phone } : null;
 }
 
-/** First error message for each top-level field, e.g. { confirm: "Passwords do not match." } */
+
 export function getFieldErrors(error: ZodError): Record<string, string> {
   const out: Record<string, string> = {};
   for (const issue of error.issues) {

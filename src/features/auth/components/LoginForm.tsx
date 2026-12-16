@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-
+// import { z } from "zod";
 import Button from "../../../components/ui/Button";
 import Field from "../../../components/ui/Field";
 import FormError from "../../../components/ui/FormError";
@@ -26,7 +26,7 @@ export default function LoginForm() {
     login.reset();
 
     const id = toIdentifier(identifier);
-
+    //  const otpLoginSchema = z.object({ identifier });
 
     if (isOtpMode) {
       if (!id) {
@@ -36,10 +36,11 @@ export default function LoginForm() {
       setErrors({});
       // TODO: Call your sendOtp mutation here, e.g., sendOtp.mutate(id)
       console.log("Sending OTP to:", id);
+      //OTP not done yet
       return;
     }
 
-    // Standard Password validation & login
+
     const result = loginSchema.safeParse({ identifier, password });
     if (!result.success || !id) {
       setErrors(result.success ? {} : getFieldErrors(result.error));
@@ -103,7 +104,7 @@ export default function LoginForm() {
         <p role="status" className="text-emerald-700">Signed in successfully.</p>
       )}
 
-      {/* 5. Update the submit button text dynamically */}
+
       <div className="pt-4">
         <Button type="submit" disabled={login.isPending}>
           {isOtpMode ? (

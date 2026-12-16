@@ -35,7 +35,7 @@ export default function RegisterForm() {
   const [form, setForm] = useState<RegisterFormState>(initialForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Update one field and clear only that field's error
+
   function update<K extends keyof RegisterFormState>(key: K, value: RegisterFormState[K]) {
     setForm((f) => ({ ...f, [key]: value }));
     setErrors((er) => ({ ...er, [key]: "" }));

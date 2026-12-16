@@ -42,7 +42,7 @@ export default function HeroPanel() {
           bespoke commercial commerce in one unified vault.
         </p>
 
-        {/* Card */}
+
         <div className="mt-10 rounded-3xl border border-white/10 bg-navy-950/60 p-8 shadow-2xl backdrop-blur">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 text-gold-300">

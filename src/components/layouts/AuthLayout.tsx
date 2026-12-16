@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
-import Footer from "@/components/common/Footer";
-import Header from "@/components/common/Header";
+import Footer from "../../components/common/Footer";
+import Header from "../../components/common/Header";
 import HeroPanel from "./HeroPanel";
-import { ROUTES } from "@/utils/constants";
+import { ROUTES } from "../../utils/constants";
 
 interface AuthLayoutProps {
   active: "login" | "register";
@@ -50,13 +50,14 @@ export default function AuthLayout({ active, title, subtitle, children }: AuthLa
 
         <div className="mt-8 border-t border-slate-200 pt-6 text-center text-slate-600">
 
-{/* Security information */}
+
+  
 <p className="flex flex-wrap items-center justify-center gap-2 text-sm sm:text-base">
   <Lock className="h-4 w-4 shrink-0" />
   <span>256-bit encrypted • Secure payments • 24/7 support</span>
 </p>
 
-{/* Footer navigation */}
+
 <div className="mt-4 flex flex-wrap justify-center gap-3 text-sm sm:text-base">
   <Link to={ROUTES.terms} className="transition hover:text-ink">
     Terms of Service

@@ -13,11 +13,14 @@ const identifier = z
 
 const specialCharRegex = /[^A-Za-z0-9]/;
 const numberRegex = /[0-9]/;
+
 export const loginSchema = z.object({
   identifier,
   password: z.string().min(1, "Enter your password."),
 });
 
+
+//backend team check with the passwodr
 export const registerSchema = z
   .object({
     name: z.string().trim().min(1, "Enter your full name."),
@@ -35,5 +38,5 @@ export const registerSchema = z
 
 export const forgotPasswordSchema = z.object({ identifier });
 
-// Bonus: Matches your identifier-only validation for OTP login
-export const otpLoginSchema = z.object({ identifier });
+
+

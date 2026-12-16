@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { ApiErrorBody } from "@/types/api.types";
+import type { ApiErrorBody } from "../../types/api.types";
 
 export class ApiError extends Error {
   status?: number;
