@@ -1,5 +1,5 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
-import { logger } from "./logging";
+import { logger } from "../config/logger.config";
 
 export class AppError extends Error {
   public readonly statusCode: number;
@@ -29,13 +29,18 @@ export class ConflictError extends AppError {
   }
 }
 
+export class LockedError extends AppError {
+  constructor(message = "Too many wrong attempts. Your account is locked temporarily.") {
+    super(message, 423);
+  }
+}
+
 export class RateLimitError extends AppError {
   constructor(message = "Too many requests. Please slow down.") {
     super(message, 429);
   }
 }
 
-/** Wrap async Express handlers so rejected promises reach the global error handler. */
 export function asyncHandler(
   fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>
 ): RequestHandler {
@@ -44,7 +49,9 @@ export function asyncHandler(
   };
 }
 
-export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
+export function errorHandler(err: unknown, req: Request, res: Response, next: NextFunction): void {
+  void req;
+  void next;
   if (err instanceof AppError) {
     res.status(err.statusCode).json({ detail: err.message });
     return;
