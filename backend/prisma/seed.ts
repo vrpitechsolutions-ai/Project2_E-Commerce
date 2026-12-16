@@ -1,6 +1,5 @@
 import "dotenv/config";
-import { prisma } from "../src/db/client";
-import { seedDatabase } from "../src/db/seed";
+import { prisma, seedDatabase } from "../src/config/database.config";
 
 seedDatabase(prisma)
   .then(async () => {
