@@ -8,5 +8,6 @@ export const ROUTES = {
   terms: "/terms",
   compliance: "/compliance",
   rbiDisclosure: "/rbi-disclosure",
+  dashboard: "/dashboard",
 } as const;
 export const BRAND_NAME = "AURA LUXE";

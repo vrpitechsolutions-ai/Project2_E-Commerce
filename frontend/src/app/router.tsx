@@ -2,11 +2,13 @@ import { Navigate, createBrowserRouter } from "react-router-dom";
 import PlaceholderPage from "../components/common/PlaceholderPage";
 import { ForgotPasswordPage, LoginPage, RegisterPage } from "../features/auth";
 import { ROUTES } from "../utils/constants";
-
+import  DashboardPage  from "../features/dashboard/pages/DashboardPage";
 export const router = createBrowserRouter([
   { path: ROUTES.login, element: <LoginPage /> },
   { path: ROUTES.register, element: <RegisterPage /> },
   { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
+  { path: ROUTES.dashboard, element: <DashboardPage /> },
+
 
   // Please check with the Placeholders 
   { path: ROUTES.support, element: <PlaceholderPage title="Support" /> },
