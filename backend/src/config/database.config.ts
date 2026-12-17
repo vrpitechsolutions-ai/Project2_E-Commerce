@@ -36,22 +36,63 @@ export async function seedDatabase(client: PrismaClient = prisma): Promise<void>
     await client.membershipTier.upsert({ where: { code: m.code }, update: {}, create: m });
   }
 
-  const email = "client@auraluxe.com";
-  const existing = await client.userAccount.findUnique({ where: { email } });
-  if (!existing) {
-    const adminRole = await client.role.findUnique({ where: { name: "admin" } });
-    const passwordHash = await hashPassword("StrongPassword123");
-    await client.userAccount.create({
-      data: {
-        fullName: "Aarav Mehta",
-        email,
-        passwordHash,
-        role: "admin",
-        roleId: adminRole?.id,
-        kycTierLevel: 0,
-        membershipTierCode: "standard",
-      },
-    });
-    logger.info("Seeded default client@auraluxe.com account.");
+  const adminRole = await client.role.findUnique({ where: { name: "admin" } });
+  const clientRole = await client.role.findUnique({ where: { name: "client" } });
+
+  const seedUsers = [
+    {
+      fullName: "Aarav Mehta",
+      email: "client@auraluxe.com",
+      password: "StrongPassword123",
+      role: "admin",
+      roleId: adminRole?.id,
+      kycTierLevel: 0,
+      membershipTierCode: "standard",
+    },
+    {
+      fullName: "Kiran Shivu",
+      email: "kiran.shivu@auraluxe.com",
+      password: "Password123",
+      role: "client",
+      roleId: clientRole?.id,
+      kycTierLevel: 1,
+      membershipTierCode: "private",
+    },
+    {
+      fullName: "Priya Sharma",
+      email: "priya.sharma@auraluxe.com",
+      password: "Password123",
+      role: "client",
+      roleId: clientRole?.id,
+      kycTierLevel: 2,
+      membershipTierCode: "elite",
+    },
+    {
+      fullName: "Rohan Verma",
+      email: "rohan.verma@auraluxe.com",
+      password: "Password123",
+      role: "client",
+      roleId: clientRole?.id,
+      kycTierLevel: 0,
+      membershipTierCode: "standard",
+    },
+  ];
+
+  for (const u of seedUsers) {
+    const existing = await client.userAccount.findUnique({ where: { email: u.email } });
+    if (!existing) {
+      await client.userAccount.create({
+        data: {
+          fullName: u.fullName,
+          email: u.email,
+          passwordHash: await hashPassword(u.password),
+          role: u.role,
+          roleId: u.roleId,
+          kycTierLevel: u.kycTierLevel,
+          membershipTierCode: u.membershipTierCode,
+        },
+      });
+      logger.info("Seeded account: %s (%s)", u.email, u.role);
+    }
   }
 }
