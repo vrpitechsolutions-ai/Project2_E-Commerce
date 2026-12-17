@@ -1,0 +1,9 @@
+@import "./variables.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply font-sans bg-[#f7f8fc] text-ink antialiased;
+}
