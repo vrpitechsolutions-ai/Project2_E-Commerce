@@ -38,7 +38,7 @@ export async function logout(req: Request, res: Response): Promise<void> {
 }
 
 export async function logoutAll(req: Request, res: Response): Promise<void> {
-  const count = await authService.logoutAll(req.currentUser!.id);
+  const count = await authService.logoutAll(req.currentUser!.userId);
   res.status(200).json({ message: `Signed out of ${count} session(s).` });
 }
 

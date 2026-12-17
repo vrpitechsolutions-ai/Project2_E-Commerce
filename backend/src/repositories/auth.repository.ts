@@ -10,9 +10,9 @@ export class AuthRepository {
     });
   }
 
-  async getById(id: string): Promise<UserAccount | null> {
+  async getById(userId: string): Promise<UserAccount | null> {
     return this.db.userAccount.findUnique({
-      where: { id },
+      where: { userId },
     });
   }
 
@@ -37,28 +37,28 @@ export class AuthRepository {
 
   async incrementFailedLogin(userId: string): Promise<UserAccount> {
     return this.db.userAccount.update({
-      where: { id: userId },
+      where: { userId },
       data: { failedLoginCount: { increment: 1 } },
     });
   }
 
   async lockUserAccount(userId: string, lockedUntil: Date): Promise<void> {
     await this.db.userAccount.update({
-      where: { id: userId },
+      where: { userId },
       data: { lockedUntil, failedLoginCount: 0 },
     });
   }
 
   async resetLoginFailuresAndTouch(userId: string): Promise<void> {
     await this.db.userAccount.update({
-      where: { id: userId },
+      where: { userId },
       data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() },
     });
   }
 
   async updatePasswordAndUnlock(userId: string, passwordHash: string): Promise<void> {
     await this.db.userAccount.update({
-      where: { id: userId },
+      where: { userId },
       data: { passwordHash, failedLoginCount: 0, lockedUntil: null },
     });
   }
@@ -192,18 +192,24 @@ export class AuthRepository {
   }
 
   async writeAuditLog(params: {
-    actorId?: string;
-    actorRole?: string;
+    userId?: string;
     action: string;
     entityType?: string;
     entityId?: string;
     ipAddress?: string;
     details?: Record<string, unknown>;
   }): Promise<void> {
+    const user = params.userId
+      ? await this.db.userAccount.findUnique({
+          where: { userId: params.userId },
+          select: { userId: true, role: true },
+        })
+      : null;
+
     await this.db.auditLog.create({
       data: {
-        actorId: params.actorId,
-        actorRole: params.actorRole,
+        userId: user?.userId ?? null,
+        userRole: user?.role ?? null,
         action: params.action,
         entityType: params.entityType,
         entityId: params.entityId,

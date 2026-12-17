@@ -45,12 +45,12 @@ export class AuthService {
     message: string,
     meta?: { ipAddress?: string; userAgent?: string }
   ): Promise<TokenResponse> {
-    const accessToken = jwtUtils.createAccessToken(user.id, user.role);
-    const refreshToken = jwtUtils.createRefreshToken(user.id);
+    const accessToken = jwtUtils.createAccessToken(user.userId, user.role);
+    const refreshToken = jwtUtils.createRefreshToken(user.userId);
     const expiresAt = new Date(Date.now() + settings.REFRESH_TOKEN_EXPIRE_DAYS * 86_400_000);
 
     await this.repo.createSession({
-      userId: user.id,
+      userId: user.userId,
       refreshTokenHash: passwordUtils.hashOpaqueToken(refreshToken),
       expiresAt,
       ipAddress: meta?.ipAddress,
@@ -106,7 +106,7 @@ export class AuthService {
     if (user?.lockedUntil && user.lockedUntil > now) {
       await this.repo.recordLoginAttempt({
         identifier: payload.email,
-        userId: user.id,
+        userId: user.userId,
         ipAddress: meta?.ipAddress,
         method: "password",
         success: false,
@@ -122,22 +122,21 @@ export class AuthService {
     if (!user || !passwordValid) {
       await this.repo.recordLoginAttempt({
         identifier: payload.email,
-        userId: user?.id,
+        userId: user?.userId,
         ipAddress: meta?.ipAddress,
         method: "password",
         success: false,
         reason: user ? "bad_password" : "unknown_user",
       });
       if (user) {
-        const updated = await this.repo.incrementFailedLogin(user.id);
+        const updated = await this.repo.incrementFailedLogin(user.userId);
         if (updated.failedLoginCount >= MAX_FAILED_LOGINS) {
-          await this.repo.lockUserAccount(user.id, new Date(now.getTime() + LOCK_MINUTES * 60_000));
+          await this.repo.lockUserAccount(user.userId, new Date(now.getTime() + LOCK_MINUTES * 60_000));
           await this.repo.writeAuditLog({
-            actorId: user.id,
-            actorRole: user.role,
+            userId: user.userId,
             action: "auth.account_locked",
             entityType: "user",
-            entityId: user.id,
+            entityId: user.userId,
             ipAddress: meta?.ipAddress,
             details: { identifier: passwordUtils.maskEmail(user.email) },
           });
@@ -150,7 +149,7 @@ export class AuthService {
     if (!user.isActive || user.status !== "active") {
       await this.repo.recordLoginAttempt({
         identifier: payload.email,
-        userId: user.id,
+        userId: user.userId,
         ipAddress: meta?.ipAddress,
         method: "password",
         success: false,
@@ -159,20 +158,19 @@ export class AuthService {
       throw new UnauthorizedError("Invalid email or password.");
     }
 
-    await this.repo.resetLoginFailuresAndTouch(user.id);
+    await this.repo.resetLoginFailuresAndTouch(user.userId);
     await this.repo.recordLoginAttempt({
       identifier: payload.email,
-      userId: user.id,
+      userId: user.userId,
       ipAddress: meta?.ipAddress,
       method: "password",
       success: true,
     });
     await this.repo.writeAuditLog({
-      actorId: user.id,
-      actorRole: user.role,
+      userId: user.userId,
       action: "auth.login",
       entityType: "user",
-      entityId: user.id,
+      entityId: user.userId,
       ipAddress: meta?.ipAddress,
     });
 
@@ -227,7 +225,7 @@ export class AuthService {
     if (session.revokedAt !== null) {
       await this.repo.revokeAllUserSessions(session.userId);
       await this.repo.writeAuditLog({
-        actorId: session.userId,
+        userId: session.userId,
         action: "auth.refresh_reuse_detected",
         entityType: "session",
         entityId: session.id,
@@ -268,10 +266,10 @@ export class AuthService {
       return { message: GENERIC_RESET_MESSAGE, dev_reset_token: null };
     }
 
-    await this.repo.invalidateUnusedPasswordResets(user.id);
+    await this.repo.invalidateUnusedPasswordResets(user.userId);
     const rawToken = passwordUtils.generateOpaqueToken(32);
     await this.repo.createPasswordReset({
-      userId: user.id,
+      userId: user.userId,
       tokenHash: passwordUtils.hashOpaqueToken(rawToken),
       expiresAt: new Date(Date.now() + RESET_TOKEN_MINUTES * 60_000),
     });
@@ -312,16 +310,15 @@ export class AuthService {
     }
 
     const newHash = await passwordUtils.hashPassword(payload.new_password);
-    await this.repo.updatePasswordAndUnlock(user.id, newHash);
+    await this.repo.updatePasswordAndUnlock(user.userId, newHash);
     await this.repo.markPasswordResetUsed(record.id);
-    await this.repo.invalidateUnusedPasswordResets(user.id);
-    await this.repo.revokeAllUserSessions(user.id);
+    await this.repo.invalidateUnusedPasswordResets(user.userId);
+    await this.repo.revokeAllUserSessions(user.userId);
     await this.repo.writeAuditLog({
-      actorId: user.id,
-      actorRole: user.role,
+      userId: user.userId,
       action: "password.reset_completed",
       entityType: "user",
-      entityId: user.id,
+      entityId: user.userId,
       ipAddress: meta?.ipAddress,
     });
 
@@ -334,7 +331,7 @@ export class AuthService {
 
     const code = passwordUtils.generateOtpCode();
     await this.repo.createOtpCode({
-      userId: user?.id,
+      userId: user?.userId,
       identifier: payload.email,
       purpose: payload.purpose,
       codeHash: passwordUtils.hashOpaqueToken(code),

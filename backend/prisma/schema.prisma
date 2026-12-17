@@ -38,7 +38,8 @@ model MembershipTier {
 }
 
 model UserAccount {
-  id                 String               @id @default(uuid())
+  id                 Int                  @id @default(autoincrement())
+  userId             String               @unique @default(uuid()) @map("user_id")
   fullName           String               @map("full_name")
   displayName        String?              @map("display_name")
   title              String?
@@ -83,7 +84,7 @@ model Session {
   expiresAt        DateTime    @map("expires_at")
   revokedAt        DateTime?   @map("revoked_at")
   createdAt        DateTime    @default(now()) @map("created_at")
-  user             UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user             UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@index([userId])
   @@map("sessions")
@@ -96,7 +97,7 @@ model PasswordResetToken {
   expiresAt DateTime    @map("expires_at")
   usedAt    DateTime?   @map("used_at")
   createdAt DateTime    @default(now()) @map("created_at")
-  user      UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@index([userId])
   @@map("password_resets")
@@ -113,7 +114,7 @@ model OtpCode {
   expiresAt   DateTime     @map("expires_at")
   usedAt      DateTime?    @map("used_at")
   createdAt   DateTime     @default(now()) @map("created_at")
-  user        UserAccount? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        UserAccount? @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@index([identifier, purpose])
   @@map("otp_codes")
@@ -128,7 +129,7 @@ model LoginAttempt {
   success    Boolean
   reason     String?
   createdAt  DateTime     @default(now()) @map("created_at")
-  user       UserAccount? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user       UserAccount? @relation(fields: [userId], references: [userId], onDelete: SetNull)
 
   @@index([identifier, createdAt])
   @@index([ipAddress, createdAt])
@@ -137,17 +138,17 @@ model LoginAttempt {
 
 model AuditLog {
   id          Int          @id @default(autoincrement())
-  actorId     String?      @map("actor_id")
-  actorRole   String?      @map("actor_role")
+  userId      String?      @map("user_id")
+  userRole    String?      @map("user_role")
   action      String
   entityType  String?      @map("entity_type")
   entityId    String?      @map("entity_id")
   ipAddress   String?      @map("ip_address")
   detailsJson String?      @map("details_json")
   createdAt   DateTime     @default(now()) @map("created_at")
-  actor       UserAccount? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  user        UserAccount? @relation(fields: [userId], references: [userId], onDelete: SetNull)
 
-  @@index([actorId, createdAt])
+  @@index([userId, createdAt])
   @@index([action, ipAddress, createdAt])
   @@map("audit_logs")
 }
