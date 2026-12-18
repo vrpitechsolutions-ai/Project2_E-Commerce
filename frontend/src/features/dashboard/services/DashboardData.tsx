@@ -28,5 +28,6 @@ export const transactions: Transaction[] = [
   { id: 4, name: "Aura Concierge Aviation", meta: "Flight Booking • Oct 22", account: "Private Charter Escrow", amount: -52400, status: "Processing", type: "Transfers" },
 ];
 
+//updating the dashboard
 export const formatINR = (n: number) =>
   "₹" + Math.abs(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
