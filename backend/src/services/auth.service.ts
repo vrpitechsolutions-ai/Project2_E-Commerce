@@ -69,20 +69,28 @@ export class AuthService {
     payload: RegisterInput,
     meta?: { ipAddress?: string; userAgent?: string }
   ): Promise<TokenResponse> {
-    if (await this.repo.getByEmail(payload.email)) {
+    if (payload.email && (await this.repo.getByEmail(payload.email))) {
       throw new ConflictError("Email is already registered.");
+    }
+    if (payload.phone && (await this.repo.getByPhone(payload.phone))) {
+      throw new ConflictError("Phone number is already registered.");
     }
     const passwordHash = await passwordUtils.hashPassword(payload.password);
     try {
       const user = await this.repo.createUser({
         fullName: payload.full_name,
-        email: payload.email,
+        email: payload.email ?? null,
+        phone: payload.phone ?? null,
         passwordHash,
       });
       return this.issueSessionTokens(user, "Registration successful.", meta);
     } catch (err) {
       if (isUniqueConstraintError(err)) {
-        throw new ConflictError("Email is already registered.");
+        throw new ConflictError(
+          payload.phone && !payload.email
+            ? "Phone number is already registered."
+            : "Email is already registered."
+        );
       }
       throw err;
     }
@@ -101,11 +109,17 @@ export class AuthService {
       }
     }
 
-    const user = await this.repo.getByEmail(payload.email);
+    const identifier = (payload.email ?? payload.phone)!;
+    const invalidMessage = payload.email
+      ? "Invalid email or password."
+      : "Invalid phone number or password.";
+    const user = payload.email
+      ? await this.repo.getByEmail(payload.email)
+      : await this.repo.getByPhone(payload.phone!);
 
     if (user?.lockedUntil && user.lockedUntil > now) {
       await this.repo.recordLoginAttempt({
-        identifier: payload.email,
+        identifier,
         userId: user.userId,
         ipAddress: meta?.ipAddress,
         method: "password",
@@ -121,7 +135,7 @@ export class AuthService {
 
     if (!user || !passwordValid) {
       await this.repo.recordLoginAttempt({
-        identifier: payload.email,
+        identifier,
         userId: user?.userId,
         ipAddress: meta?.ipAddress,
         method: "password",
@@ -138,29 +152,31 @@ export class AuthService {
             entityType: "user",
             entityId: user.userId,
             ipAddress: meta?.ipAddress,
-            details: { identifier: passwordUtils.maskEmail(user.email) },
+            details: {
+              identifier: user.email ? passwordUtils.maskEmail(user.email) : user.phone,
+            },
           });
           throw new LockedError();
         }
       }
-      throw new UnauthorizedError("Invalid email or password.");
+      throw new UnauthorizedError(invalidMessage);
     }
 
     if (!user.isActive || user.status !== "active") {
       await this.repo.recordLoginAttempt({
-        identifier: payload.email,
+        identifier,
         userId: user.userId,
         ipAddress: meta?.ipAddress,
         method: "password",
         success: false,
         reason: `account_${user.status}`,
       });
-      throw new UnauthorizedError("Invalid email or password.");
+      throw new UnauthorizedError(invalidMessage);
     }
 
     await this.repo.resetLoginFailuresAndTouch(user.userId);
     await this.repo.recordLoginAttempt({
-      identifier: payload.email,
+      identifier,
       userId: user.userId,
       ipAddress: meta?.ipAddress,
       method: "password",
@@ -261,7 +277,9 @@ export class AuthService {
   async requestPasswordReset(
     payload: ForgotPasswordInput
   ): Promise<{ message: string; dev_reset_token: string | null }> {
-    const user = await this.repo.getByEmail(payload.email);
+    const user = payload.email
+      ? await this.repo.getByEmail(payload.email)
+      : await this.repo.getByPhone(payload.phone!);
     if (!user || !user.isActive || user.status !== "active") {
       return { message: GENERIC_RESET_MESSAGE, dev_reset_token: null };
     }
@@ -289,7 +307,7 @@ export class AuthService {
     if (!user || !user.isActive || user.status !== "active") {
       throw new AppError("This reset link is invalid or has expired.", 400);
     }
-    return { valid: true, email: passwordUtils.maskEmail(user.email) };
+    return { valid: true, email: user.email ? passwordUtils.maskEmail(user.email) : (user.phone ?? "") };
   }
 
   async resetPassword(

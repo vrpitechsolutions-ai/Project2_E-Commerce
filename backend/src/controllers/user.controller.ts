@@ -6,6 +6,7 @@ export function getMe(req: Request, res: Response): void {
     id: user.userId,
     full_name: user.fullName,
     email: user.email,
+    phone: user.phone,
     role: user.role,
   });
 }
