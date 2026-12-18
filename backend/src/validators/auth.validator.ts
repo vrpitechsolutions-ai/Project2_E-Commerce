@@ -1,15 +1,32 @@
 import { z } from "zod";
 
-export const registerSchema = z.object({
-  full_name: z.string().trim().min(2).max(120),
-  email: z.string().trim().email().transform((v) => v.toLowerCase()),
-  password: z.string().min(8).max(128),
-});
+const emailSchema = z.string().trim().email().transform((v) => v.toLowerCase());
+const phoneSchema = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[\s\-()]/g, ""))
+  .refine((v) => /^\+?[0-9]{7,15}$/.test(v), "Enter a valid phone number.");
 
-export const loginSchema = z.object({
-  email: z.string().trim().email().transform((v) => v.toLowerCase()),
-  password: z.string().min(1),
-});
+export const registerSchema = z
+  .object({
+    full_name: z.string().trim().min(2).max(120),
+    email: emailSchema.optional(),
+    phone: phoneSchema.optional(),
+    password: z.string().min(8).max(128),
+  })
+  .refine((d) => Boolean(d.email || d.phone), {
+    message: "Either email or phone is required.",
+  });
+
+export const loginSchema = z
+  .object({
+    email: emailSchema.optional(),
+    phone: phoneSchema.optional(),
+    password: z.string().min(1),
+  })
+  .refine((d) => Boolean(d.email || d.phone), {
+    message: "Either email or phone is required.",
+  });
 
 export const ssoLoginSchema = z.object({
   provider: z.enum(["google", "apple"]),
@@ -20,9 +37,14 @@ export const refreshTokenSchema = z.object({
   refresh_token: z.string().min(1),
 });
 
-export const forgotPasswordSchema = z.object({
-  email: z.string().trim().email().transform((v) => v.toLowerCase()),
-});
+export const forgotPasswordSchema = z
+  .object({
+    email: emailSchema.optional(),
+    phone: phoneSchema.optional(),
+  })
+  .refine((d) => Boolean(d.email || d.phone), {
+    message: "Either email or phone is required.",
+  });
 
 export const resetValidateSchema = z.object({
   token: z.string().trim().min(10).max(256),

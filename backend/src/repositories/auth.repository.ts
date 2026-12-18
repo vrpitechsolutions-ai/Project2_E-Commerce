@@ -10,6 +10,12 @@ export class AuthRepository {
     });
   }
 
+  async getByPhone(phone: string): Promise<UserAccount | null> {
+    return this.db.userAccount.findUnique({
+      where: { phone: phone.trim() },
+    });
+  }
+
   async getById(userId: string): Promise<UserAccount | null> {
     return this.db.userAccount.findUnique({
       where: { userId },
@@ -18,7 +24,8 @@ export class AuthRepository {
 
   async createUser(params: {
     fullName: string;
-    email: string;
+    email?: string | null;
+    phone?: string | null;
     passwordHash: string;
     role?: UserRole;
   }): Promise<UserAccount> {
@@ -27,7 +34,8 @@ export class AuthRepository {
     return this.db.userAccount.create({
       data: {
         fullName: params.fullName.trim(),
-        email: params.email.trim().toLowerCase(),
+        email: params.email ? params.email.trim().toLowerCase() : null,
+        phone: params.phone ? params.phone.trim() : null,
         passwordHash: params.passwordHash,
         role: roleName,
         roleId: roleRecord?.id,
