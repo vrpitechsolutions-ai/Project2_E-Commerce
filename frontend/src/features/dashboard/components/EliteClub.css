@@ -1,0 +1,323 @@
+.elite-club {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+}
+
+.elite-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 290.5px;
+  padding: 20px;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #0b1b3a, #16264d, #081a41);
+  color: #fff;
+  border: 1px solid rgba(255, 217, 158, 0.4);
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 25px -5px rgba(11, 26, 56, 0.25);
+}
+
+.elite-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 17px;
+}
+
+.elite-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 217, 158, 0.4);
+  border-radius: 25px;
+  color: #ffdf9e;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.elite-tier {
+  color: #ffdf9e;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.points-heading {
+  margin: 0 0 5px;
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.cash-label {
+  margin: 0;
+  color: #aeb9ca;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cash-value {
+  margin: 2px 0 0;
+  color: #ffdf9e;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.privilege-box {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 15px;
+  padding: 13px 14px;
+  min-height: 70px;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 13px;
+}
+
+.privilege-label {
+  color: #8995a9;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.privilege-box strong {
+  color: #ffdf9e;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.redeem-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 30px;
+  background: linear-gradient(90deg, #eab83f, #ffdf75);
+  color: #30220b;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.2s, transform 0.2s;
+}
+
+.redeem-btn span {
+  margin-left: 6px;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.redeem-btn:hover,
+.confirm-btn:hover {
+  filter: brightness(1.08);
+}
+
+.redeem-btn:focus-visible,
+.redeem-modal button:focus-visible {
+  outline: 3px solid #ffdf75;
+  outline-offset: 3px;
+}
+
+.redeem-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: rgba(4, 12, 29, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.redeem-modal {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  padding: 30px 24px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 217, 158, 0.35);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #101d38, #263d5b);
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-badge {
+  display: inline-block;
+  padding: 7px 13px;
+  border: 1px solid rgba(255, 217, 158, 0.4);
+  border-radius: 20px;
+  color: #ffdf9e;
+  font-size: 12px;
+}
+
+.redeem-modal h2 {
+  margin: 18px 0 8px;
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.modal-description,
+.redeem-modal > p {
+  color: #b7c3d5;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.modal-details {
+  margin: 22px 0 15px;
+  padding: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.modal-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  text-align: left;
+}
+
+.modal-details span {
+  color: #aeb9ca;
+  font-size: 13px;
+}
+
+.modal-details strong {
+  color: #ffdf9e;
+  font-size: 14px;
+}
+
+.demo-note {
+  font-size: 11px !important;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.done-btn {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.cancel-btn,
+.confirm-btn {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  border: 1px solid #8290a7;
+  background: transparent;
+  color: #fff;
+}
+
+.confirm-btn {
+  border: none;
+  background: linear-gradient(90deg, #eab83f, #ffdf75);
+  color: #30220b;
+}
+
+.success-icon {
+  width: 55px;
+  height: 55px;
+  display: grid;
+  place-items: center;
+  margin: 10px auto;
+  border-radius: 50%;
+  background: rgba(76, 175, 120, 0.18);
+  color: #8ee0ac;
+  font-size: 30px;
+}
+
+@media (max-width: 360px) {
+  .elite-card {
+    padding: 14px;
+  }
+
+  .points-heading {
+    font-size: 19px;
+  }
+
+  .elite-badge,
+  .elite-tier {
+    font-size: 10px;
+  }
+
+  .privilege-box {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .redeem-modal {
+    padding: 24px 16px;
+  }
+
+  .modal-details div,
+  .modal-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 240px) {
+  .elite-card {
+    padding: 10px;
+  }
+
+  .elite-badge {
+    white-space: normal;
+  }
+
+  .points-heading {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  .cash-value {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .redeem-btn {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
