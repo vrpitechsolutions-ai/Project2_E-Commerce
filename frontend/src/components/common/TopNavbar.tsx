@@ -90,6 +90,7 @@ export default function TopNavbar({
         <label className="hidden h-9 min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2 focus-within:border-[#c9a14a] min-[220px]:flex md:ml-2 md:h-11 md:max-w-[220px] md:px-3">
           <Search size={16} className="shrink-0 text-slate-500" />
           <input
+          id="search-input"
             ref={searchRef}
             type="search"
             aria-label="Search services"
