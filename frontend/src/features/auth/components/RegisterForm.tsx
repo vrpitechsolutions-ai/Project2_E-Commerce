@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
 import Button from "../../../components/ui/Button";
@@ -8,9 +9,11 @@ import FormError from "../../../components/ui/FormError";
 import Input from "../../../components/ui/Input";
 import PasswordInput from "../../../components/ui/PasswordInput";
 import type { IdentifierValue } from "../../../types/common.types";
+import { ROUTES } from "../../../utils/constants";
 import { emptyIdentifier, getFieldErrors, toIdentifier } from "../../../utils/validators";
 import { useAuth } from "../hooks/useAuth";
 import { registerSchema } from "../schemas/authSchema";
+import { useAuthStore } from "../store/authStore";
 import IdentifierInput from "./IdentifierInput";
 import SocialButtons from "./SocialButtons";
 
@@ -31,10 +34,11 @@ const initialForm = (): RegisterFormState => ({
 });
 
 export default function RegisterForm() {
+  const navigate = useNavigate();
+  const setUser = useAuthStore((s) => s.setUser);
   const { register } = useAuth();
   const [form, setForm] = useState<RegisterFormState>(initialForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
-
 
   function update<K extends keyof RegisterFormState>(key: K, value: RegisterFormState[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -53,7 +57,11 @@ export default function RegisterForm() {
     }
 
     setErrors({});
-    register.mutate({ ...id, name: form.name.trim(), password: form.password });
+
+    // TODO: Temporary redirect. Replace with register.mutate({ ...id, name, password })
+    // and navigate on success once the backend is ready.
+    setUser({ id: "1", name: form.name.trim() });
+    navigate(ROUTES.dashboard);
   }
 
   return (
@@ -96,7 +104,6 @@ export default function RegisterForm() {
       <div>
         <label className="flex items-start gap-3 text-base text-slate-600">
           <input
-
             type="checkbox"
             checked={form.agree}
             onChange={(e) => update("agree", e.target.checked)}
@@ -108,9 +115,6 @@ export default function RegisterForm() {
       </div>
 
       <FormError message={register.error?.message} />
-      {register.isSuccess && (
-        <p role="status" className="text-emerald-700">Account created. You can now log in.</p>
-      )}
 
       <Button type="submit" disabled={register.isPending}>
         {register.isPending ? "Creating account…" : <>Create account <ArrowRight className="h-5 w-5" /></>}

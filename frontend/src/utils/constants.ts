@@ -17,6 +17,6 @@ export const ROUTES = {
   analytics: "/dashboard/analytics",
   dashboardCompliance: "/dashboard/compliance",
   settings: "/dashboard/settings",
-  eliteClub: "/elite-club",
 } as const;
+
 export const BRAND_NAME = "AURA LUXE";

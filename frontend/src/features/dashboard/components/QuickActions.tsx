@@ -6,6 +6,8 @@ import {
   Smartphone,
   Tv,
 } from "lucide-react";
+import Notice from "../../../components/ui/Notice";
+import { useNotice } from "../../../hooks/useNotice";
 
 const services = [
   {
@@ -37,6 +39,8 @@ const services = [
 ];
 
 export default function QuickActions() {
+  const { message, show } = useNotice();
+
   return (
     <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-2.5 shadow-sm min-[240px]:p-4 min-[360px]:p-5 sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -64,7 +68,7 @@ export default function QuickActions() {
           <button
             key={label}
             type="button"
-            onClick={() => alert(`${label} service coming soon.`)}
+            onClick={() => show(`${label} is coming soon.`)}
             className="relative flex min-h-[130px] min-w-0 flex-col items-center justify-center rounded-xl border border-gray-200 bg-white px-2 py-4 text-center transition hover:border-[#C6A15B] hover:bg-[#FCFAF5]"
           >
             {badge && (
@@ -87,6 +91,7 @@ export default function QuickActions() {
           </button>
         ))}
       </div>
+      <Notice message={message} />
     </section>
   );
 }

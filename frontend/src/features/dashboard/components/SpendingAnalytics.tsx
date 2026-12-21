@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { formatINR, spending } from "../services/DashboardData";
+import { formatINR } from "../../../utils/formatters";
+import { spending } from "../data/spending";
 
 const R = 80;
 const C = 2 * Math.PI * R;

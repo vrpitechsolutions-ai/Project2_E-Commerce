@@ -1,8 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../features/auth/store/authStore";
+import { useNotice } from "../../hooks/useNotice";
 import { ROUTES } from "../../utils/constants";
 import DashboardFooter from "../common/DashboardFooter";
+import Notice from "../ui/Notice";
 import TopNavbar from "../common/TopNavbar";
 import Sidebar from "./sidebar/Sidebar";
 
@@ -14,6 +16,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
   const setUser = useAuthStore((s) => s.setUser);
+  const { message, show } = useNotice();
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(min-width: 1024px)");
@@ -37,15 +40,16 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopNavbar
           onMenuClick={() => setMobileOpen(true)}
-          onScanQR={() => alert("Scan QR")}
-          onNotifications={() => alert("Notifications")}
-          onMessages={() => alert("Messages")}
+          onScanQR={() => show("Scan QR is coming soon.")}
+          onNotifications={() => show("Notifications are coming soon.")}
+          onMessages={() => show("Messages are coming soon.")}
           onLogout={handleLogout}
         />
         <main className="min-w-0 flex-1 overflow-x-clip px-2 py-4 min-[240px]:px-3 min-[360px]:px-4 sm:px-8 sm:py-6">
           {children ?? <Outlet />}
         </main>
         <DashboardFooter />
+        <Notice message={message} />
       </div>
     </div>
   );
