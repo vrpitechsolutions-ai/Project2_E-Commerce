@@ -3,7 +3,9 @@ import PlaceholderPage from "../components/common/PlaceholderPage";
 import DashboardLayout from "../components/layouts/DashboardLayout";
 import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
+import { ProfilePage } from "../features/services";
 import { ROUTES } from "../utils/constants";
+
 
 // Sections linked from the sidebar that don't have a page yet.
 const dashboardSections = [
@@ -21,6 +23,8 @@ export const router = createBrowserRouter([
   { path: ROUTES.login, element: <LoginPage /> },
   { path: ROUTES.register, element: <RegisterPage /> },
   { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
+  { path: ROUTES.services, element: <ProfilePage /> },
+  { path: ROUTES.profile, element: <ProfilePage /> },
 
   {
     path: ROUTES.dashboard,
