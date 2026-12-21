@@ -95,4 +95,95 @@ export async function seedDatabase(client: PrismaClient = prisma): Promise<void>
       logger.info("Seeded account: %s (%s)", u.email, u.role);
     }
   }
+
+  const demoUser = await client.userAccount.findUnique({ where: { email: "client@auraluxe.com" } });
+  if (demoUser) {
+    const hasAccount = await client.bankAccount.findFirst({ where: { userId: demoUser.userId } });
+    if (!hasAccount) {
+      await client.bankAccount.create({
+        data: {
+          userId: demoUser.userId,
+          iban: "IN94AURA000088421001",
+          currency: "INR",
+          balance: 276800.0,
+        },
+      });
+    }
+
+    const cardCount = await client.issuedCard.count({ where: { userId: demoUser.userId } });
+    if (cardCount === 0) {
+      await client.issuedCard.createMany({
+        data: [
+          { userId: demoUser.userId, maskedPan: "**** 8842", cardType: "Sovereign Metal", status: "active" },
+          { userId: demoUser.userId, maskedPan: "**** 4419", cardType: "Virtual Concierge", status: "active" },
+        ],
+      });
+    }
+
+    const cartCount = await client.cartEntry.count({ where: { userId: demoUser.userId } });
+    if (cartCount === 0) {
+      await client.cartEntry.createMany({
+        data: [
+          { userId: demoUser.userId, productSku: "AURA-WATCH-01", productName: "Aura Sovereign Chrono", unitPrice: 84500.0, quantity: 2 },
+          { userId: demoUser.userId, productSku: "AURA-CASE-09", productName: "Obsidian Card Sleeve", unitPrice: 12900.0, quantity: 1 },
+        ],
+      });
+    }
+
+    const ledgerCount = await client.activityLedger.count({ where: { userId: demoUser.userId } });
+    if (ledgerCount === 0) {
+      await client.activityLedger.createMany({
+        data: [
+          {
+            userId: demoUser.userId,
+            title: "Private Concierge Deposit",
+            subtitle: "Wire Transfer • Sovereign Vault",
+            amount: 150000.0,
+            amountDisplay: "+₹1,50,000.00",
+            isCredit: true,
+            accountLabel: "Primary Sovereign Vault",
+            category: "Transfers",
+            status: "Credited",
+            tone: "gold",
+          },
+          {
+            userId: demoUser.userId,
+            title: "Aura Atelier Boutique",
+            subtitle: "Luxury & Travel",
+            amount: 116256.0,
+            amountDisplay: "-₹1,16,256.00",
+            isCredit: false,
+            accountLabel: "Sovereign Metal •••• 8842",
+            category: "Merchant",
+            status: "Completed",
+            tone: "neutral",
+          },
+          {
+            userId: demoUser.userId,
+            title: "Sovereign Metal Card Issuance",
+            subtitle: "Lifestyle & Boutiques",
+            amount: 77504.0,
+            amountDisplay: "-₹77,504.00",
+            isCredit: false,
+            accountLabel: "Primary Sovereign Vault",
+            category: "Merchant",
+            status: "Completed",
+            tone: "gold",
+          },
+          {
+            userId: demoUser.userId,
+            title: "Private Equity Yield",
+            subtitle: "Private Equity / Yield",
+            amount: 33216.0,
+            amountDisplay: "+₹33,216.00",
+            isCredit: true,
+            accountLabel: "Treasury Reserve",
+            category: "Investments",
+            status: "Processing",
+            tone: "neutral",
+          },
+        ],
+      });
+    }
+  }
 }
