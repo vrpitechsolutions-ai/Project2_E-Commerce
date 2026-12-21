@@ -1,17 +1,50 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Outlet, useNavigate } from "react-router-dom";
+import { useAuthStore } from "../../features/auth/store/authStore";
+import { ROUTES } from "../../utils/constants";
 import DashboardFooter from "../common/DashboardFooter";
-import Sidebar from "../common/Sidebar";
 import TopNavbar from "../common/TopNavbar";
+import Sidebar from "./sidebar/Sidebar";
 
-export default function DashboardLayout({ children }: { children: ReactNode }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+interface DashboardLayoutProps {
+  children?: ReactNode;
+}
+
+export default function DashboardLayout({ children }: DashboardLayoutProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const navigate = useNavigate();
+  const setUser = useAuthStore((s) => s.setUser);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+    const handleChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setMobileOpen(false);
+    };
+
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
+  function handleLogout() {
+    setUser(null);
+    navigate(ROUTES.login);
+  }
 
   return (
-    <div className="min-h-dvh bg-[#f7f8fc] text-ink lg:flex">
-      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
+    <div className="flex min-h-dvh overflow-x-clip bg-[#f7f8fc] text-ink">
+      <Sidebar isOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopNavbar onMenuClick={() => setMenuOpen(true)} />
-        <main className="flex-1 px-4 py-6 sm:px-8">{children}</main>
+        <TopNavbar
+          onMenuClick={() => setMobileOpen(true)}
+          onScanQR={() => alert("Scan QR")}
+          onNotifications={() => alert("Notifications")}
+          onMessages={() => alert("Messages")}
+          onLogout={handleLogout}
+        />
+        <main className="min-w-0 flex-1 overflow-x-clip px-2 py-4 min-[240px]:px-3 min-[360px]:px-4 sm:px-8 sm:py-6">
+          {children ?? <Outlet />}
+        </main>
         <DashboardFooter />
       </div>
     </div>

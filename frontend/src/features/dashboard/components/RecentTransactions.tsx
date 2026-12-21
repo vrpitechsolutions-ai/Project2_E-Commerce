@@ -1,52 +1,84 @@
-import { useState } from "react";
-import { ArrowRight, Receipt } from "lucide-react";
-import { formatINR, transactions, type TxType } from "../services/DashboardData";
-
-const tabs: ("All" | TxType)[] = ["All", "Transfers", "Merchant", "Investments"];
-const badge = { Completed: "bg-emerald-50 text-emerald-700", Credited: "bg-emerald-50 text-emerald-700", Processing: "bg-amber-50 text-amber-600" };
+import { useMemo, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import {
+  RECENT_TRANSACTIONS,
+  TOTAL_CLEARED_RECORDS,
+  TRANSACTION_FILTERS,
+} from "../data/recentTransactions";
+import type { TransactionFilter } from "../types/transaction.types";
+import TransactionRow from "./TransactionRow";
 
 export default function RecentTransactions() {
-  const [tab, setTab] = useState<"All" | TxType>("All");
-  const rows = tab === "All" ? transactions : transactions.filter((t) => t.type === tab);
+  const [activeFilter, setActiveFilter] = useState<TransactionFilter>("All");
+
+  const visibleTransactions = useMemo(() => {
+    if (activeFilter === "All") return RECENT_TRANSACTIONS;
+    return RECENT_TRANSACTIONS.filter((item) => item.category === activeFilter);
+  }, [activeFilter]);
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h2 className="font-display text-xl font-semibold">Recent Transactions</h2>
-          <p className="text-sm text-slate-600">Cleared financial movements across all linked reserve accounts</p>
+    <section
+      aria-labelledby="recent-transactions-heading"
+      className="w-full overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+    >
+      <div className="flex flex-col gap-4 border-b border-slate-100 px-2.5 py-3.5 min-[240px]:px-3.5 min-[240px]:py-4 min-[360px]:px-5 sm:flex-row sm:items-start sm:justify-between sm:px-6 sm:py-5">
+        <div className="min-w-0">
+          <h2
+            id="recent-transactions-heading"
+            className="font-display text-base font-semibold tracking-tight text-ink [overflow-wrap:anywhere] min-[360px]:text-lg"
+          >
+            Recent Transactions
+          </h2>
+          <p className="mt-1 text-sm text-slate-500 [overflow-wrap:anywhere]">
+            Cleared financial movements across all linked reserve accounts
+          </p>
         </div>
-        <div role="tablist" className="flex flex-wrap rounded-xl border border-slate-200 p-1 text-sm">
-          {tabs.map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-              className={`rounded-lg px-4 py-2 font-medium transition ${tab === t ? "bg-slate-100 text-ink" : "text-slate-500 hover:text-ink"}`}>
-              {t}
-            </button>
-          ))}
+
+        <div
+          role="tablist"
+          aria-label="Filter recent transactions"
+          className="flex w-full flex-wrap items-center gap-1 self-start rounded-xl border border-slate-200/80 bg-[#f7f8fc] p-1 sm:inline-flex sm:w-auto sm:shrink-0"
+        >
+          {TRANSACTION_FILTERS.map((filter) => {
+            const isSelected = activeFilter === filter;
+            return (
+              <button
+                key={filter}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveFilter(filter)}
+                className={`max-w-full truncate rounded-lg px-2.5 py-1.5 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/60 min-[360px]:px-3 ${
+                  isSelected
+                    ? "bg-white font-semibold text-ink shadow-sm"
+                    : "font-medium text-slate-500 hover:text-ink"
+                }`}
+              >
+                {filter}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <ul className="divide-y divide-slate-200 border-t border-slate-200">
-        {rows.length === 0 && <li className="p-6 text-center text-slate-500">No transactions in this category.</li>}
-        {rows.map((t) => (
-          <li key={t.id} className="flex flex-wrap items-center gap-4 px-6 py-4">
-            <span className="grid h-12 w-12 place-items-center rounded-xl border border-slate-200 bg-slate-50"><Receipt className="h-5 w-5" /></span>
-            <div className="min-w-0 flex-1 basis-48">
-              <p className="font-semibold">{t.name}</p>
-              <p className="text-sm text-slate-500">{t.meta}</p>
-            </div>
-            <div className="text-right">
-              <p className={`text-lg font-semibold ${t.amount > 0 ? "text-emerald-600" : "text-red-600"}`}>{t.amount > 0 ? "+" : "-"}{formatINR(t.amount)}</p>
-              <p className="text-xs text-slate-500">{t.account}</p>
-            </div>
-            <span className={`rounded-full px-3 py-1 text-sm font-medium ${badge[t.status]}`}>{t.status}</span>
-          </li>
+      <ul className="divide-y divide-slate-100 px-3.5 min-[360px]:px-5 sm:px-6">
+        {visibleTransactions.map((transaction) => (
+          <TransactionRow key={transaction.id} transaction={transaction} />
         ))}
       </ul>
 
-      <div className="flex items-center justify-between border-t border-slate-200 px-6 py-4 text-sm">
-        <span className="text-slate-500">Showing {rows.length} of 68 cleared records</span>
-        <button className="flex items-center gap-1 font-semibold text-gold-700 hover:underline">View Full Ledger <ArrowRight className="h-4 w-4" /></button>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-3.5 py-3.5 min-[360px]:px-5 sm:px-6">
+        <p className="text-xs font-medium text-slate-500">
+          Showing {visibleTransactions.length} of {TOTAL_CLEARED_RECORDS} cleared records
+        </p>
+
+        <button
+          type="button"
+          className="inline-flex max-w-full items-center gap-1 text-xs font-semibold text-gold-700 transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/60"
+        >
+          <span>View Full Ledger</span>
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+        </button>
       </div>
     </section>
   );
