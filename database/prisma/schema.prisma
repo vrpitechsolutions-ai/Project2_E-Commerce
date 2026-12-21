@@ -1,0 +1,1580 @@
+// =====================================================================
+//  AURA LUXE / AUREUS RESERVE  -  Prisma schema (77 tables, 15 categories)
+//
+//  GENERATED from the live PostgreSQL database. The tables are CREATED by the
+//  SQL files in src/modules/*/*/tables.sql  (npm run db:setup), NOT by Prisma.
+//  So use only:   npx prisma generate     (and  prisma studio)
+//  Do NOT run "prisma migrate dev" or "prisma db push" on this database.
+//
+//  Each category is its own PostgreSQL schema (a folder in pgAdmin):
+//    model User  ->  @@map("users")  @@schema("m02_users_security")
+//
+//  Money columns are BigInt = paise (Rs 1.00 = 100).
+//  CHECK rules, the lower(email) index and the "one primary bank" index live only
+//  in PostgreSQL (Prisma cannot describe them); they still protect the data.
+// =====================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["m01_reference", "m02_users_security", "m03_payment_gateways", "m04_money", "m05_bills_autopay_recharges", "m06_marketplace_orders_cards", "m07_gift_cards", "m08_flights", "m09_notifications", "m10_support_chat_calls", "m11_e_locker_vault", "m12_rewards_referrals", "m13_developer_rails", "m14_qr_scanner", "m15_admin_infrastructure"]
+}
+
+// =====================================================================
+//  01  REFERENCE   (schema m01_reference)
+// =====================================================================
+
+model Role {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  description String?
+  users       User[]  @relation("User_role")
+
+  @@map("roles")
+  @@schema("m01_reference")
+}
+
+model KycTier {
+  tier              Int     @id
+  name              String
+  dailyLimitPaise   BigInt  @map("daily_limit_paise")
+  monthlyLimitPaise BigInt  @map("monthly_limit_paise")
+  description       String?
+  users             User[]  @relation("User_kycTierRef")
+
+  @@map("kyc_tiers")
+  @@schema("m01_reference")
+}
+
+model MembershipTier {
+  code               String   @id
+  name               String
+  cashbackMultiplier Float    @default(1.0) @map("cashback_multiplier")
+  perksJson          Json?    @map("perks_json")
+  users              User[]   @relation("User_membershipTierRef")
+  coupons            Coupon[] @relation("Coupon_minTierRef")
+
+  @@map("membership_tiers")
+  @@schema("m01_reference")
+}
+
+// =====================================================================
+//  02  USERS AND SECURITY   (schema m02_users_security)
+// =====================================================================
+
+model User {
+  id                               Int                     @id @default(autoincrement())
+  memberNo                         Int?                    @unique @map("member_no")
+  publicId                         String                  @unique @map("public_id")
+  roleId                           Int                     @map("role_id")
+  fullName                         String                  @map("full_name")
+  displayName                      String?                 @map("display_name")
+  title                            String?
+  email                            String?
+  phone                            String?                 @unique
+  membershipTier                   String?                 @map("membership_tier")
+  kycTier                          Int                     @default(0) @map("kyc_tier")
+  kycStatus                        String                  @default("pending") @map("kyc_status")
+  status                           String                  @default("active")
+  freezeReason                     String?                 @map("freeze_reason")
+  panEncrypted                     String?                 @map("pan_encrypted")
+  panLast4                         String?                 @map("pan_last4")
+  vpa                              String?                 @unique
+  avatarPath                       String?                 @map("avatar_path")
+  assignedBankerId                 Int?                    @map("assigned_banker_id")
+  referralCode                     String?                 @unique @map("referral_code")
+  referredBy                       Int?                    @map("referred_by")
+  riskScore                        Float                   @default(0) @map("risk_score")
+  lastLoginAt                      DateTime?               @map("last_login_at") @db.Timestamptz(6)
+  memberSince                      DateTime?               @map("member_since") @db.Date
+  createdAt                        DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                        DateTime                @default(now()) @map("updated_at") @db.Timestamptz(6)
+  assignedBanker                   User?                   @relation("User_assignedBanker", fields: [assignedBankerId], references: [id], onDelete: NoAction)
+  kycTierRef                       KycTier                 @relation("User_kycTierRef", fields: [kycTier], references: [tier], onDelete: NoAction)
+  membershipTierRef                MembershipTier?         @relation("User_membershipTierRef", fields: [membershipTier], references: [code], onDelete: NoAction)
+  referredByRef                    User?                   @relation("User_referredByRef", fields: [referredBy], references: [id], onDelete: NoAction)
+  role                             Role                    @relation("User_role", fields: [roleId], references: [id], onDelete: NoAction)
+  addresses                        Address[]               @relation("Address_user")
+  agentProfiles                    AgentProfile?           @relation("AgentProfile_user")
+  approvalRequestsByApprover       ApprovalRequest[]       @relation("ApprovalRequest_approver")
+  approvalRequestsByRequestedByRef ApprovalRequest[]       @relation("ApprovalRequest_requestedByRef")
+  auditLogs                        AuditLog[]              @relation("AuditLog_actor")
+  kycStepsByUser                   KycStep[]               @relation("KycStep_user")
+  kycStepsByVerifiedByRef          KycStep[]               @relation("KycStep_verifiedByRef")
+  sessions                         Session[]               @relation("Session_user")
+  twoFactorMethods                 TwoFactorMethod[]       @relation("TwoFactorMethod_user")
+  usersByAssignedBanker            User[]                  @relation("User_assignedBanker")
+  usersByReferredByRef             User[]                  @relation("User_referredByRef")
+  gatewayHealthChecks              GatewayHealthCheck[]    @relation("GatewayHealthCheck_checkedByRef")
+  accounts                         Account[]               @relation("Account_user")
+  bankAccounts                     BankAccount[]           @relation("BankAccount_user")
+  beneficiaries                    Beneficiary[]           @relation("Beneficiary_user")
+  failedSettlements                FailedSettlement[]      @relation("FailedSettlement_assignedAdmin")
+  transactions                     Transaction[]           @relation("Transaction_user")
+  transfers                        Transfer[]              @relation("Transfer_user")
+  walletRules                      WalletRule[]            @relation("WalletRule_user")
+  autopayMandates                  AutopayMandate[]        @relation("AutopayMandate_user")
+  bills                            Bill[]                  @relation("Bill_user")
+  recharges                        Recharge[]              @relation("Recharge_user")
+  savedLines                       SavedLine[]             @relation("SavedLine_user")
+  cardApplications                 CardApplication[]       @relation("CardApplication_user")
+  orders                           Order[]                 @relation("Order_user")
+  subscriptions                    Subscription[]          @relation("Subscription_user")
+  voucherTransfersByFromUser       VoucherTransfer[]       @relation("VoucherTransfer_fromUser")
+  voucherTransfersByToUser         VoucherTransfer[]       @relation("VoucherTransfer_toUser")
+  vouchersByOwnerUser              Voucher[]               @relation("Voucher_ownerUser")
+  vouchersByPurchasedByRef         Voucher[]               @relation("Voucher_purchasedByRef")
+  flightBookings                   FlightBooking[]         @relation("FlightBooking_user")
+  dispatchChannels                 DispatchChannel[]       @relation("DispatchChannel_user")
+  notificationPreferences          NotificationPreference? @relation("NotificationPreference_user")
+  notifications                    Notification[]          @relation("Notification_user")
+  attachments                      Attachment[]            @relation("Attachment_uploadedByRef")
+  callBookingsByAgent              CallBooking[]           @relation("CallBooking_agent")
+  callBookingsByUser               CallBooking[]           @relation("CallBooking_user")
+  conversationsByAgent             Conversation[]          @relation("Conversation_agent")
+  conversationsByUser              Conversation[]          @relation("Conversation_user")
+  messages                         Message[]               @relation("Message_sender")
+  ticketMessages                   TicketMessage[]         @relation("TicketMessage_sender")
+  ticketsByAssignedAgent           Ticket[]                @relation("Ticket_assignedAgent")
+  ticketsByResolvedByRef           Ticket[]                @relation("Ticket_resolvedByRef")
+  ticketsByUser                    Ticket[]                @relation("Ticket_user")
+  consignments                     Consignment[]           @relation("Consignment_user")
+  documentShareKeys                DocumentShareKey[]      @relation("DocumentShareKey_createdByRef")
+  pickups                          Pickup[]                @relation("Pickup_user")
+  vaultDocuments                   VaultDocument[]         @relation("VaultDocument_user")
+  perks                            Perk[]                  @relation("Perk_user")
+  pointsLedger                     PointsLedger[]          @relation("PointsLedger_user")
+  redemptions                      Redemption[]            @relation("Redemption_user")
+  referralsByReferredUser          Referral[]              @relation("Referral_referredUser")
+  referralsByReferrer              Referral[]              @relation("Referral_referrer")
+  apiKeys                          ApiKey[]                @relation("ApiKey_user")
+  ipWhitelist                      IpWhitelist[]           @relation("IpWhitelist_user")
+  webhooks                         Webhook[]               @relation("Webhook_user")
+  qrScans                          QrScan[]                @relation("QrScan_user")
+  requestLogs                      RequestLog[]            @relation("RequestLog_user")
+  systemSettings                   SystemSetting[]         @relation("SystemSetting_updatedByRef")
+
+  @@index([roleId], map: "idx_users_role")
+  @@index([status, kycStatus], map: "idx_users_status")
+  // DB-only index (Prisma cannot describe it): uq_users_email_lower
+  @@map("users")
+  @@schema("m02_users_security")
+}
+
+model Address {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  label      String   @default("Residence")
+  line1      String
+  line2      String?
+  city       String
+  state      String?
+  postalCode String?  @map("postal_code")
+  country    String   @default("India")
+  isDefault  Boolean  @default(false) @map("is_default")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user       User     @relation("Address_user", fields: [userId], references: [id], onDelete: Cascade)
+  pickups    Pickup[] @relation("Pickup_address")
+
+  @@map("addresses")
+  @@schema("m02_users_security")
+}
+
+model KycStep {
+  id            Int       @id @default(autoincrement())
+  userId        Int       @map("user_id")
+  stepCode      String    @map("step_code")
+  status        String    @default("pending")
+  reference     String?
+  verifiedBy    Int?      @map("verified_by")
+  verifiedAt    DateTime? @map("verified_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  user          User      @relation("KycStep_user", fields: [userId], references: [id], onDelete: Cascade)
+  verifiedByRef User?     @relation("KycStep_verifiedByRef", fields: [verifiedBy], references: [id], onDelete: NoAction)
+
+  @@unique([userId, stepCode])
+  @@map("kyc_steps")
+  @@schema("m02_users_security")
+}
+
+model Session {
+  id               Int       @id @default(autoincrement())
+  userId           Int       @map("user_id")
+  refreshTokenHash String    @unique @map("refresh_token_hash")
+  device           String?
+  ipAddress        String?   @map("ip_address")
+  location         String?
+  userAgent        String?   @map("user_agent")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeenAt       DateTime? @map("last_seen_at") @db.Timestamptz(6)
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(6)
+  user             User      @relation("Session_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_sessions_user")
+  @@map("sessions")
+  @@schema("m02_users_security")
+}
+
+model TwoFactorMethod {
+  id              Int       @id @default(autoincrement())
+  userId          Int       @map("user_id")
+  method          String
+  label           String?
+  credentialId    String?   @map("credential_id")
+  secretEncrypted String?   @map("secret_encrypted")
+  isEnabled       Boolean   @default(true) @map("is_enabled")
+  lastUsedAt      DateTime? @map("last_used_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  user            User      @relation("TwoFactorMethod_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("two_factor_methods")
+  @@schema("m02_users_security")
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  actorId     Int?     @map("actor_id")
+  actorRole   String?  @map("actor_role")
+  action      String
+  entityType  String?  @map("entity_type")
+  entityId    Int?     @map("entity_id")
+  ipAddress   String?  @map("ip_address")
+  detailsJson Json?    @map("details_json")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  actor       User?    @relation("AuditLog_actor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt], map: "idx_audit_actor")
+  @@index([entityType, entityId], map: "idx_audit_entity")
+  @@map("audit_logs")
+  @@schema("m02_users_security")
+}
+
+model ApprovalRequest {
+  id             Int        @id @default(autoincrement())
+  actionType     String     @map("action_type")
+  entityType     String?    @map("entity_type")
+  entityId       Int?       @map("entity_id")
+  requestedBy    Int        @map("requested_by")
+  approverId     Int?       @map("approver_id")
+  status         String     @default("pending")
+  reason         String?
+  payloadJson    Json?      @map("payload_json")
+  expiresAt      DateTime?  @map("expires_at") @db.Timestamptz(6)
+  decidedAt      DateTime?  @map("decided_at") @db.Timestamptz(6)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  approver       User?      @relation("ApprovalRequest_approver", fields: [approverId], references: [id], onDelete: NoAction)
+  requestedByRef User       @relation("ApprovalRequest_requestedByRef", fields: [requestedBy], references: [id], onDelete: NoAction)
+  transfers      Transfer[] @relation("Transfer_approvalRequest")
+  apiKeys        ApiKey[]   @relation("ApiKey_approvalRequest")
+
+  @@index([status, approverId], map: "idx_approvals_status")
+  @@map("approval_requests")
+  @@schema("m02_users_security")
+}
+
+model AgentProfile {
+  userId         Int       @id @map("user_id")
+  designation    String?
+  credentials    String?
+  extension      String?
+  directPhone    String?   @map("direct_phone")
+  secureLine     String?   @map("secure_line")
+  rating         Float?
+  escrowsManaged Int       @default(0) @map("escrows_managed")
+  onDuty         Boolean   @default(false) @map("on_duty")
+  capacityPct    Int       @default(0) @map("capacity_pct")
+  shiftStart     DateTime? @map("shift_start") @db.Time(6)
+  shiftEnd       DateTime? @map("shift_end") @db.Time(6)
+  user           User      @relation("AgentProfile_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("agent_profiles")
+  @@schema("m02_users_security")
+}
+
+// =====================================================================
+//  03  PAYMENT GATEWAYS   (schema m03_payment_gateways)
+// =====================================================================
+
+model Gateway {
+  id                     Int                  @id @default(autoincrement())
+  code                   String               @unique
+  name                   String
+  description            String?
+  railGroup              String               @default("INR") @map("rail_group")
+  mode                   String               @default("sandbox")
+  isEnabled              Boolean              @default(true) @map("is_enabled")
+  allocationPercent      Int                  @default(0) @map("allocation_percent")
+  priority               Int                  @default(1)
+  keyId                  String?              @map("key_id")
+  secretEncrypted        String?              @map("secret_encrypted")
+  webhookUrl             String?              @map("webhook_url")
+  webhookSecretEncrypted String?              @map("webhook_secret_encrypted")
+  circuitBreakerEnabled  Boolean              @default(true) @map("circuit_breaker_enabled")
+  breakerErrorRatePct    Float                @default(0.5) @map("breaker_error_rate_pct")
+  breakerWindowSec       Int                  @default(60) @map("breaker_window_sec")
+  failoverGatewayId      Int?                 @map("failover_gateway_id")
+  createdAt              DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime             @default(now()) @map("updated_at") @db.Timestamptz(6)
+  failoverGateway        Gateway?             @relation("Gateway_failoverGateway", fields: [failoverGatewayId], references: [id], onDelete: NoAction)
+  gatewayHealthChecks    GatewayHealthCheck[] @relation("GatewayHealthCheck_gateway")
+  gatewayMetrics         GatewayMetric[]      @relation("GatewayMetric_gateway")
+  gateways               Gateway[]            @relation("Gateway_failoverGateway")
+  failedSettlements      FailedSettlement[]   @relation("FailedSettlement_gateway")
+  transactions           Transaction[]        @relation("Transaction_gateway")
+
+  @@map("gateways")
+  @@schema("m03_payment_gateways")
+}
+
+model GatewayMetric {
+  id           Int      @id @default(autoincrement())
+  gatewayId    Int      @map("gateway_id")
+  bucketStart  DateTime @map("bucket_start") @db.Timestamptz(6)
+  volumePaise  BigInt   @default(0) @map("volume_paise")
+  txnCount     Int      @default(0) @map("txn_count")
+  successCount Int      @default(0) @map("success_count")
+  failCount    Int      @default(0) @map("fail_count")
+  avgLatencyMs Int?     @map("avg_latency_ms")
+  p99LatencyMs Int?     @map("p99_latency_ms")
+  gateway      Gateway  @relation("GatewayMetric_gateway", fields: [gatewayId], references: [id], onDelete: Cascade)
+
+  @@unique([gatewayId, bucketStart])
+  @@map("gateway_metrics")
+  @@schema("m03_payment_gateways")
+}
+
+model GatewayHealthCheck {
+  id           Int      @id @default(autoincrement())
+  gatewayId    Int      @map("gateway_id")
+  ok           Boolean
+  latencyMs    Int?     @map("latency_ms")
+  message      String?
+  checkedBy    Int?     @map("checked_by")
+  checkedAt    DateTime @default(now()) @map("checked_at") @db.Timestamptz(6)
+  checkedByRef User?    @relation("GatewayHealthCheck_checkedByRef", fields: [checkedBy], references: [id], onDelete: NoAction)
+  gateway      Gateway  @relation("GatewayHealthCheck_gateway", fields: [gatewayId], references: [id], onDelete: Cascade)
+
+  @@map("gateway_health_checks")
+  @@schema("m03_payment_gateways")
+}
+
+// =====================================================================
+//  04  MONEY   (schema m04_money)
+// =====================================================================
+
+model Account {
+  id              Int              @id @default(autoincrement())
+  userId          Int              @map("user_id")
+  type            String
+  name            String
+  vaultRef        String?          @unique @map("vault_ref")
+  currency        String           @default("INR")
+  balancePaise    BigInt           @default(0) @map("balance_paise")
+  holdPaise       BigInt           @default(0) @map("hold_paise")
+  status          String           @default("active")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
+  user            User             @relation("Account_user", fields: [userId], references: [id], onDelete: Cascade)
+  transactions    Transaction[]    @relation("Transaction_account")
+  transfers       Transfer[]       @relation("Transfer_sourceAccount")
+  walletRules     WalletRule[]     @relation("WalletRule_targetAccount")
+  autopayMandates AutopayMandate[] @relation("AutopayMandate_sourceAccount")
+
+  @@unique([userId, type, name])
+  @@map("accounts")
+  @@schema("m04_money")
+}
+
+model BankAccount {
+  id                     Int                   @id @default(autoincrement())
+  userId                 Int                   @map("user_id")
+  bankName               String                @map("bank_name")
+  holderName             String                @map("holder_name")
+  accountNumberEncrypted String                @map("account_number_encrypted")
+  accountLast4           String                @map("account_last4")
+  ifsc                   String
+  branch                 String?
+  accountType            String                @default("current") @map("account_type")
+  currency               String                @default("INR")
+  nickname               String?
+  cardTheme              String?               @map("card_theme")
+  vpa                    String?
+  isPrimary              Boolean               @default(false) @map("is_primary")
+  status                 String                @default("pending")
+  mandateStatus          String                @default("none") @map("mandate_status")
+  lastSyncedAt           DateTime?             @map("last_synced_at") @db.Timestamptz(6)
+  verifiedAt             DateTime?             @map("verified_at") @db.Timestamptz(6)
+  createdAt              DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  removedAt              DateTime?             @map("removed_at") @db.Timestamptz(6)
+  user                   User                  @relation("BankAccount_user", fields: [userId], references: [id], onDelete: Cascade)
+  bankBalanceSnapshots   BankBalanceSnapshot[] @relation("BankBalanceSnapshot_bankAccount")
+  transfers              Transfer[]            @relation("Transfer_sourceBank")
+  walletRules            WalletRule[]          @relation("WalletRule_sourceBank")
+  cardApplications       CardApplication[]     @relation("CardApplication_linkedBank")
+
+  // DB-only index (Prisma cannot describe it): uq_one_primary_bank
+  @@map("bank_accounts")
+  @@schema("m04_money")
+}
+
+model BankBalanceSnapshot {
+  id               Int         @id @default(autoincrement())
+  bankAccountId    Int         @map("bank_account_id")
+  bookBalancePaise BigInt      @map("book_balance_paise")
+  availablePaise   BigInt?     @map("available_paise")
+  inTransitPaise   BigInt      @default(0) @map("in_transit_paise")
+  fetchedAt        DateTime    @default(now()) @map("fetched_at") @db.Timestamptz(6)
+  bankAccount      BankAccount @relation("BankBalanceSnapshot_bankAccount", fields: [bankAccountId], references: [id], onDelete: Cascade)
+
+  @@index([bankAccountId, fetchedAt], map: "idx_snapshots_bank")
+  @@map("bank_balance_snapshots")
+  @@schema("m04_money")
+}
+
+model WalletRule {
+  id              Int          @id @default(autoincrement())
+  userId          Int          @map("user_id")
+  ruleType        String       @map("rule_type")
+  thresholdPaise  BigInt?      @map("threshold_paise")
+  amountPaise     BigInt?      @map("amount_paise")
+  sourceBankId    Int?         @map("source_bank_id")
+  targetAccountId Int?         @map("target_account_id")
+  interestRatePct Float?       @map("interest_rate_pct")
+  enabled         Boolean      @default(true)
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  sourceBank      BankAccount? @relation("WalletRule_sourceBank", fields: [sourceBankId], references: [id], onDelete: NoAction)
+  targetAccount   Account?     @relation("WalletRule_targetAccount", fields: [targetAccountId], references: [id], onDelete: NoAction)
+  user            User         @relation("WalletRule_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("wallet_rules")
+  @@schema("m04_money")
+}
+
+model Beneficiary {
+  id                     Int        @id @default(autoincrement())
+  userId                 Int        @map("user_id")
+  type                   String
+  name                   String
+  label                  String?
+  bankName               String?    @map("bank_name")
+  accountNumberEncrypted String?    @map("account_number_encrypted")
+  accountLast4           String?    @map("account_last4")
+  ifsc                   String?
+  vpa                    String?
+  verified               Boolean    @default(false)
+  isFavorite             Boolean    @default(false) @map("is_favorite")
+  lastUsedAt             DateTime?  @map("last_used_at") @db.Timestamptz(6)
+  createdAt              DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  removedAt              DateTime?  @map("removed_at") @db.Timestamptz(6)
+  user                   User       @relation("Beneficiary_user", fields: [userId], references: [id], onDelete: Cascade)
+  transfers              Transfer[] @relation("Transfer_beneficiary")
+
+  @@index([userId], map: "idx_benef_user")
+  @@map("beneficiaries")
+  @@schema("m04_money")
+}
+
+model Transaction {
+  id                Int               @id @default(autoincrement())
+  txnRef            String            @unique @map("txn_ref")
+  userId            Int               @map("user_id")
+  accountId         Int               @map("account_id")
+  direction         String
+  category          String
+  amountPaise       BigInt            @map("amount_paise")
+  feePaise          BigInt            @default(0) @map("fee_paise")
+  gstPaise          BigInt            @default(0) @map("gst_paise")
+  currency          String            @default("INR")
+  fxRate            Float?            @map("fx_rate")
+  balanceAfterPaise BigInt?           @map("balance_after_paise")
+  counterpartyName  String?           @map("counterparty_name")
+  counterpartyRef   String?           @map("counterparty_ref")
+  rail              String?
+  gatewayId         Int?              @map("gateway_id")
+  utr               String?
+  npciRef           String?           @map("npci_ref")
+  purposeCode       String?           @map("purpose_code")
+  memo              String?
+  status            String            @default("pending")
+  failureCode       String?           @map("failure_code")
+  failureReason     String?           @map("failure_reason")
+  relatedType       String?           @map("related_type")
+  relatedId         Int?              @map("related_id")
+  idempotencyKey    String?           @unique @map("idempotency_key")
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  settledAt         DateTime?         @map("settled_at") @db.Timestamptz(6)
+  account           Account           @relation("Transaction_account", fields: [accountId], references: [id], onDelete: NoAction)
+  gateway           Gateway?          @relation("Transaction_gateway", fields: [gatewayId], references: [id], onDelete: NoAction)
+  user              User              @relation("Transaction_user", fields: [userId], references: [id], onDelete: NoAction)
+  failedSettlements FailedSettlement? @relation("FailedSettlement_transaction")
+  transfers         Transfer[]        @relation("Transfer_transaction")
+  bills             Bill[]            @relation("Bill_paidTxn")
+  recharges         Recharge[]        @relation("Recharge_transaction")
+  orders            Order[]           @relation("Order_paymentTxn")
+  flightBookings    FlightBooking[]   @relation("FlightBooking_transaction")
+  tickets           Ticket[]          @relation("Ticket_linkedTxn")
+  qrScans           QrScan[]          @relation("QrScan_resultTransaction")
+
+  @@index([gatewayId, createdAt], map: "idx_txn_gateway")
+  @@index([status], map: "idx_txn_status")
+  @@index([userId, createdAt], map: "idx_txn_user_date")
+  @@index([utr], map: "idx_txn_utr")
+  @@map("transactions")
+  @@schema("m04_money")
+}
+
+model FailedSettlement {
+  id              Int         @id @default(autoincrement())
+  transactionId   Int         @unique @map("transaction_id")
+  gatewayId       Int?        @map("gateway_id")
+  errorCode       String?     @map("error_code")
+  errorReason     String?     @map("error_reason")
+  diagnosis       String?
+  failureType     String?     @map("failure_type")
+  status          String      @default("in_escrow")
+  retryCount      Int         @default(0) @map("retry_count")
+  assignedAdminId Int?        @map("assigned_admin_id")
+  lastRetryAt     DateTime?   @map("last_retry_at") @db.Timestamptz(6)
+  resolvedAt      DateTime?   @map("resolved_at") @db.Timestamptz(6)
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  assignedAdmin   User?       @relation("FailedSettlement_assignedAdmin", fields: [assignedAdminId], references: [id], onDelete: NoAction)
+  gateway         Gateway?    @relation("FailedSettlement_gateway", fields: [gatewayId], references: [id], onDelete: NoAction)
+  transaction     Transaction @relation("FailedSettlement_transaction", fields: [transactionId], references: [id], onDelete: NoAction)
+
+  @@map("failed_settlements")
+  @@schema("m04_money")
+}
+
+model Transfer {
+  id                Int              @id @default(autoincrement())
+  transferRef       String           @unique @map("transfer_ref")
+  userId            Int              @map("user_id")
+  beneficiaryId     Int?             @map("beneficiary_id")
+  sourceAccountId   Int?             @map("source_account_id")
+  sourceBankId      Int?             @map("source_bank_id")
+  transferType      String           @map("transfer_type")
+  rail              String
+  amountPaise       BigInt           @map("amount_paise")
+  purposeCode       String?          @map("purpose_code")
+  memo              String?
+  scheduledFor      DateTime?        @map("scheduled_for") @db.Timestamptz(6)
+  status            String           @default("draft")
+  requiresDualSign  Boolean          @default(false) @map("requires_dual_sign")
+  approvalRequestId Int?             @map("approval_request_id")
+  transactionId     Int?             @map("transaction_id")
+  idempotencyKey    String?          @unique @map("idempotency_key")
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  completedAt       DateTime?        @map("completed_at") @db.Timestamptz(6)
+  approvalRequest   ApprovalRequest? @relation("Transfer_approvalRequest", fields: [approvalRequestId], references: [id], onDelete: NoAction)
+  beneficiary       Beneficiary?     @relation("Transfer_beneficiary", fields: [beneficiaryId], references: [id], onDelete: NoAction)
+  sourceAccount     Account?         @relation("Transfer_sourceAccount", fields: [sourceAccountId], references: [id], onDelete: NoAction)
+  sourceBank        BankAccount?     @relation("Transfer_sourceBank", fields: [sourceBankId], references: [id], onDelete: NoAction)
+  transaction       Transaction?     @relation("Transfer_transaction", fields: [transactionId], references: [id], onDelete: NoAction)
+  user              User             @relation("Transfer_user", fields: [userId], references: [id], onDelete: NoAction)
+
+  @@index([userId, createdAt], map: "idx_transfers_user")
+  @@map("transfers")
+  @@schema("m04_money")
+}
+
+// =====================================================================
+//  05  BILLS, AUTOPAY AND RECHARGES   (schema m05_bills_autopay_recharges)
+// =====================================================================
+
+model BillerCategory {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  name      String
+  sortOrder Int      @default(0) @map("sort_order")
+  billers   Biller[] @relation("Biller_category")
+
+  @@map("biller_categories")
+  @@schema("m05_bills_autopay_recharges")
+}
+
+model Biller {
+  id              Int              @id @default(autoincrement())
+  categoryId      Int              @map("category_id")
+  name            String
+  region          String?
+  licenseNo       String?          @map("license_no")
+  isPopular       Boolean          @default(false) @map("is_popular")
+  isActive        Boolean          @default(true) @map("is_active")
+  category        BillerCategory   @relation("Biller_category", fields: [categoryId], references: [id], onDelete: NoAction)
+  autopayMandates AutopayMandate[] @relation("AutopayMandate_biller")
+  bills           Bill[]           @relation("Bill_biller")
+
+  @@map("billers")
+  @@schema("m05_bills_autopay_recharges")
+}
+
+model Bill {
+  id             Int          @id @default(autoincrement())
+  userId         Int          @map("user_id")
+  billerId       Int          @map("biller_id")
+  consumerNumber String       @map("consumer_number")
+  nickname       String?
+  tariff         String?
+  cycleStart     DateTime?    @map("cycle_start") @db.Date
+  cycleEnd       DateTime?    @map("cycle_end") @db.Date
+  dueDate        DateTime?    @map("due_date") @db.Date
+  amountDuePaise BigInt       @default(0) @map("amount_due_paise")
+  cashbackPaise  BigInt       @default(0) @map("cashback_paise")
+  status         String       @default("due")
+  paidTxnId      Int?         @map("paid_txn_id")
+  fetchedAt      DateTime     @default(now()) @map("fetched_at") @db.Timestamptz(6)
+  biller         Biller       @relation("Bill_biller", fields: [billerId], references: [id], onDelete: NoAction)
+  paidTxn        Transaction? @relation("Bill_paidTxn", fields: [paidTxnId], references: [id], onDelete: NoAction)
+  user           User         @relation("Bill_user", fields: [userId], references: [id], onDelete: Cascade)
+  billItems      BillItem[]   @relation("BillItem_bill")
+
+  @@index([userId, dueDate], map: "idx_bills_user")
+  @@map("bills")
+  @@schema("m05_bills_autopay_recharges")
+}
+
+model BillItem {
+  id          Int    @id @default(autoincrement())
+  billId      Int    @map("bill_id")
+  label       String
+  amountPaise BigInt @map("amount_paise")
+  bill        Bill   @relation("BillItem_bill", fields: [billId], references: [id], onDelete: Cascade)
+
+  @@map("bill_items")
+  @@schema("m05_bills_autopay_recharges")
+}
+
+model AutopayMandate {
+  id              Int       @id @default(autoincrement())
+  userId          Int       @map("user_id")
+  payeeName       String    @map("payee_name")
+  billerId        Int?      @map("biller_id")
+  mandateType     String    @map("mandate_type")
+  limitPaise      BigInt    @map("limit_paise")
+  frequency       String
+  nextDebitDate   DateTime? @map("next_debit_date") @db.Date
+  estAmountPaise  BigInt?   @map("est_amount_paise")
+  sourceAccountId Int?      @map("source_account_id")
+  status          String    @default("active")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  biller          Biller?   @relation("AutopayMandate_biller", fields: [billerId], references: [id], onDelete: NoAction)
+  sourceAccount   Account?  @relation("AutopayMandate_sourceAccount", fields: [sourceAccountId], references: [id], onDelete: NoAction)
+  user            User      @relation("AutopayMandate_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("autopay_mandates")
+  @@schema("m05_bills_autopay_recharges")
+}
+
+model TelecomOperator {
+  id            Int            @id @default(autoincrement())
+  name          String
+  type          String
+  circle        String?
+  rechargePlans RechargePlan[] @relation("RechargePlan_operator")
+  savedLines    SavedLine[]    @relation("SavedLine_operator")
+
+  @@map("telecom_operators")
+  @@schema("m05_bills_autopay_recharges")
+}
+
+model RechargePlan {
+  id              Int             @id @default(autoincrement())
+  operatorId      Int             @map("operator_id")
+  pricePaise      BigInt          @map("price_paise")
+  validityDays    Int?            @map("validity_days")
+  dataDesc        String?         @map("data_desc")
+  voiceDesc       String?         @map("voice_desc")
+  smsDesc         String?         @map("sms_desc")
+  tags            String?
+  tab             String?
+  cashbackPercent Float           @default(0) @map("cashback_percent")
+  isActive        Boolean         @default(true) @map("is_active")
+  operator        TelecomOperator @relation("RechargePlan_operator", fields: [operatorId], references: [id], onDelete: NoAction)
+  recharges       Recharge[]      @relation("Recharge_plan")
+
+  @@map("recharge_plans")
+  @@schema("m05_bills_autopay_recharges")
+}
+
+model SavedLine {
+  id         Int              @id @default(autoincrement())
+  userId     Int              @map("user_id")
+  label      String
+  identifier String
+  lineType   String           @map("line_type")
+  operatorId Int?             @map("operator_id")
+  isSelf     Boolean          @default(false) @map("is_self")
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  operator   TelecomOperator? @relation("SavedLine_operator", fields: [operatorId], references: [id], onDelete: NoAction)
+  user       User             @relation("SavedLine_user", fields: [userId], references: [id], onDelete: Cascade)
+  recharges  Recharge[]       @relation("Recharge_line")
+
+  @@map("saved_lines")
+  @@schema("m05_bills_autopay_recharges")
+}
+
+model Coupon {
+  id           Int             @id @default(autoincrement())
+  code         String          @unique
+  description  String?
+  discountType String          @map("discount_type")
+  value        BigInt
+  appliesTo    String          @default("all") @map("applies_to")
+  minTier      String?         @map("min_tier")
+  validFrom    DateTime?       @map("valid_from") @db.Date
+  validTo      DateTime?       @map("valid_to") @db.Date
+  usageLimit   Int?            @map("usage_limit")
+  usedCount    Int             @default(0) @map("used_count")
+  isActive     Boolean         @default(true) @map("is_active")
+  minTierRef   MembershipTier? @relation("Coupon_minTierRef", fields: [minTier], references: [code], onDelete: NoAction)
+  recharges    Recharge[]      @relation("Recharge_coupon")
+  orders       Order[]         @relation("Order_coupon")
+
+  @@map("coupons")
+  @@schema("m05_bills_autopay_recharges")
+}
+
+model Recharge {
+  id            Int          @id @default(autoincrement())
+  userId        Int          @map("user_id")
+  lineId        Int          @map("line_id")
+  planId        Int          @map("plan_id")
+  couponId      Int?         @map("coupon_id")
+  basePaise     BigInt       @map("base_paise")
+  discountPaise BigInt       @default(0) @map("discount_paise")
+  cashbackPaise BigInt       @default(0) @map("cashback_paise")
+  netPaise      BigInt       @map("net_paise")
+  status        String       @default("pending")
+  transactionId Int?         @map("transaction_id")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  coupon        Coupon?      @relation("Recharge_coupon", fields: [couponId], references: [id], onDelete: NoAction)
+  line          SavedLine    @relation("Recharge_line", fields: [lineId], references: [id], onDelete: NoAction)
+  plan          RechargePlan @relation("Recharge_plan", fields: [planId], references: [id], onDelete: NoAction)
+  transaction   Transaction? @relation("Recharge_transaction", fields: [transactionId], references: [id], onDelete: NoAction)
+  user          User         @relation("Recharge_user", fields: [userId], references: [id], onDelete: NoAction)
+
+  @@map("recharges")
+  @@schema("m05_bills_autopay_recharges")
+}
+
+// =====================================================================
+//  06  MARKETPLACE, ORDERS AND CARDS   (schema m06_marketplace_orders_cards)
+// =====================================================================
+
+model ProductCategory {
+  id        Int       @id @default(autoincrement())
+  code      String    @unique
+  name      String
+  tagline   String?
+  sortOrder Int       @default(0) @map("sort_order")
+  products  Product[] @relation("Product_category")
+
+  @@map("product_categories")
+  @@schema("m06_marketplace_orders_cards")
+}
+
+model Product {
+  id              Int             @id @default(autoincrement())
+  categoryId      Int             @map("category_id")
+  sku             String          @unique
+  vendor          String?
+  name            String
+  description     String?
+  pricePaise      BigInt          @map("price_paise")
+  billingPeriod   String          @default("one_time") @map("billing_period")
+  cashbackPercent Float           @default(0) @map("cashback_percent")
+  badge           String?
+  featuresJson    Json?           @map("features_json")
+  isTrending      Boolean         @default(false) @map("is_trending")
+  isActive        Boolean         @default(true) @map("is_active")
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  category        ProductCategory @relation("Product_category", fields: [categoryId], references: [id], onDelete: NoAction)
+  orderItems      OrderItem[]     @relation("OrderItem_product")
+  subscriptions   Subscription[]  @relation("Subscription_product")
+
+  @@map("products")
+  @@schema("m06_marketplace_orders_cards")
+}
+
+model Order {
+  id            Int            @id @default(autoincrement())
+  orderRef      String         @unique @map("order_ref")
+  userId        Int            @map("user_id")
+  subtotalPaise BigInt         @map("subtotal_paise")
+  addonsPaise   BigInt         @default(0) @map("addons_paise")
+  discountPaise BigInt         @default(0) @map("discount_paise")
+  gstPaise      BigInt         @default(0) @map("gst_paise")
+  cashbackPaise BigInt         @default(0) @map("cashback_paise")
+  totalPaise    BigInt         @map("total_paise")
+  couponId      Int?           @map("coupon_id")
+  status        String         @default("pending")
+  paymentTxnId  Int?           @map("payment_txn_id")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  coupon        Coupon?        @relation("Order_coupon", fields: [couponId], references: [id], onDelete: NoAction)
+  paymentTxn    Transaction?   @relation("Order_paymentTxn", fields: [paymentTxnId], references: [id], onDelete: NoAction)
+  user          User           @relation("Order_user", fields: [userId], references: [id], onDelete: NoAction)
+  orderItems    OrderItem[]    @relation("OrderItem_order")
+  subscriptions Subscription[] @relation("Subscription_order")
+  vouchers      Voucher[]      @relation("Voucher_order")
+
+  @@index([userId, createdAt], map: "idx_orders_user")
+  @@map("orders")
+  @@schema("m06_marketplace_orders_cards")
+}
+
+model OrderItem {
+  id          Int     @id @default(autoincrement())
+  orderId     Int     @map("order_id")
+  productId   Int     @map("product_id")
+  quantity    Int     @default(1)
+  unitPaise   BigInt  @map("unit_paise")
+  seats       Int?
+  addonsJson  Json?   @map("addons_json")
+  contractRef String? @map("contract_ref")
+  order       Order   @relation("OrderItem_order", fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product @relation("OrderItem_product", fields: [productId], references: [id], onDelete: NoAction)
+
+  @@map("order_items")
+  @@schema("m06_marketplace_orders_cards")
+}
+
+model Subscription {
+  id            Int       @id @default(autoincrement())
+  userId        Int       @map("user_id")
+  productId     Int       @map("product_id")
+  orderId       Int?      @map("order_id")
+  billingPeriod String    @map("billing_period")
+  seats         Int       @default(1)
+  startsOn      DateTime  @map("starts_on") @db.Date
+  endsOn        DateTime? @map("ends_on") @db.Date
+  autoRenew     Boolean   @default(true) @map("auto_renew")
+  status        String    @default("active")
+  order         Order?    @relation("Subscription_order", fields: [orderId], references: [id], onDelete: NoAction)
+  product       Product   @relation("Subscription_product", fields: [productId], references: [id], onDelete: NoAction)
+  user          User      @relation("Subscription_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+  @@schema("m06_marketplace_orders_cards")
+}
+
+model CardProduct {
+  id                  Int               @id @default(autoincrement())
+  issuer              String
+  name                String
+  tierLabel           String?           @map("tier_label")
+  network             String?
+  material            String?
+  annualFeePaise      BigInt            @map("annual_fee_paise")
+  feeWaiverSpendPaise BigInt?           @map("fee_waiver_spend_paise")
+  rewardType          String?           @map("reward_type")
+  rewardRate          String?           @map("reward_rate")
+  forexMarkupPct      Float?            @map("forex_markup_pct")
+  minIncomePaise      BigInt?           @map("min_income_paise")
+  benefitsJson        Json?             @map("benefits_json")
+  isActive            Boolean           @default(true) @map("is_active")
+  cardApplications    CardApplication[] @relation("CardApplication_cardProduct")
+
+  @@map("card_products")
+  @@schema("m06_marketplace_orders_cards")
+}
+
+model CardApplication {
+  id                    Int          @id @default(autoincrement())
+  userId                Int          @map("user_id")
+  cardProductId         Int          @map("card_product_id")
+  declaredIncomePaise   BigInt?      @map("declared_income_paise")
+  linkedBankId          Int?         @map("linked_bank_id")
+  preapprovedLimitPaise BigInt?      @map("preapproved_limit_paise")
+  status                String       @default("pre_check")
+  createdAt             DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  decidedAt             DateTime?    @map("decided_at") @db.Timestamptz(6)
+  cardProduct           CardProduct  @relation("CardApplication_cardProduct", fields: [cardProductId], references: [id], onDelete: NoAction)
+  linkedBank            BankAccount? @relation("CardApplication_linkedBank", fields: [linkedBankId], references: [id], onDelete: NoAction)
+  user                  User         @relation("CardApplication_user", fields: [userId], references: [id], onDelete: NoAction)
+
+  @@map("card_applications")
+  @@schema("m06_marketplace_orders_cards")
+}
+
+// =====================================================================
+//  07  GIFT CARDS   (schema m07_gift_cards)
+// =====================================================================
+
+model VoucherBrand {
+  id                   Int                   @id @default(autoincrement())
+  name                 String
+  shortCode            String?               @map("short_code")
+  category             String?
+  tagline              String?
+  yieldPercent         Float                 @default(0) @map("yield_percent")
+  deliveryNote         String?               @map("delivery_note")
+  isActive             Boolean               @default(true) @map("is_active")
+  voucherDenominations VoucherDenomination[] @relation("VoucherDenomination_brand")
+  vouchers             Voucher[]             @relation("Voucher_brand")
+
+  @@map("voucher_brands")
+  @@schema("m07_gift_cards")
+}
+
+model VoucherDenomination {
+  id         Int          @id @default(autoincrement())
+  brandId    Int          @map("brand_id")
+  valuePaise BigInt       @map("value_paise")
+  brand      VoucherBrand @relation("VoucherDenomination_brand", fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@unique([brandId, valuePaise])
+  @@map("voucher_denominations")
+  @@schema("m07_gift_cards")
+}
+
+model Voucher {
+  id               Int               @id @default(autoincrement())
+  code             String            @unique
+  brandId          Int               @map("brand_id")
+  ownerUserId      Int?              @map("owner_user_id")
+  purchasedBy      Int?              @map("purchased_by")
+  faceValuePaise   BigInt            @map("face_value_paise")
+  balancePaise     BigInt            @map("balance_paise")
+  cashbackPaise    BigInt            @default(0) @map("cashback_paise")
+  recipientName    String?           @map("recipient_name")
+  recipientEmail   String?           @map("recipient_email")
+  message          String?
+  deliverAt        DateTime?         @map("deliver_at") @db.Timestamptz(6)
+  deliveredAt      DateTime?         @map("delivered_at") @db.Timestamptz(6)
+  validTill        DateTime?         @map("valid_till") @db.Date
+  status           String            @default("active")
+  orderId          Int?              @map("order_id")
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  brand            VoucherBrand      @relation("Voucher_brand", fields: [brandId], references: [id], onDelete: NoAction)
+  order            Order?            @relation("Voucher_order", fields: [orderId], references: [id], onDelete: NoAction)
+  ownerUser        User?             @relation("Voucher_ownerUser", fields: [ownerUserId], references: [id], onDelete: NoAction)
+  purchasedByRef   User?             @relation("Voucher_purchasedByRef", fields: [purchasedBy], references: [id], onDelete: NoAction)
+  voucherTransfers VoucherTransfer[] @relation("VoucherTransfer_voucher")
+
+  @@index([ownerUserId], map: "idx_vouchers_owner")
+  @@map("vouchers")
+  @@schema("m07_gift_cards")
+}
+
+model VoucherTransfer {
+  id         Int      @id @default(autoincrement())
+  voucherId  Int      @map("voucher_id")
+  fromUserId Int      @map("from_user_id")
+  toUserId   Int?     @map("to_user_id")
+  toEmail    String?  @map("to_email")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  fromUser   User     @relation("VoucherTransfer_fromUser", fields: [fromUserId], references: [id], onDelete: NoAction)
+  toUser     User?    @relation("VoucherTransfer_toUser", fields: [toUserId], references: [id], onDelete: NoAction)
+  voucher    Voucher  @relation("VoucherTransfer_voucher", fields: [voucherId], references: [id], onDelete: NoAction)
+
+  @@map("voucher_transfers")
+  @@schema("m07_gift_cards")
+}
+
+// =====================================================================
+//  08  FLIGHTS   (schema m08_flights)
+// =====================================================================
+
+model Flight {
+  id             Int             @id @default(autoincrement())
+  carrierCode    String          @map("carrier_code")
+  carrierName    String          @map("carrier_name")
+  flightNo       String          @map("flight_no")
+  aircraft       String?
+  origin         String
+  destination    String
+  departAt       DateTime        @map("depart_at") @db.Timestamptz(6)
+  arriveAt       DateTime        @map("arrive_at") @db.Timestamptz(6)
+  durationMin    Int?            @map("duration_min")
+  stops          Int             @default(0)
+  cabin          String
+  farePaise      BigInt          @map("fare_paise")
+  milesCredit    Int             @default(0) @map("miles_credit")
+  suitesLeft     Int?            @map("suites_left")
+  amenitiesJson  Json?           @map("amenities_json")
+  isActive       Boolean         @default(true) @map("is_active")
+  flightBookings FlightBooking[] @relation("FlightBooking_flight")
+  flightSeats    FlightSeat[]    @relation("FlightSeat_flight")
+
+  @@index([origin, destination, departAt], map: "idx_flights_route")
+  @@map("flights")
+  @@schema("m08_flights")
+}
+
+model FlightSeat {
+  id       Int     @id @default(autoincrement())
+  flightId Int     @map("flight_id")
+  seatNo   String  @map("seat_no")
+  position String?
+  status   String  @default("available")
+  flight   Flight  @relation("FlightSeat_flight", fields: [flightId], references: [id], onDelete: Cascade)
+
+  @@unique([flightId, seatNo])
+  @@map("flight_seats")
+  @@schema("m08_flights")
+}
+
+model FlightBooking {
+  id                 Int          @id @default(autoincrement())
+  bookingRef         String       @unique @map("booking_ref")
+  userId             Int          @map("user_id")
+  flightId           Int          @map("flight_id")
+  seatNo             String?      @map("seat_no")
+  tripType           String       @default("round_trip") @map("trip_type")
+  passengers         Int          @default(1)
+  totalPaise         BigInt       @map("total_paise")
+  groundServicesJson Json?        @map("ground_services_json")
+  status             String       @default("held")
+  transactionId      Int?         @map("transaction_id")
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  flight             Flight       @relation("FlightBooking_flight", fields: [flightId], references: [id], onDelete: NoAction)
+  transaction        Transaction? @relation("FlightBooking_transaction", fields: [transactionId], references: [id], onDelete: NoAction)
+  user               User         @relation("FlightBooking_user", fields: [userId], references: [id], onDelete: NoAction)
+
+  @@map("flight_bookings")
+  @@schema("m08_flights")
+}
+
+// =====================================================================
+//  09  NOTIFICATIONS   (schema m09_notifications)
+// =====================================================================
+
+model Notification {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  category    String
+  title       String
+  body        String?
+  badgeLabel  String?  @map("badge_label")
+  priority    String   @default("normal")
+  actionLabel String?  @map("action_label")
+  actionUrl   String?  @map("action_url")
+  relatedType String?  @map("related_type")
+  relatedId   Int?     @map("related_id")
+  isRead      Boolean  @default(false) @map("is_read")
+  isArchived  Boolean  @default(false) @map("is_archived")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user        User     @relation("Notification_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt], map: "idx_notif_user")
+  @@map("notifications")
+  @@schema("m09_notifications")
+}
+
+model NotificationPreference {
+  userId       Int      @id @map("user_id")
+  focusMode    Boolean  @default(false) @map("focus_mode")
+  channelsJson Json?    @map("channels_json")
+  updatedAt    DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  user         User     @relation("NotificationPreference_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+  @@schema("m09_notifications")
+}
+
+model DispatchChannel {
+  id                Int     @id @default(autoincrement())
+  userId            Int     @map("user_id")
+  channelType       String  @map("channel_type")
+  label             String
+  destinationMasked String? @map("destination_masked")
+  status            String  @default("active")
+  isEnabled         Boolean @default(true) @map("is_enabled")
+  user              User    @relation("DispatchChannel_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("dispatch_channels")
+  @@schema("m09_notifications")
+}
+
+// =====================================================================
+//  10  SUPPORT, CHAT AND CALLS   (schema m10_support_chat_calls)
+// =====================================================================
+
+model Attachment {
+  id             Int             @id @default(autoincrement())
+  uploadedBy     Int?            @map("uploaded_by")
+  ownerType      String?         @map("owner_type")
+  ownerId        Int?            @map("owner_id")
+  filename       String
+  mimeType       String?         @map("mime_type")
+  sizeBytes      BigInt?         @map("size_bytes")
+  sha256         String?
+  storagePath    String          @map("storage_path")
+  isEncrypted    Boolean         @default(true) @map("is_encrypted")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  uploadedByRef  User?           @relation("Attachment_uploadedByRef", fields: [uploadedBy], references: [id], onDelete: NoAction)
+  messages       Message[]       @relation("Message_attachment")
+  ticketMessages TicketMessage[] @relation("TicketMessage_attachment")
+
+  @@map("attachments")
+  @@schema("m10_support_chat_calls")
+}
+
+model Ticket {
+  id              Int             @id @default(autoincrement())
+  ticketRef       String          @unique @map("ticket_ref")
+  userId          Int             @map("user_id")
+  assignedAgentId Int?            @map("assigned_agent_id")
+  category        String
+  priority        String          @default("medium")
+  status          String          @default("new")
+  subject         String
+  description     String?
+  linkedTxnId     Int?            @map("linked_txn_id")
+  slaDueAt        DateTime?       @map("sla_due_at") @db.Timestamptz(6)
+  isEscalated     Boolean         @default(false) @map("is_escalated")
+  firstResponseAt DateTime?       @map("first_response_at") @db.Timestamptz(6)
+  resolvedAt      DateTime?       @map("resolved_at") @db.Timestamptz(6)
+  resolvedBy      Int?            @map("resolved_by")
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime        @default(now()) @map("updated_at") @db.Timestamptz(6)
+  assignedAgent   User?           @relation("Ticket_assignedAgent", fields: [assignedAgentId], references: [id], onDelete: NoAction)
+  linkedTxn       Transaction?    @relation("Ticket_linkedTxn", fields: [linkedTxnId], references: [id], onDelete: NoAction)
+  resolvedByRef   User?           @relation("Ticket_resolvedByRef", fields: [resolvedBy], references: [id], onDelete: NoAction)
+  user            User            @relation("Ticket_user", fields: [userId], references: [id], onDelete: NoAction)
+  ticketMessages  TicketMessage[] @relation("TicketMessage_ticket")
+
+  @@index([assignedAgentId, status], map: "idx_tickets_agent")
+  @@index([status, slaDueAt], map: "idx_tickets_status")
+  @@index([userId, status], map: "idx_tickets_user")
+  @@map("tickets")
+  @@schema("m10_support_chat_calls")
+}
+
+model TicketMessage {
+  id           Int         @id @default(autoincrement())
+  ticketId     Int         @map("ticket_id")
+  senderId     Int?        @map("sender_id")
+  senderType   String      @map("sender_type")
+  body         String
+  isInternal   Boolean     @default(false) @map("is_internal")
+  attachmentId Int?        @map("attachment_id")
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  attachment   Attachment? @relation("TicketMessage_attachment", fields: [attachmentId], references: [id], onDelete: NoAction)
+  sender       User?       @relation("TicketMessage_sender", fields: [senderId], references: [id], onDelete: NoAction)
+  ticket       Ticket      @relation("TicketMessage_ticket", fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt], map: "idx_ticket_msgs")
+  @@map("ticket_messages")
+  @@schema("m10_support_chat_calls")
+}
+
+model Faq {
+  id        Int     @id @default(autoincrement())
+  question  String
+  answer    String
+  category  String?
+  sortOrder Int     @default(0) @map("sort_order")
+  isActive  Boolean @default(true) @map("is_active")
+
+  @@map("faqs")
+  @@schema("m10_support_chat_calls")
+}
+
+model Conversation {
+  id             Int       @id @default(autoincrement())
+  userId         Int       @map("user_id")
+  agentId        Int       @map("agent_id")
+  topicTag       String?   @map("topic_tag")
+  isArchived     Boolean   @default(false) @map("is_archived")
+  unreadForUser  Int       @default(0) @map("unread_for_user")
+  unreadForAgent Int       @default(0) @map("unread_for_agent")
+  lastMessageAt  DateTime? @map("last_message_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  agent          User      @relation("Conversation_agent", fields: [agentId], references: [id], onDelete: NoAction)
+  user           User      @relation("Conversation_user", fields: [userId], references: [id], onDelete: Cascade)
+  messages       Message[] @relation("Message_conversation")
+
+  @@index([userId, isArchived], map: "idx_conv_user")
+  @@map("conversations")
+  @@schema("m10_support_chat_calls")
+}
+
+model Message {
+  id             Int          @id @default(autoincrement())
+  conversationId Int          @map("conversation_id")
+  senderId       Int          @map("sender_id")
+  messageType    String       @default("text") @map("message_type")
+  body           String?
+  attachmentId   Int?         @map("attachment_id")
+  status         String       @default("sent")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  readAt         DateTime?    @map("read_at") @db.Timestamptz(6)
+  attachment     Attachment?  @relation("Message_attachment", fields: [attachmentId], references: [id], onDelete: NoAction)
+  conversation   Conversation @relation("Message_conversation", fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation("Message_sender", fields: [senderId], references: [id], onDelete: NoAction)
+
+  @@index([conversationId, createdAt], map: "idx_msgs_conv")
+  @@map("messages")
+  @@schema("m10_support_chat_calls")
+}
+
+model CallBooking {
+  id          Int       @id @default(autoincrement())
+  userId      Int       @map("user_id")
+  agentId     Int?      @map("agent_id")
+  channel     String
+  scheduledAt DateTime? @map("scheduled_at") @db.Timestamptz(6)
+  topic       String?
+  status      String    @default("scheduled")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  agent       User?     @relation("CallBooking_agent", fields: [agentId], references: [id], onDelete: NoAction)
+  user        User      @relation("CallBooking_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("call_bookings")
+  @@schema("m10_support_chat_calls")
+}
+
+// =====================================================================
+//  11  E-LOCKER AND VAULT   (schema m11_e_locker_vault)
+// =====================================================================
+
+model Consignment {
+  id                 Int                @id @default(autoincrement())
+  trackingNo         String             @unique @map("tracking_no")
+  userId             Int                @map("user_id")
+  itemName           String             @map("item_name")
+  category           String
+  declaredValuePaise BigInt             @map("declared_value_paise")
+  status             String             @default("in_transit")
+  escort             String?
+  destination        String?
+  depository         String?
+  assayPurity        String?            @map("assay_purity")
+  insurer            String?
+  custodyId          String?            @map("custody_id")
+  provenanceHash     String?            @map("provenance_hash")
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  user               User               @relation("Consignment_user", fields: [userId], references: [id], onDelete: NoAction)
+  consignmentEvents  ConsignmentEvent[] @relation("ConsignmentEvent_consignment")
+
+  @@map("consignments")
+  @@schema("m11_e_locker_vault")
+}
+
+model ConsignmentEvent {
+  id            Int         @id @default(autoincrement())
+  consignmentId Int         @map("consignment_id")
+  stepNo        Int         @map("step_no")
+  title         String
+  location      String?
+  status        String      @default("pending")
+  eventAt       DateTime?   @map("event_at") @db.Timestamptz(6)
+  hash          String?
+  latitude      Float?
+  longitude     Float?
+  consignment   Consignment @relation("ConsignmentEvent_consignment", fields: [consignmentId], references: [id], onDelete: Cascade)
+
+  @@unique([consignmentId, stepNo])
+  @@map("consignment_events")
+  @@schema("m11_e_locker_vault")
+}
+
+model Pickup {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @map("user_id")
+  addressId     Int      @map("address_id")
+  windowStart   DateTime @map("window_start") @db.Timestamptz(6)
+  windowEnd     DateTime @map("window_end") @db.Timestamptz(6)
+  securityLevel String?  @default("armored_dual_biometric") @map("security_level")
+  driverName    String?  @map("driver_name")
+  callsign      String?
+  status        String   @default("scheduled")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  address       Address  @relation("Pickup_address", fields: [addressId], references: [id], onDelete: NoAction)
+  user          User     @relation("Pickup_user", fields: [userId], references: [id], onDelete: NoAction)
+
+  @@map("pickups")
+  @@schema("m11_e_locker_vault")
+}
+
+model VaultDocument {
+  id                Int                @id @default(autoincrement())
+  userId            Int                @map("user_id")
+  name              String
+  docType           String?            @map("doc_type")
+  sizeBytes         BigInt?            @map("size_bytes")
+  sha256            String?
+  storagePath       String             @map("storage_path")
+  isEncrypted       Boolean            @default(true) @map("is_encrypted")
+  verified          Boolean            @default(false)
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  user              User               @relation("VaultDocument_user", fields: [userId], references: [id], onDelete: Cascade)
+  documentShareKeys DocumentShareKey[] @relation("DocumentShareKey_document")
+
+  @@map("vault_documents")
+  @@schema("m11_e_locker_vault")
+}
+
+model DocumentShareKey {
+  id           Int           @id @default(autoincrement())
+  documentId   Int           @map("document_id")
+  keyHash      String        @unique @map("key_hash")
+  expiresAt    DateTime      @map("expires_at") @db.Timestamptz(6)
+  usedAt       DateTime?     @map("used_at") @db.Timestamptz(6)
+  createdBy    Int?          @map("created_by")
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdByRef User?         @relation("DocumentShareKey_createdByRef", fields: [createdBy], references: [id], onDelete: NoAction)
+  document     VaultDocument @relation("DocumentShareKey_document", fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@map("document_share_keys")
+  @@schema("m11_e_locker_vault")
+}
+
+// =====================================================================
+//  12  REWARDS AND REFERRALS   (schema m12_rewards_referrals)
+// =====================================================================
+
+model PointsLedger {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  deltaPoints  Int      @map("delta_points")
+  reason       String
+  refType      String?  @map("ref_type")
+  refId        Int?     @map("ref_id")
+  balanceAfter Int?     @map("balance_after")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user         User     @relation("PointsLedger_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt], map: "idx_points_user")
+  @@map("points_ledger")
+  @@schema("m12_rewards_referrals")
+}
+
+model Perk {
+  id            Int       @id @default(autoincrement())
+  userId        Int       @map("user_id")
+  perkCode      String    @map("perk_code")
+  title         String
+  maxValuePaise BigInt?   @map("max_value_paise")
+  rewardPaise   BigInt?   @map("reward_paise")
+  revealedAt    DateTime? @map("revealed_at") @db.Timestamptz(6)
+  expiresAt     DateTime? @map("expires_at") @db.Timestamptz(6)
+  user          User      @relation("Perk_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("perks")
+  @@schema("m12_rewards_referrals")
+}
+
+model RedeemCatalog {
+  id          Int          @id @default(autoincrement())
+  name        String
+  description String?
+  pointsCost  Int          @map("points_cost")
+  isActive    Boolean      @default(true) @map("is_active")
+  redemptions Redemption[] @relation("Redemption_catalog")
+
+  @@map("redeem_catalog")
+  @@schema("m12_rewards_referrals")
+}
+
+model Redemption {
+  id          Int           @id @default(autoincrement())
+  userId      Int           @map("user_id")
+  catalogId   Int           @map("catalog_id")
+  pointsSpent Int           @map("points_spent")
+  status      String        @default("pending")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  catalog     RedeemCatalog @relation("Redemption_catalog", fields: [catalogId], references: [id], onDelete: NoAction)
+  user        User          @relation("Redemption_user", fields: [userId], references: [id], onDelete: NoAction)
+
+  @@map("redemptions")
+  @@schema("m12_rewards_referrals")
+}
+
+model ReferralTier {
+  code       String  @id
+  name       String
+  minInvites Int     @map("min_invites")
+  perksText  String? @map("perks_text")
+
+  @@map("referral_tiers")
+  @@schema("m12_rewards_referrals")
+}
+
+model Referral {
+  id             Int       @id @default(autoincrement())
+  referrerId     Int       @map("referrer_id")
+  referredUserId Int?      @map("referred_user_id")
+  inviteeName    String?   @map("invitee_name")
+  inviteeContact String?   @map("invitee_contact")
+  channel        String?
+  status         String    @default("sent")
+  rewardPaise    BigInt    @default(0) @map("reward_paise")
+  sentAt         DateTime  @default(now()) @map("sent_at") @db.Timestamptz(6)
+  creditedAt     DateTime? @map("credited_at") @db.Timestamptz(6)
+  referredUser   User?     @relation("Referral_referredUser", fields: [referredUserId], references: [id], onDelete: NoAction)
+  referrer       User      @relation("Referral_referrer", fields: [referrerId], references: [id], onDelete: Cascade)
+
+  @@index([referrerId, status], map: "idx_referrals_referrer")
+  @@map("referrals")
+  @@schema("m12_rewards_referrals")
+}
+
+// =====================================================================
+//  13  DEVELOPER RAILS   (schema m13_developer_rails)
+// =====================================================================
+
+model ApiKey {
+  id                Int              @id @default(autoincrement())
+  userId            Int              @map("user_id")
+  clientIdentifier  String           @unique @map("client_identifier")
+  secretHash        String           @map("secret_hash")
+  secretLast4       String?          @map("secret_last4")
+  environment       String           @default("sandbox")
+  rateLimitPerMin   Int              @default(1000) @map("rate_limit_per_min")
+  status            String           @default("active")
+  approvalRequestId Int?             @map("approval_request_id")
+  lastRotatedAt     DateTime?        @map("last_rotated_at") @db.Timestamptz(6)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  revokedAt         DateTime?        @map("revoked_at") @db.Timestamptz(6)
+  approvalRequest   ApprovalRequest? @relation("ApiKey_approvalRequest", fields: [approvalRequestId], references: [id], onDelete: NoAction)
+  user              User             @relation("ApiKey_user", fields: [userId], references: [id], onDelete: Cascade)
+  apiUsageDaily     ApiUsageDaily[]  @relation("ApiUsageDaily_apiKey")
+
+  @@map("api_keys")
+  @@schema("m13_developer_rails")
+}
+
+model ApiUsageDaily {
+  id           Int      @id @default(autoincrement())
+  apiKeyId     Int      @map("api_key_id")
+  usageDate    DateTime @map("usage_date") @db.Date
+  calls        Int      @default(0)
+  errors       Int      @default(0)
+  peakPerMin   Int?     @map("peak_per_min")
+  avgLatencyMs Int?     @map("avg_latency_ms")
+  apiKey       ApiKey   @relation("ApiUsageDaily_apiKey", fields: [apiKeyId], references: [id], onDelete: Cascade)
+
+  @@unique([apiKeyId, usageDate])
+  @@map("api_usage_daily")
+  @@schema("m13_developer_rails")
+}
+
+model Webhook {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  url        String
+  secretHash String?  @map("secret_hash")
+  eventsJson Json?    @map("events_json")
+  isActive   Boolean  @default(true) @map("is_active")
+  lastStatus Int?     @map("last_status")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user       User     @relation("Webhook_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("webhooks")
+  @@schema("m13_developer_rails")
+}
+
+model IpWhitelist {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  cidr      String
+  label     String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      User     @relation("IpWhitelist_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cidr])
+  @@map("ip_whitelist")
+  @@schema("m13_developer_rails")
+}
+
+// =====================================================================
+//  14  QR SCANNER   (schema m14_qr_scanner)
+// =====================================================================
+
+model Merchant {
+  id         Int      @id @default(autoincrement())
+  name       String
+  vpa        String?  @unique
+  category   String?
+  city       String?
+  isVerified Boolean  @default(false) @map("is_verified")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  qrScans    QrScan[] @relation("QrScan_merchant")
+
+  @@map("merchants")
+  @@schema("m14_qr_scanner")
+}
+
+model QrScan {
+  id                  Int          @id @default(autoincrement())
+  userId              Int          @map("user_id")
+  merchantId          Int?         @map("merchant_id")
+  rawPayload          String?      @map("raw_payload")
+  resultTransactionId Int?         @map("result_transaction_id")
+  scannedAt           DateTime     @default(now()) @map("scanned_at") @db.Timestamptz(6)
+  merchant            Merchant?    @relation("QrScan_merchant", fields: [merchantId], references: [id], onDelete: NoAction)
+  resultTransaction   Transaction? @relation("QrScan_resultTransaction", fields: [resultTransactionId], references: [id], onDelete: NoAction)
+  user                User         @relation("QrScan_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, scannedAt], map: "idx_qr_user")
+  @@map("qr_scans")
+  @@schema("m14_qr_scanner")
+}
+
+// =====================================================================
+//  15  ADMIN INFRASTRUCTURE   (schema m15_admin_infrastructure)
+// =====================================================================
+
+model RequestLog {
+  id         Int      @id @default(autoincrement())
+  traceId    String?  @map("trace_id")
+  method     String?
+  path       String?
+  statusCode Int?     @map("status_code")
+  latencyMs  Int?     @map("latency_ms")
+  ipAddress  String?  @map("ip_address")
+  service    String?
+  severity   String   @default("info")
+  userId     Int?     @map("user_id")
+  message    String?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user       User?    @relation("RequestLog_user", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([severity, createdAt], map: "idx_reqlog_sev")
+  @@index([createdAt], map: "idx_reqlog_time")
+  @@map("request_logs")
+  @@schema("m15_admin_infrastructure")
+}
+
+model ServiceHealth {
+  id          Int      @id @default(autoincrement())
+  serviceName String   @map("service_name")
+  status      String
+  latencyMs   Int?     @map("latency_ms")
+  note        String?
+  checkedAt   DateTime @default(now()) @map("checked_at") @db.Timestamptz(6)
+
+  @@index([serviceName, checkedAt], map: "idx_service_health")
+  @@map("service_health")
+  @@schema("m15_admin_infrastructure")
+}
+
+model ServiceUptimeDaily {
+  id          Int      @id @default(autoincrement())
+  serviceName String   @map("service_name")
+  day         DateTime @db.Date
+  uptimePct   Float    @map("uptime_pct")
+
+  @@unique([serviceName, day])
+  @@map("service_uptime_daily")
+  @@schema("m15_admin_infrastructure")
+}
+
+model SystemSetting {
+  key          String   @id
+  value        String
+  description  String?
+  updatedBy    Int?     @map("updated_by")
+  updatedAt    DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedByRef User?    @relation("SystemSetting_updatedByRef", fields: [updatedBy], references: [id], onDelete: NoAction)
+
+  @@map("system_settings")
+  @@schema("m15_admin_infrastructure")
+}

@@ -1,0 +1,28 @@
+{
+  "name": "aureus-backend",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Aura Luxe / Aureus Reserve - PostgreSQL database (77 tables in 15 categories) + Prisma client",
+  "scripts": {
+    "db:setup": "tsx src/database/setup.ts",
+    "db:setup:schema-only": "tsx src/database/setup.ts --no-seed",
+    "db:reset": "tsx src/database/setup.ts --reset --yes",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:migration:build": "tsx src/database/build-migration.ts",
+    "prisma:generate": "prisma generate",
+    "prisma:studio": "prisma studio",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.15.0",
+    "prisma": "^6.19.3",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}
