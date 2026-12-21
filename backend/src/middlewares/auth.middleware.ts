@@ -21,7 +21,7 @@ export const requireAuth = asyncHandler(async (req: Request, res: Response, next
     throw new UnauthorizedError("Invalid access token.");
   }
   const user = await authRepository.getById(claims.sub);
-  if (!user || !user.isActive) {
+  if (!user || !user.isActive || user.status !== "active") {
     throw new UnauthorizedError("User account not found or inactive.");
   }
   req.currentUser = user;
