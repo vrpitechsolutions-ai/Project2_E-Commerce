@@ -11,14 +11,11 @@ import { ROUTES } from "../../../utils/constants";
 import { emptyIdentifier, getFieldErrors, toIdentifier } from "../../../utils/validators";
 import { useAuth } from "../hooks/useAuth";
 import { loginSchema } from "../schemas/authSchema";
-import { checkDummyLogin, DUMMY_USER } from "../services/mockAuth";
-import { useAuthStore } from "../store/authStore";
 import IdentifierInput from "./IdentifierInput";
 import SocialButtons from "./SocialButtons";
 
 export default function LoginForm() {
   const navigate = useNavigate();
-  const setUser = useAuthStore((s) => s.setUser);
   const { login } = useAuth();
 
   const [identifier, setIdentifier] = useState<IdentifierValue>(emptyIdentifier);
@@ -60,14 +57,13 @@ export default function LoginForm() {
     }
     setErrors({});
 
-    // TODO: Temporary demo login. Replace with login.mutate({ ...id, password })
-    // and navigate to the dashboard on success once the backend is ready.
-    if (!checkDummyLogin(id, password)) {
-      setLoginError("Invalid username or password.");
-      return;
-    }
-    setUser({ id: "1", name: DUMMY_USER.name });
-    navigate(ROUTES.dashboard);
+    login.mutate(
+      { ...id, password },
+      {
+        onSuccess: () => navigate(ROUTES.dashboard),
+        onError: (err) => setLoginError(err.message),
+      },
+    );
   }
 
   return (
@@ -125,11 +121,6 @@ export default function LoginForm() {
           {otpNotice}
         </p>
       )}
-
-      {/* TODO: Remove together with the demo login. */}
-      <p className="text-xs text-slate-500">
-        Demo login: {DUMMY_USER.email} / {DUMMY_USER.password}
-      </p>
 
       <div className="pt-4">
         <Button type="submit" disabled={login.isPending}>

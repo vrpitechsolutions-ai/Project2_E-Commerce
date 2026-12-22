@@ -68,6 +68,10 @@ model UserAccount {
   otpCodes           OtpCode[]
   loginAttempts      LoginAttempt[]
   auditLogs          AuditLog[]
+  bankAccounts       BankAccount[]
+  issuedCards        IssuedCard[]
+  cartEntries        CartEntry[]
+  activityLedger     ActivityLedger[]
 
   @@map("user_accounts")
 }
@@ -151,4 +155,67 @@ model AuditLog {
   @@index([userId, createdAt])
   @@index([action, ipAddress, createdAt])
   @@map("audit_logs")
+}
+
+model BankAccount {
+  id        Int         @id @default(autoincrement())
+  accountId String      @unique @default(uuid()) @map("account_id")
+  userId    String      @map("user_id")
+  iban      String      @unique
+  currency  String      @default("INR")
+  balance   Decimal     @default(0) @db.Decimal(18, 2)
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @default(now()) @updatedAt @map("updated_at")
+  user      UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("bank_accounts")
+}
+
+model IssuedCard {
+  id        Int         @id @default(autoincrement())
+  cardId    String      @unique @default(uuid()) @map("card_id")
+  userId    String      @map("user_id")
+  maskedPan String      @map("masked_pan")
+  cardType  String      @default("Sovereign Metal") @map("card_type")
+  status    String      @default("active")
+  createdAt DateTime    @default(now()) @map("created_at")
+  user      UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("issued_cards")
+}
+
+model CartEntry {
+  id          Int         @id @default(autoincrement())
+  userId      String      @map("user_id")
+  productSku  String      @map("product_sku")
+  productName String      @map("product_name")
+  unitPrice   Decimal     @map("unit_price") @db.Decimal(18, 2)
+  quantity    Int         @default(1)
+  createdAt   DateTime    @default(now()) @map("created_at")
+  user        UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("cart_entries")
+}
+
+model ActivityLedger {
+  id            Int         @id @default(autoincrement())
+  txId          String      @unique @default(uuid()) @map("tx_id")
+  userId        String      @map("user_id")
+  title         String
+  subtitle      String?
+  amount        Decimal     @db.Decimal(18, 2)
+  amountDisplay String      @map("amount_display")
+  isCredit      Boolean     @default(false) @map("is_credit")
+  accountLabel  String      @default("Primary Sovereign Vault") @map("account_label")
+  category      String      @default("Transfers")
+  status        String      @default("Completed")
+  tone          String      @default("neutral")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  user          UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId, category, createdAt])
+  @@map("activity_ledger")
 }
