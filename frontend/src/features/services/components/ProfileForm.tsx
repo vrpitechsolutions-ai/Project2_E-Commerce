@@ -1,135 +1,161 @@
 import { useState } from "react";
-import { CheckCircle2, LockKeyhole } from "lucide-react";
+import { CheckCircle2, LockKeyhole, Save } from "lucide-react";
+import { useAuthStore } from "../../auth/store/authStore";
 import {
-    SAMPLE_PERSONAL_ACCESS_INFO,
-    type PersonalAccessInfo,
+  SAMPLE_PERSONAL_ACCESS_INFO,
+  type PersonalAccessInfo,
 } from "../data/profileData";
 
 export default function ProfileForm() {
-    const [values, setValues] = useState<PersonalAccessInfo>(
-        SAMPLE_PERSONAL_ACCESS_INFO
-    );
+  const user = useAuthStore((s) => s.user);
+  const initialValues: PersonalAccessInfo = {
+    ...SAMPLE_PERSONAL_ACCESS_INFO,
+    fullName: user?.name || SAMPLE_PERSONAL_ACCESS_INFO.fullName,
+  };
 
-    const updateField = (
-        field: keyof Omit<PersonalAccessInfo, "lastSynced">,
-        value: string
-    ) => {
-        setValues((current) => ({ ...current, [field]: value }));
-    };
+  const [values, setValues] = useState<PersonalAccessInfo>(initialValues);
+  const [savedNotice, setSavedNotice] = useState("");
 
-    const inputClass =
-        "mt-1 h-10 w-full rounded-lg border border-slate-200 bg-[#f8f9fc] px-3 text-[11px] text-slate-700 outline-none focus:border-[#c6a64e] focus:ring-2 focus:ring-[#c6a64e]/10";
+  const updateField = (
+    field: keyof Omit<PersonalAccessInfo, "lastSynced">,
+    value: string
+  ) => {
+    setSavedNotice("");
+    setValues((current) => ({ ...current, [field]: value }));
+  };
 
-    return (
-        <section className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5">
-            <h2 className="text-sm font-bold text-slate-900">
-                Personal & Access Information
-            </h2>
-            <p className="mt-1 text-[10px] text-slate-500">
-                Official accredited credentials registered with RBI & Custodian.
-            </p>
+  const inputClass =
+    "h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-[#f8f9fc] px-3.5 text-sm text-ink outline-none transition focus:border-gold-500 focus:bg-white focus:ring-2 focus:ring-gold-400/20";
 
-            <form
-                className="mt-5 space-y-3"
-                onSubmit={(event) => {
-                    event.preventDefault();
-                }}
-            >
-                <label className="block text-[10px] font-medium text-slate-600">
-                    Full Legal Name
-                    <div className="relative">
-                        <input
-                            className={`${inputClass} pr-9`}
-                            value={values.fullName}
-                            onChange={(event) => updateField("fullName", event.target.value)}
-                        />
-                        <CheckCircle2
-                            size={13}
-                            className="absolute right-3 top-4 text-emerald-600"
-                        />
-                    </div>
-                </label>
+  return (
+    <section className="rounded-3xl border border-slate-200 bg-white p-3.5 shadow-sm min-[280px]:p-4 sm:p-6">
+      <h2 className="font-display text-lg font-semibold tracking-tight text-ink break-words sm:text-xl">
+        Personal &amp; Access Information
+      </h2>
+      <p className="mt-1 text-xs text-slate-500 break-words min-[280px]:text-sm">
+        Official accredited credentials registered with RBI &amp; Custodian.
+      </p>
 
-                <label className="block text-[10px] font-medium text-slate-600">
-                    <span className="flex flex-wrap items-center justify-between gap-1">
-                        Official Email Address
-                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] text-emerald-700">
-                            Primary Contact
-                        </span>
-                    </span>
-                    <div className="relative">
-                        <input
-                            type="email"
-                            className={`${inputClass} pr-9`}
-                            value={values.email}
-                            onChange={(event) => updateField("email", event.target.value)}
-                        />
-                        <CheckCircle2
-                            size={13}
-                            className="absolute right-3 top-4 text-emerald-600"
-                        />
-                    </div>
-                </label>
+      <form
+        className="mt-5 space-y-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSavedNotice("Profile changes saved.");
+        }}
+      >
+        <label className="block text-sm font-medium text-slate-700">
+          Full Legal Name
+          <div className="relative mt-1.5">
+            <input
+              className={`${inputClass} pr-10`}
+              value={values.fullName}
+              onChange={(event) => updateField("fullName", event.target.value)}
+            />
+            <CheckCircle2
+              size={16}
+              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-600"
+            />
+          </div>
+        </label>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <label className="block text-[10px] font-medium text-slate-600">
-                        Direct Contact Number
-                        <input
-                            className={inputClass}
-                            value={values.phone}
-                            onChange={(event) => updateField("phone", event.target.value)}
-                        />
-                    </label>
+        <label className="block text-sm font-medium text-slate-700">
+          <span className="flex flex-wrap items-center justify-between gap-2">
+            <span>Official Email Address</span>
+            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+              Primary Contact
+            </span>
+          </span>
+          <div className="relative mt-1.5">
+            <input
+              type="email"
+              className={`${inputClass} pr-10`}
+              value={values.email}
+              onChange={(event) => updateField("email", event.target.value)}
+            />
+            <CheckCircle2
+              size={16}
+              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-600"
+            />
+          </div>
+        </label>
 
-                    <label className="block text-[10px] font-medium text-slate-600">
-                        <span className="flex flex-wrap justify-between gap-1">
-                            PAN / Institutional Tax UID
-                            <span className="text-emerald-600">Verified NSDL</span>
-                        </span>
-                        <div className="relative">
-                            <input
-                                className={`${inputClass} pr-9`}
-                                value={values.pan}
-                                readOnly
-                            />
-                            <LockKeyhole
-                                size={12}
-                                className="absolute right-3 top-4 text-slate-500"
-                            />
-                        </div>
-                    </label>
-                </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="block min-w-0 text-sm font-medium text-slate-700">
+            Direct Contact Number
+            <div className="relative mt-1.5">
+              <input
+                className={`${inputClass} pr-10`}
+                value={values.phone}
+                onChange={(event) => updateField("phone", event.target.value)}
+              />
+              <CheckCircle2
+                size={16}
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-600"
+              />
+            </div>
+          </label>
 
-                <label className="block text-[10px] font-medium text-slate-600">
-                    Residential Citadel / Sovereign Address
-                    <input
-                        className={inputClass}
-                        value={values.address}
-                        onChange={(event) => updateField("address", event.target.value)}
-                    />
-                </label>
+          <label className="block min-w-0 text-sm font-medium text-slate-700">
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              <span>PAN / Institutional Tax UID</span>
+              <span className="text-xs font-semibold text-emerald-600">
+                Verified NSDL
+              </span>
+            </span>
+            <div className="relative mt-1.5">
+              <input
+                className={`${inputClass} cursor-default pr-10 text-slate-700`}
+                value={values.pan}
+                readOnly
+              />
+              <LockKeyhole
+                size={15}
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500"
+              />
+            </div>
+          </label>
+        </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <button
-                        type="submit"
-                        className="rounded-full bg-[#d7b65d] px-5 py-2.5 text-[10px] font-bold text-[#263047] shadow-sm hover:bg-[#c9a74c]"
-                    >
-                        ▣ &nbsp; Save Changes
-                    </button>
+        <label className="block text-sm font-medium text-slate-700">
+          Residential Citadel / Sovereign Address
+          <input
+            className={`${inputClass} mt-1.5`}
+            value={values.address}
+            onChange={(event) => updateField("address", event.target.value)}
+          />
+        </label>
 
-                    <button
-                        type="button"
-                        onClick={() => setValues(SAMPLE_PERSONAL_ACCESS_INFO)}
-                        className="rounded-full border border-slate-400 px-5 py-2.5 text-[10px] font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                        Cancel
-                    </button>
+        <div className="flex flex-wrap items-center gap-3 pt-2">
+          <button
+            type="submit"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold-400 px-5 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:bg-gold-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/60 min-[280px]:w-auto"
+          >
+            <Save size={15} className="shrink-0" />
+            Save Changes
+          </button>
 
-                    <p className="w-full text-left text-[9px] text-slate-400 sm:ml-auto sm:w-auto sm:text-right">
-                        Last profile synchronization: {values.lastSynced}
-                    </p>
-                </div>
-            </form>
-        </section>
-    );
+          <button
+            type="button"
+            onClick={() => {
+              setValues(initialValues);
+              setSavedNotice("");
+            }}
+            className="w-full rounded-full border border-slate-300 bg-white px-6 py-2.5 text-center text-sm font-semibold text-ink transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/60 min-[280px]:w-auto"
+          >
+            Cancel
+          </button>
+
+          <p className="w-full text-left text-xs text-slate-400 break-words sm:ml-auto sm:w-auto sm:text-right">
+            Last profile synchronization: {values.lastSynced}
+          </p>
+        </div>
+
+        {savedNotice && (
+          <p role="status" className="text-xs font-medium text-emerald-700">
+            {savedNotice}
+          </p>
+        )}
+      </form>
+    </section>
+  );
 }

@@ -1,7 +1,7 @@
 import { Navigate, createBrowserRouter } from "react-router-dom";
 import PlaceholderPage from "../components/common/PlaceholderPage";
 import DashboardLayout from "../components/layouts/DashboardLayout";
-import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
+import { ForgotPasswordPage, LoginPage, RegisterPage } from "../features/auth";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
 import { ProfilePage } from "../features/services";
 import { ROUTES } from "../utils/constants";
@@ -23,16 +23,18 @@ export const router = createBrowserRouter([
   { path: ROUTES.login, element: <LoginPage /> },
   { path: ROUTES.register, element: <RegisterPage /> },
   { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
-  { path: ROUTES.services, element: <ProfilePage /> },
-  { path: ROUTES.profile, element: <ProfilePage /> },
+
+  {
+    element: <DashboardLayout />,
+    children: [
+      { path: ROUTES.services, element: <ProfilePage /> },
+      { path: ROUTES.profile, element: <ProfilePage /> },
+    ],
+  },
 
   {
     path: ROUTES.dashboard,
-    element: (
-      <ProtectedRoute>
-        <DashboardLayout />
-      </ProtectedRoute>
-    ),
+    element: <DashboardLayout />,
     children: [
       { index: true, element: <DashboardPage /> },
       ...dashboardSections.map(({ path, title }) => ({

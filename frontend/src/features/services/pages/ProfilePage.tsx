@@ -1,86 +1,117 @@
-import { useEffect, useState } from "react";
-import { Headphones, UserRound } from "lucide-react";
-import ServicesSidebar from "../components/ServicesSidebar";
-import ServicesTopbar from "../components/ServicesTopbar";
-import ProfileIdentity from "../components/ProfileIdentity";
+import { useState } from "react";
+import { Headphones, Mail, Phone, ShieldCheck, UserRound } from "lucide-react";
 import ProfileForm from "../components/ProfileForm";
+import ProfileIdentity from "../components/ProfileIdentity";
 import SecurityPanel from "../components/SecurityPanel";
 
 export default function ProfilePage() {
-    const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"profile" | "support">("profile");
 
-    useEffect(() => {
-        const mediaQuery = window.matchMedia("(min-width: 1024px)");
-        const handleChange = (e: MediaQueryListEvent) => {
-            if (e.matches) setMobileOpen(false);
-        };
+  return (
+    <>
+      <div>
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-slate-600 min-[300px]:text-sm"
+        >
+          <span>Home</span>
+          <span aria-hidden="true">›</span>
+          <span>My Services</span>
+          <span aria-hidden="true">›</span>
+          <span className="text-ink">Profile &amp; Credentials</span>
+        </nav>
 
-        mediaQuery.addEventListener("change", handleChange);
-        return () => mediaQuery.removeEventListener("change", handleChange);
-    }, []);
+        <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="font-display text-base font-semibold leading-snug tracking-tight text-ink break-words min-[220px]:text-lg min-[260px]:text-xl min-[320px]:text-2xl min-[360px]:text-3xl sm:text-4xl">
+              Executive Profile &amp; Services
+            </h1>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 break-words min-[260px]:text-sm min-[360px]:text-base">
+              Manage your sovereign identity, accredited status, and enterprise
+              security keys.
+            </p>
+          </div>
 
-    return (
-        <div className="flex min-h-dvh overflow-x-clip bg-[#f7f8fc]">
-            <ServicesSidebar
-                isOpen={mobileOpen}
-                onClose={() => setMobileOpen(false)}
-            />
-
-            <main className="flex min-w-0 flex-1 flex-col overflow-x-clip">
-                <ServicesTopbar onMenuClick={() => setMobileOpen(true)} />
-
-                <div className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 sm:px-5 sm:py-5 lg:px-8">
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                        <div className="min-w-0">
-                            <p className="text-[10px] text-slate-500">
-                                Home &gt; My Services &gt;{" "}
-                                <span className="font-semibold text-slate-700">
-                                    Profile & Credentials
-                                </span>
-                            </p>
-
-                            <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                                Executive Profile & Services
-                            </h1>
-
-                            <p className="mt-1 text-[11px] text-slate-500">
-                                Manage your sovereign identity, accredited status, and
-                                enterprise security keys.
-                            </p>
-                        </div>
-
-                        <div className="flex shrink-0 items-center rounded-full bg-[#edf0f8] p-1">
-                            <button
-                                type="button"
-                                className="flex items-center gap-2 rounded-full bg-[#102343] px-4 py-2 text-[10px] font-semibold text-white shadow-sm"
-                            >
-                                <UserRound size={12} />
-                                Profile
-                            </button>
-                            <button
-                                type="button"
-                                className="flex items-center gap-2 rounded-full px-4 py-2 text-[10px] font-semibold text-slate-600"
-                            >
-                                <Headphones size={12} />
-                                Support
-                            </button>
-                        </div>
-                    </div>
-
-                    <ProfileIdentity />
-
-                    <div className="mt-4 grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.8fr)_minmax(280px,0.9fr)]">
-                        <ProfileForm />
-                        <SecurityPanel />
-                    </div>
-                </div>
-
-                <footer className="mt-8 border-t border-slate-200 bg-white px-4 py-3 text-center text-[9px] tracking-wide text-slate-400">
-                    ◈ 256-BIT ENCRYPTION &nbsp; • &nbsp; SECURE PAYMENTS &nbsp; •
-                    &nbsp; 24/7 CONCIERGE SUPPORT &nbsp; • &nbsp; RBI LICENSED CUSTODIAN
-                    PARTNER
-                </footer>
-            </main>
+          <div className="flex max-w-full flex-wrap items-center self-start rounded-2xl border border-slate-200 bg-[#edf0f8] p-1 min-[260px]:rounded-full">
+            <button
+              type="button"
+              onClick={() => setActiveTab("profile")}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition min-[260px]:flex-initial min-[260px]:px-4 min-[260px]:py-2 min-[260px]:text-sm ${
+                activeTab === "profile"
+                  ? "bg-navy-900 text-white shadow-sm"
+                  : "text-slate-600 hover:text-ink"
+              }`}
+            >
+              <UserRound size={15} className="shrink-0" />
+              <span>Profile</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("support")}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition min-[260px]:flex-initial min-[260px]:px-4 min-[260px]:py-2 min-[260px]:text-sm ${
+                activeTab === "support"
+                  ? "bg-navy-900 text-white shadow-sm"
+                  : "text-slate-600 hover:text-ink"
+              }`}
+            >
+              <Headphones size={15} className="shrink-0" />
+              <span>Support</span>
+            </button>
+          </div>
         </div>
-    );
+      </div>
+
+      <div className="mt-6 space-y-6">
+        <ProfileIdentity />
+
+        {activeTab === "profile" ? (
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="min-w-0 lg:col-span-2">
+              <ProfileForm />
+            </div>
+            <div className="min-w-0">
+              <SecurityPanel />
+            </div>
+          </div>
+        ) : (
+          <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+            <h2 className="font-display text-lg font-semibold tracking-tight text-ink sm:text-xl">
+              Dedicated Sovereign Concierge
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              24/7 private banking desk for credential verification, vault
+              transfers, and hardware key recovery.
+            </p>
+            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+              <div className="rounded-2xl border border-slate-200/80 bg-[#f8f9fc] p-4">
+                <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <Phone size={15} className="shrink-0 text-gold-700" />
+                  Private Hotline
+                </p>
+                <p className="mt-1.5 text-sm text-slate-600">+91 22 6800 8821</p>
+              </div>
+              <div className="rounded-2xl border border-slate-200/80 bg-[#f8f9fc] p-4">
+                <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <Mail size={15} className="shrink-0 text-gold-700" />
+                  Concierge Desk
+                </p>
+                <p className="mt-1.5 break-all text-sm text-slate-600">
+                  concierge@aureusreserve.in
+                </p>
+              </div>
+              <div className="rounded-2xl border border-emerald-200/70 bg-[#f3fbf8] p-4">
+                <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
+                  <ShieldCheck size={15} className="shrink-0" />
+                  Priority SLA
+                </p>
+                <p className="mt-1.5 text-sm text-emerald-700">
+                  Under 5 min response
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+    </>
+  );
 }
