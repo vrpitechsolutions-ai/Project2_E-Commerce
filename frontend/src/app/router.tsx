@@ -4,6 +4,7 @@ import DashboardLayout from "../components/layouts/DashboardLayout";
 import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
 import { ROUTES } from "../utils/constants";
+import { SupportLedgerPage } from "../features/support";
 
 // Sections linked from the sidebar that don't have a page yet.
 const dashboardSections = [
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: "support-ledger", element: <SupportLedgerPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,
         element: <SectionPlaceholder title={title} />,
