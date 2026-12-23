@@ -31,7 +31,7 @@ model MembershipTier {
   code               String        @id
   name               String
   cashbackMultiplier Float         @default(1.0) @map("cashback_multiplier")
-  perksJson          String?       @map("perks_json")
+  perksJson          Json?       @map("perks_json")
   users              UserAccount[]
 
   @@map("membership_tiers")
@@ -91,7 +91,7 @@ model Session {
   user             UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@index([userId])
-  @@map("sessions")
+  @@map("auth_sessions")
 }
 
 model PasswordResetToken {
@@ -154,7 +154,7 @@ model AuditLog {
 
   @@index([userId, createdAt])
   @@index([action, ipAddress, createdAt])
-  @@map("audit_logs")
+  @@map("auth_audit_logs")
 }
 
 model BankAccount {
@@ -169,7 +169,7 @@ model BankAccount {
   user      UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@index([userId])
-  @@map("bank_accounts")
+  @@map("app_bank_accounts")
 }
 
 model IssuedCard {

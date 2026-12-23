@@ -1112,3 +1112,148 @@ INSERT INTO membership_tiers (code, name, cashback_multiplier, perks_json) VALUE
 INSERT INTO membership_tiers (code, name, cashback_multiplier, perks_json) VALUES ('private', 'Private Tier', 1.5, '["Priority concierge","Zero fee transfers"]');
 INSERT INTO membership_tiers (code, name, cashback_multiplier, perks_json) VALUES ('elite', 'Elite Sovereign Patron', 2.0, '["Dedicated banker","Lounge access"]');
 INSERT INTO membership_tiers (code, name, cashback_multiplier, perks_json) VALUES ('imperial', 'Imperial Sovereign', 3.0, '["Air charter pass","Bespoke routing"]');
+
+-- =====================================================================
+-- BACKEND TABLES: login, register, dashboard
+-- =====================================================================
+BEGIN;
+
+ALTER TABLE roles DROP CONSTRAINT IF EXISTS roles_name_check;
+ALTER TABLE roles ADD CONSTRAINT roles_name_check
+  CHECK (name IN ('member','support_agent','admin','super_admin','client'));
+INSERT INTO roles (name, description)
+VALUES ('client', 'Default client account')
+ON CONFLICT (name) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS user_accounts (
+  id                 SERIAL PRIMARY KEY,
+  user_id            TEXT NOT NULL UNIQUE,
+  full_name          TEXT NOT NULL,
+  display_name       TEXT,
+  title              TEXT,
+  email              TEXT UNIQUE,
+  phone              TEXT UNIQUE,
+  password_hash      TEXT NOT NULL,
+  role               TEXT NOT NULL DEFAULT 'client',
+  role_id            INTEGER REFERENCES roles(id) ON DELETE SET NULL ON UPDATE CASCADE,
+  membership_tier    TEXT DEFAULT 'standard' REFERENCES membership_tiers(code),
+  kyc_tier           INTEGER NOT NULL DEFAULT 0 REFERENCES kyc_tiers(tier),
+  kyc_status         TEXT NOT NULL DEFAULT 'pending',
+  status             TEXT NOT NULL DEFAULT 'active',
+  is_active          BOOLEAN NOT NULL DEFAULT TRUE,
+  email_verified     BOOLEAN NOT NULL DEFAULT FALSE,
+  phone_verified     BOOLEAN NOT NULL DEFAULT FALSE,
+  failed_login_count INTEGER NOT NULL DEFAULT 0,
+  locked_until       TIMESTAMP(3),
+  last_login_at      TIMESTAMP(3),
+  created_at         TIMESTAMP(3) NOT NULL DEFAULT now(),
+  updated_at         TIMESTAMP(3) NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS auth_sessions (
+  id                 TEXT PRIMARY KEY,
+  user_id            TEXT NOT NULL REFERENCES user_accounts(user_id) ON DELETE CASCADE,
+  refresh_token_hash TEXT NOT NULL UNIQUE,
+  device             TEXT,
+  ip_address         TEXT,
+  location           TEXT,
+  user_agent         TEXT,
+  last_seen_at       TIMESTAMP(3),
+  expires_at         TIMESTAMP(3) NOT NULL,
+  revoked_at         TIMESTAMP(3),
+  created_at         TIMESTAMP(3) NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS password_resets (
+  id         TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL REFERENCES user_accounts(user_id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TIMESTAMP(3) NOT NULL,
+  used_at    TIMESTAMP(3),
+  created_at TIMESTAMP(3) NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS otp_codes (
+  id           TEXT PRIMARY KEY,
+  user_id      TEXT REFERENCES user_accounts(user_id) ON DELETE CASCADE,
+  identifier   TEXT NOT NULL,
+  purpose      TEXT NOT NULL,
+  code_hash    TEXT NOT NULL,
+  attempts     INTEGER NOT NULL DEFAULT 0,
+  max_attempts INTEGER NOT NULL DEFAULT 5,
+  expires_at   TIMESTAMP(3) NOT NULL,
+  used_at      TIMESTAMP(3),
+  created_at   TIMESTAMP(3) NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  id         SERIAL PRIMARY KEY,
+  identifier TEXT NOT NULL,
+  user_id    TEXT REFERENCES user_accounts(user_id) ON DELETE SET NULL,
+  ip_address TEXT,
+  method     TEXT,
+  success    BOOLEAN NOT NULL,
+  reason     TEXT,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS auth_audit_logs (
+  id           SERIAL PRIMARY KEY,
+  user_id      TEXT REFERENCES user_accounts(user_id) ON DELETE SET NULL,
+  user_role    TEXT,
+  action       TEXT NOT NULL,
+  entity_type  TEXT,
+  entity_id    TEXT,
+  ip_address   TEXT,
+  details_json TEXT,
+  created_at   TIMESTAMP(3) NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS app_bank_accounts (
+  id         SERIAL PRIMARY KEY,
+  account_id TEXT NOT NULL UNIQUE,
+  user_id    TEXT NOT NULL REFERENCES user_accounts(user_id) ON DELETE CASCADE,
+  iban       TEXT NOT NULL UNIQUE,
+  currency   TEXT NOT NULL DEFAULT 'INR',
+  balance    NUMERIC(18,2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT now(),
+  updated_at TIMESTAMP(3) NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS issued_cards (
+  id         SERIAL PRIMARY KEY,
+  card_id    TEXT NOT NULL UNIQUE,
+  user_id    TEXT NOT NULL REFERENCES user_accounts(user_id) ON DELETE CASCADE,
+  masked_pan TEXT NOT NULL,
+  card_type  TEXT NOT NULL DEFAULT 'Sovereign Metal',
+  status     TEXT NOT NULL DEFAULT 'active',
+  created_at TIMESTAMP(3) NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS cart_entries (
+  id           SERIAL PRIMARY KEY,
+  user_id      TEXT NOT NULL REFERENCES user_accounts(user_id) ON DELETE CASCADE,
+  product_sku  TEXT NOT NULL,
+  product_name TEXT NOT NULL,
+  unit_price   NUMERIC(18,2) NOT NULL,
+  quantity     INTEGER NOT NULL DEFAULT 1,
+  created_at   TIMESTAMP(3) NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS activity_ledger (
+  id             SERIAL PRIMARY KEY,
+  tx_id          TEXT NOT NULL UNIQUE,
+  user_id        TEXT NOT NULL REFERENCES user_accounts(user_id) ON DELETE CASCADE,
+  title          TEXT NOT NULL,
+  subtitle       TEXT,
+  amount         NUMERIC(18,2) NOT NULL,
+  amount_display TEXT NOT NULL,
+  is_credit      BOOLEAN NOT NULL DEFAULT FALSE,
+  account_label  TEXT NOT NULL DEFAULT 'Primary Sovereign Vault',
+  category       TEXT NOT NULL DEFAULT 'Transfers',
+  status         TEXT NOT NULL DEFAULT 'Completed',
+  tone           TEXT NOT NULL DEFAULT 'neutral',
+  created_at     TIMESTAMP(3) NOT NULL DEFAULT now()
+);
+
+COMMIT;
