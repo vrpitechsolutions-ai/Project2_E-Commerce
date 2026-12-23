@@ -13,6 +13,7 @@ import { ROUTES } from "../../../utils/constants";
 import { emptyIdentifier, getFieldErrors, toIdentifier } from "../../../utils/validators";
 import { useAuth } from "../hooks/useAuth";
 import { registerSchema } from "../schemas/authSchema";
+import { useAuthStore } from "../store/authStore";
 import IdentifierInput from "./IdentifierInput";
 import SocialButtons from "./SocialButtons";
 
@@ -34,6 +35,7 @@ const initialForm = (): RegisterFormState => ({
 
 export default function RegisterForm() {
   const navigate = useNavigate();
+  const setUser = useAuthStore((s) => s.setUser);
   const { register } = useAuth();
   const [form, setForm] = useState<RegisterFormState>(initialForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -56,6 +58,10 @@ export default function RegisterForm() {
 
     setErrors({});
 
+    // TODO: Temporary redirect. Replace with register.mutate({ ...id, name, password })
+    // and navigate on success once the backend is ready.
+    setUser({ id: "1", name: form.name.trim() });
+    navigate(ROUTES.dashboard);
     register.mutate(
       { ...id, name: form.name.trim(), password: form.password },
       {

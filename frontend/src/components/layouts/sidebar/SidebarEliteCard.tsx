@@ -1,8 +1,14 @@
 import { ArrowRight, Sparkle } from "lucide-react";
+import { ROUTES } from "../../../utils/constants";
+import { useNavigate } from "react-router-dom";
 
 interface SidebarEliteCardProps {
   onInvite?: () => void;
 }
+
+
+export default function SidebarEliteCard({ onInvite }: SidebarEliteCardProps) {
+const navigate = useNavigate();
 
 export default function SidebarEliteCard({ onInvite }: SidebarEliteCardProps) {
   return (
@@ -27,6 +33,12 @@ export default function SidebarEliteCard({ onInvite }: SidebarEliteCardProps) {
 
       <button
         type="button"
+        onClick={() => {
+          if (onInvite) {
+            onInvite();
+          }
+          navigate(ROUTES.referrals);
+        }}
         onClick={onInvite}
         title="Invite Elite Tier"
         aria-label="Invite Elite Tier"

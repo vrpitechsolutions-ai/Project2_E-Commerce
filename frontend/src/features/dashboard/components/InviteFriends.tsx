@@ -1,4 +1,17 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Check, Copy, Mail, MessageSquare, Send, Share2, UserPlus } from "lucide-react";
+import { ROUTES } from "../../../utils/constants";
+import {
+  copyToClipboard,
+  EMAIL_URL,
+  INVITE_CODE,
+  REFERRAL_URL,
+  SHARE_TEXT,
+  SHARE_TITLE,
+  TELEGRAM_URL,
+  WHATSAPP_URL,
+} from "../../../utils/invite";
 import { Check, Copy, Mail, MessageSquare, Send, Share2, UserPlus } from "lucide-react";
 
 const CODE = "AURAVIP8821";
@@ -53,6 +66,10 @@ export default function InviteFriends() {
   }
 
   const shareOptions = [
+    { name: "WhatsApp", icon: MessageSquare, action: () => openInNewTab(WHATSAPP_URL) },
+    { name: "More share options", icon: Share2, action: shareNatively },
+    { name: "Email", icon: Mail, action: () => (window.location.href = EMAIL_URL) },
+    { name: "Telegram", icon: Send, action: () => openInNewTab(TELEGRAM_URL) },
     {
       name: "WhatsApp",
       icon: MessageSquare,
@@ -80,6 +97,10 @@ export default function InviteFriends() {
 
   return (
     <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-2.5 shadow-sm min-[240px]:p-5 sm:p-6">
+      <h2 className="font-display text-base font-semibold [overflow-wrap:anywhere] min-[240px]:text-xl">
+        <Link to={ROUTES.referrals} className="flex items-center gap-2 hover:underline">
+          <UserPlus className="h-5 w-5 shrink-0" /> Invite friends, earn ₹500
+        </Link>
       <h2 className="flex items-center gap-2 font-display text-base font-semibold [overflow-wrap:anywhere] min-[240px]:text-xl">
         <UserPlus className="h-5 w-5 shrink-0" /> Invite friends, earn ₹500
       </h2>
@@ -90,6 +111,11 @@ export default function InviteFriends() {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 min-[240px]:p-4">
         <div className="min-w-0">
           <p className="text-xs uppercase tracking-wider text-slate-500">Your private code</p>
+          <p className="break-all font-mono text-sm font-bold min-[240px]:text-lg">{INVITE_CODE}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => copy(INVITE_CODE)}
           <p className="break-all font-mono text-sm font-bold min-[240px]:text-lg">{CODE}</p>
         </div>
         <button
@@ -124,6 +150,16 @@ export default function InviteFriends() {
           </button>
         ))}
       </div>
+
+      <Link
+        to={ROUTES.referrals}
+        className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-gold-700 hover:underline"
+      >
+        View referral program <ArrowRight className="h-4 w-4" />
+      </Link>
+    </section>
+  );
+}
     </section>
   );
 }
