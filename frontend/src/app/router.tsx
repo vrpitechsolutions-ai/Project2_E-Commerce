@@ -3,15 +3,18 @@ import PlaceholderPage from "../components/common/PlaceholderPage";
 import DashboardLayout from "../components/layouts/DashboardLayout";
 import { ForgotPasswordPage, LoginPage, RegisterPage } from "../features/auth";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
+import { CardsPage } from "../features/cards";
+import { ReferralPage } from "../features/referrals";
 import { ProfilePage } from "../features/services";
+import { SupportLedgerPage } from "../features/support";
 import { ROUTES } from "../utils/constants";
+import Terms from "../components/common/Terms";
 
 
 // Sections linked from the sidebar that don't have a page yet.
 const dashboardSections = [
   { path: "treasury", title: "Treasury" },
   { path: "transfers", title: "Transfers" },
-  { path: "cards", title: "Cards" },
   { path: "investments", title: "Investments" },
   { path: "invoicing", title: "Invoicing" },
   { path: "analytics", title: "Analytics" },
@@ -37,6 +40,9 @@ export const router = createBrowserRouter([
     element: <DashboardLayout />,
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: "cards", element: <CardsPage /> },
+      { path: "referrals", element: <ReferralPage /> },
+      { path: "support-ledger", element: <SupportLedgerPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,
         element: <SectionPlaceholder title={title} />,
@@ -44,11 +50,11 @@ export const router = createBrowserRouter([
     ],
   },
 
+  { path: ROUTES.terms, element: <Terms /> },
   // Placeholder pages for header and footer links
   { path: ROUTES.support, element: <PlaceholderPage title="Support" /> },
   { path: ROUTES.security, element: <PlaceholderPage title="Security" /> },
   { path: ROUTES.privacy, element: <PlaceholderPage title="Privacy Policy" /> },
-  { path: ROUTES.terms, element: <PlaceholderPage title="Terms of Service" /> },
   { path: ROUTES.compliance, element: <PlaceholderPage title="Compliance Status" /> },
   { path: ROUTES.rbiDisclosure, element: <PlaceholderPage title="RBI Disclosure" /> },
 

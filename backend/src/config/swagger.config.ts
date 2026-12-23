@@ -206,5 +206,27 @@ export const openApiSpec = {
         responses: { "200": { description: "Successful Response" }, "401": { description: "Unauthorized" } },
       },
     },
+    "/api/v1/dashboard": {
+      get: {
+        tags: ["dashboard"],
+        summary: "Get Dashboard KPIs, Membership, Spending Analytics & Activity",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          {
+            name: "category",
+            in: "query",
+            required: false,
+            schema: { type: "string", enum: ["All", "Transfers", "Merchant", "Investments"], default: "All" },
+          },
+          { name: "limit", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 50, default: 10 } },
+          { name: "offset", in: "query", required: false, schema: { type: "integer", minimum: 0, default: 0 } },
+        ],
+        responses: {
+          "200": { description: "Dashboard summary returned." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Invalid query parameters." },
+        },
+      },
+    },
   },
 };
