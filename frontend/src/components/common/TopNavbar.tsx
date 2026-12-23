@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bell, ChevronDown, Gem, LogOut, Menu, MessageSquare, ScanQrCode, Search, UserRound } from "lucide-react";
+import { Bell, ChevronDown, LayoutGrid, LogOut, Menu, MessageSquare, ScanQrCode, UserRound } from "lucide-react";
 import { ROUTES } from "../../utils/constants";
 
 interface TopNavbarProps {
@@ -22,7 +22,7 @@ const IS_MAC = typeof navigator !== "undefined" && /Mac/i.test(navigator.userAge
 
 export default function TopNavbar({
   userName = "Vikramaditya S.",
-  userRole = "Sovereign Patron",
+  userRole = "Managing Patron",
   avatarUrl = "",
   vaultBalance = 485250,
   onMenuClick,
@@ -79,29 +79,29 @@ export default function TopNavbar({
         )}
 
         <Link to={ROUTES.dashboard} aria-label="Aureus home" className="flex shrink-0 items-center gap-2">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#0b1b3b] text-[#e6c36a] min-[240px]:h-8 min-[240px]:w-8">
-            <Gem size={16} />
-          </span>
-          <span className="hidden font-display text-lg font-extrabold tracking-tight text-[#0b1b3b] sm:inline">
+          <span className="font-display text-lg font-extrabold tracking-tight text-[#0b1b3b]">
             AUREUS
+          </span>
+          <span className="hidden rounded-md bg-[#eef2ff] px-2 py-0.5 text-[11px] font-semibold tracking-wide text-slate-600 sm:inline">
+            VAULT
           </span>
         </Link>
 
-        <label className="hidden h-9 min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2 focus-within:border-[#c9a14a] min-[220px]:flex md:ml-2 md:h-11 md:max-w-[220px] md:px-3">
-          <Search size={16} className="shrink-0 text-slate-500" />
+        <label className="hidden h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 focus-within:border-[#c9a14a] min-[220px]:flex md:ml-2 md:h-11 md:max-w-[230px] md:px-3.5">
+          <LayoutGrid size={16} className="shrink-0 text-slate-500" />
           <input
-          id="search-input"
+            id="search-input"
             ref={searchRef}
             type="search"
-            aria-label="Search services"
-            placeholder="Search services"
+            aria-label="Search credit"
+            placeholder="Search credit..."
             onKeyDown={(e) => {
               const query = e.currentTarget.value.trim();
               if (e.key === "Enter" && query) onSearch(query);
             }}
             className="w-full min-w-0 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
           />
-          <kbd className="hidden shrink-0 rounded border border-slate-300 bg-white px-1.5 text-[10px] text-slate-500 md:block">
+          <kbd className="hidden shrink-0 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] text-slate-500 md:block">
             {IS_MAC ? "⌘K" : "Ctrl K"}
           </kbd>
         </label>
@@ -116,11 +116,10 @@ export default function TopNavbar({
           <span className="hidden whitespace-nowrap text-sm font-semibold lg:inline">Scan QR</span>
         </button>
 
-        <div className={`${PILL} hidden gap-1.5 whitespace-nowrap px-2 min-[360px]:flex md:px-4`}>
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          <span className="hidden text-xs text-slate-500 md:inline">Vault:</span>
-          <span className="text-xs font-bold text-slate-900 md:hidden">₹{shortBalance}</span>
-          <span className="hidden text-sm font-bold text-slate-900 md:inline">₹ {fullBalance}</span>
+        <div className="hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e6c875] bg-[#fffdf5] px-2.5 min-[360px]:flex md:h-11 md:px-4">
+          <span className="hidden text-xs text-slate-500 md:inline">Ledger:</span>
+          <span className="text-xs font-bold text-[#0b1b3b] md:hidden">₹{shortBalance}</span>
+          <span className="hidden text-sm font-bold text-[#0b1b3b] md:inline">₹ {fullBalance}</span>
         </div>
 
         <button
@@ -158,8 +157,14 @@ export default function TopNavbar({
                 className="h-7 w-7 rounded-full border border-slate-200 object-cover min-[240px]:h-8 min-[240px]:w-8 md:h-10 md:w-10"
               />
             ) : (
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#0b1b3b] text-xs font-semibold text-[#e6c36a] min-[240px]:h-8 min-[240px]:w-8 min-[240px]:text-sm md:h-10 md:w-10">
-                {userName.charAt(0)}
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#0b1b3b] text-xs font-semibold text-[#f5d57a] min-[240px]:h-8 min-[240px]:w-8 min-[240px]:text-sm md:h-10 md:w-10">
+                {userName
+                  .split(" ")
+                  .filter(Boolean)
+                  .map((part) => part.charAt(0))
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()}
               </span>
             )}
             <span className="hidden whitespace-nowrap text-left leading-tight lg:block">

@@ -90,8 +90,9 @@ export default function CardsPage() {
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 max-w-2xl">
           <p className="text-[11px] text-slate-500">
-            Home &gt; Marketplace &amp; Concierge &gt;{" "}
-            <span className="font-semibold text-slate-700">
+            Home <span className="mx-1.5 text-slate-400">/</span> Marketplace &amp; Concierge{" "}
+            <span className="mx-1.5 text-slate-400">/</span>{" "}
+            <span className="font-semibold text-slate-900">
               Credit Cards &amp; Metal Issuances
             </span>
           </p>
