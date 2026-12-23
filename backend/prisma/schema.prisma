@@ -1,0 +1,221 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id          Int           @id @default(autoincrement())
+  name        String        @unique
+  description String?
+  users       UserAccount[]
+
+  @@map("roles")
+}
+
+model KycTier {
+  tier              Int           @id
+  name              String
+  dailyLimitPaise   BigInt        @map("daily_limit_paise")
+  monthlyLimitPaise BigInt        @map("monthly_limit_paise")
+  description       String?
+  users             UserAccount[]
+
+  @@map("kyc_tiers")
+}
+
+model MembershipTier {
+  code               String        @id
+  name               String
+  cashbackMultiplier Float         @default(1.0) @map("cashback_multiplier")
+  perksJson          String?       @map("perks_json")
+  users              UserAccount[]
+
+  @@map("membership_tiers")
+}
+
+model UserAccount {
+  id                 Int                  @id @default(autoincrement())
+  userId             String               @unique @default(uuid()) @map("user_id")
+  fullName           String               @map("full_name")
+  displayName        String?              @map("display_name")
+  title              String?
+  email              String?              @unique
+  phone              String?              @unique
+  passwordHash       String               @map("password_hash")
+  role               String               @default("client")
+  roleId             Int?                 @map("role_id")
+  membershipTierCode String?              @default("standard") @map("membership_tier")
+  kycTierLevel       Int                  @default(0) @map("kyc_tier")
+  kycStatus          String               @default("pending") @map("kyc_status")
+  status             String               @default("active")
+  isActive           Boolean              @default(true) @map("is_active")
+  emailVerified      Boolean              @default(false) @map("email_verified")
+  phoneVerified      Boolean              @default(false) @map("phone_verified")
+  failedLoginCount   Int                  @default(0) @map("failed_login_count")
+  lockedUntil        DateTime?            @map("locked_until")
+  lastLoginAt        DateTime?            @map("last_login_at")
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @default(now()) @updatedAt @map("updated_at")
+  roleRef            Role?                @relation(fields: [roleId], references: [id])
+  membershipTier     MembershipTier?      @relation(fields: [membershipTierCode], references: [code])
+  kycTier            KycTier?             @relation(fields: [kycTierLevel], references: [tier])
+  sessions           Session[]
+  passwordResets     PasswordResetToken[]
+  otpCodes           OtpCode[]
+  loginAttempts      LoginAttempt[]
+  auditLogs          AuditLog[]
+  bankAccounts       BankAccount[]
+  issuedCards        IssuedCard[]
+  cartEntries        CartEntry[]
+  activityLedger     ActivityLedger[]
+
+  @@map("user_accounts")
+}
+
+model Session {
+  id               String      @id @default(uuid())
+  userId           String      @map("user_id")
+  refreshTokenHash String      @unique @map("refresh_token_hash")
+  device           String?
+  ipAddress        String?     @map("ip_address")
+  location         String?
+  userAgent        String?     @map("user_agent")
+  lastSeenAt       DateTime?   @map("last_seen_at")
+  expiresAt        DateTime    @map("expires_at")
+  revokedAt        DateTime?   @map("revoked_at")
+  createdAt        DateTime    @default(now()) @map("created_at")
+  user             UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model PasswordResetToken {
+  id        String      @id @default(uuid())
+  userId    String      @map("user_id")
+  tokenHash String      @unique @map("token_hash")
+  expiresAt DateTime    @map("expires_at")
+  usedAt    DateTime?   @map("used_at")
+  createdAt DateTime    @default(now()) @map("created_at")
+  user      UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_resets")
+}
+
+model OtpCode {
+  id          String       @id @default(uuid())
+  userId      String?      @map("user_id")
+  identifier  String
+  purpose     String
+  codeHash    String       @map("code_hash")
+  attempts    Int          @default(0)
+  maxAttempts Int          @default(5) @map("max_attempts")
+  expiresAt   DateTime     @map("expires_at")
+  usedAt      DateTime?    @map("used_at")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  user        UserAccount? @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([identifier, purpose])
+  @@map("otp_codes")
+}
+
+model LoginAttempt {
+  id         Int          @id @default(autoincrement())
+  identifier String
+  userId     String?      @map("user_id")
+  ipAddress  String?      @map("ip_address")
+  method     String?
+  success    Boolean
+  reason     String?
+  createdAt  DateTime     @default(now()) @map("created_at")
+  user       UserAccount? @relation(fields: [userId], references: [userId], onDelete: SetNull)
+
+  @@index([identifier, createdAt])
+  @@index([ipAddress, createdAt])
+  @@map("login_attempts")
+}
+
+model AuditLog {
+  id          Int          @id @default(autoincrement())
+  userId      String?      @map("user_id")
+  userRole    String?      @map("user_role")
+  action      String
+  entityType  String?      @map("entity_type")
+  entityId    String?      @map("entity_id")
+  ipAddress   String?      @map("ip_address")
+  detailsJson String?      @map("details_json")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  user        UserAccount? @relation(fields: [userId], references: [userId], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([action, ipAddress, createdAt])
+  @@map("audit_logs")
+}
+
+model BankAccount {
+  id        Int         @id @default(autoincrement())
+  accountId String      @unique @default(uuid()) @map("account_id")
+  userId    String      @map("user_id")
+  iban      String      @unique
+  currency  String      @default("INR")
+  balance   Decimal     @default(0) @db.Decimal(18, 2)
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @default(now()) @updatedAt @map("updated_at")
+  user      UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("bank_accounts")
+}
+
+model IssuedCard {
+  id        Int         @id @default(autoincrement())
+  cardId    String      @unique @default(uuid()) @map("card_id")
+  userId    String      @map("user_id")
+  maskedPan String      @map("masked_pan")
+  cardType  String      @default("Sovereign Metal") @map("card_type")
+  status    String      @default("active")
+  createdAt DateTime    @default(now()) @map("created_at")
+  user      UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("issued_cards")
+}
+
+model CartEntry {
+  id          Int         @id @default(autoincrement())
+  userId      String      @map("user_id")
+  productSku  String      @map("product_sku")
+  productName String      @map("product_name")
+  unitPrice   Decimal     @map("unit_price") @db.Decimal(18, 2)
+  quantity    Int         @default(1)
+  createdAt   DateTime    @default(now()) @map("created_at")
+  user        UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("cart_entries")
+}
+
+model ActivityLedger {
+  id            Int         @id @default(autoincrement())
+  txId          String      @unique @default(uuid()) @map("tx_id")
+  userId        String      @map("user_id")
+  title         String
+  subtitle      String?
+  amount        Decimal     @db.Decimal(18, 2)
+  amountDisplay String      @map("amount_display")
+  isCredit      Boolean     @default(false) @map("is_credit")
+  accountLabel  String      @default("Primary Sovereign Vault") @map("account_label")
+  category      String      @default("Transfers")
+  status        String      @default("Completed")
+  tone          String      @default("neutral")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  user          UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId, category, createdAt])
+  @@map("activity_ledger")
+}

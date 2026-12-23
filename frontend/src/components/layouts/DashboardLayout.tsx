@@ -15,6 +15,7 @@ interface DashboardLayoutProps {
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const { message, show } = useNotice();
 
@@ -39,6 +40,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <TopNavbar
+          userName={user?.name}
           onMenuClick={() => setMobileOpen(true)}
           onScanQR={() => show("Scan QR is coming soon.")}
           onNotifications={() => show("Notifications are coming soon.")}
