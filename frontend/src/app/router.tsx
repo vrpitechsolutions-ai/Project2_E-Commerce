@@ -4,23 +4,10 @@ import DashboardLayout from "../components/layouts/DashboardLayout";
 import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
 import { ReferralPage } from "../features/referrals";
-import { ForgotPasswordPage, LoginPage, RegisterPage } from "../features/auth";
-import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
 import { ProfilePage } from "../features/services";
+import { SupportLedgerPage } from "../features/support";
 import { ROUTES } from "../utils/constants";
 import Terms from "../components/common/Terms";
-
-const dashboardSections = [
-  { path: "treasury", title: "Treasury" },
-  { path: "transfers", title: "Transfers" },
-  { path: "cards", title: "Cards" },
-  { path: "investments", title: "Investments" },
-  { path: "invoicing", title: "Invoicing" },
-  { path: "analytics", title: "Analytics" },
-  { path: "compliance", title: "Compliance" },
-  { path: "settings", title: "Settings" },
-];
-
 
 // Sections linked from the sidebar that don't have a page yet.
 const dashboardSections = [
@@ -49,18 +36,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <DashboardPage /> },
       { path: "referrals", element: <ReferralPage /> },
-    element: <DashboardLayout />,
-    children: [
-      { path: ROUTES.services, element: <ProfilePage /> },
-      { path: ROUTES.profile, element: <ProfilePage /> },
-    ],
-  },
-
-  {
-    path: ROUTES.dashboard,
-    element: <DashboardLayout />,
-    children: [
-      { index: true, element: <DashboardPage /> },
+      { path: "support-ledger", element: <SupportLedgerPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,
         element: <SectionPlaceholder title={title} />,
@@ -68,9 +44,15 @@ export const router = createBrowserRouter([
     ],
   },
 
+  {
+    element: <DashboardLayout />,
+    children: [
+      { path: ROUTES.services, element: <ProfilePage /> },
+      { path: ROUTES.profile, element: <ProfilePage /> },
+    ],
+  },
+
   { path: ROUTES.terms, element: <Terms /> },
-
-
   // Placeholder pages for header and footer links
   { path: ROUTES.support, element: <PlaceholderPage title="Support" /> },
   { path: ROUTES.security, element: <PlaceholderPage title="Security" /> },
