@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bell, ChevronDown, Gem, Menu, MessageSquare, ScanQrCode, Search } from "lucide-react";
 import { Bell, ChevronDown, Gem, LogOut, Menu, MessageSquare, ScanQrCode, Search, UserRound } from "lucide-react";
 import { ROUTES } from "../../utils/constants";
 
@@ -153,7 +152,6 @@ export default function TopNavbar({
             className="flex items-center gap-2"
           >
             {avatarUrl ? (
-              <img src={avatarUrl} alt="" className="h-7 w-7 rounded-full object-cover min-[240px]:h-8 min-[240px]:w-8 md:h-10 md:w-10" />
               <img
                 src={avatarUrl}
                 alt={userName}
@@ -174,9 +172,6 @@ export default function TopNavbar({
           {open && (
             <div className="absolute right-0 mt-3 w-52 max-w-[calc(100vw-1rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
               <div className="border-b border-slate-100 px-3 py-2">
-                <p className="text-sm font-semibold text-slate-900">{userName}</p>
-                <p className="text-xs text-slate-500">{userRole}</p>
-              </div>
                 <p className="truncate text-sm font-semibold text-slate-900">{userName}</p>
                 <p className="truncate text-xs text-slate-500">{userRole}</p>
               </div>
@@ -194,8 +189,6 @@ export default function TopNavbar({
                   setOpen(false);
                   onLogout();
                 }}
-                className="block w-full rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50"
-              >
                 className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
               >
                 <LogOut size={15} />

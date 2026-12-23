@@ -2,17 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Copy, Mail, MessageSquare, Send, Share2, UserPlus } from "lucide-react";
 import { ROUTES } from "../../../utils/constants";
-import {
-  copyToClipboard,
-  EMAIL_URL,
-  INVITE_CODE,
-  REFERRAL_URL,
-  SHARE_TEXT,
-  SHARE_TITLE,
-  TELEGRAM_URL,
-  WHATSAPP_URL,
-} from "../../../utils/invite";
-import { Check, Copy, Mail, MessageSquare, Send, Share2, UserPlus } from "lucide-react";
+import { EMAIL_URL, TELEGRAM_URL, WHATSAPP_URL } from "../../../utils/invite";
 
 const CODE = "AURAVIP8821";
 // TODO: Replace with the real invite URL once it is available from the backend.
@@ -101,8 +91,6 @@ export default function InviteFriends() {
         <Link to={ROUTES.referrals} className="flex items-center gap-2 hover:underline">
           <UserPlus className="h-5 w-5 shrink-0" /> Invite friends, earn ₹500
         </Link>
-      <h2 className="flex items-center gap-2 font-display text-base font-semibold [overflow-wrap:anywhere] min-[240px]:text-xl">
-        <UserPlus className="h-5 w-5 shrink-0" /> Invite friends, earn ₹500
       </h2>
       <p className="mt-3 text-sm text-slate-600 [overflow-wrap:anywhere] min-[360px]:text-base">
         Gift your network exclusive access to Aura Luxe Reserve and earn ₹500 per approved client.
@@ -111,11 +99,6 @@ export default function InviteFriends() {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 min-[240px]:p-4">
         <div className="min-w-0">
           <p className="text-xs uppercase tracking-wider text-slate-500">Your private code</p>
-          <p className="break-all font-mono text-sm font-bold min-[240px]:text-lg">{INVITE_CODE}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => copy(INVITE_CODE)}
           <p className="break-all font-mono text-sm font-bold min-[240px]:text-lg">{CODE}</p>
         </div>
         <button
@@ -157,9 +140,6 @@ export default function InviteFriends() {
       >
         View referral program <ArrowRight className="h-4 w-4" />
       </Link>
-    </section>
-  );
-}
     </section>
   );
 }
