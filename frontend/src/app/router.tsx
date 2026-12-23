@@ -3,9 +3,10 @@ import PlaceholderPage from "../components/common/PlaceholderPage";
 import DashboardLayout from "../components/layouts/DashboardLayout";
 import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
+import { ReferralPage } from "../features/referrals";
 import { ROUTES } from "../utils/constants";
+import Terms from "../components/common/Terms";
 
-// Sections linked from the sidebar that don't have a page yet.
 const dashboardSections = [
   { path: "treasury", title: "Treasury" },
   { path: "transfers", title: "Transfers" },
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: "referrals", element: <ReferralPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,
         element: <SectionPlaceholder title={title} />,
@@ -38,11 +40,12 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // Placeholder pages for header and footer links
+  { path: ROUTES.terms, element: <Terms /> },
+
+
   { path: ROUTES.support, element: <PlaceholderPage title="Support" /> },
   { path: ROUTES.security, element: <PlaceholderPage title="Security" /> },
   { path: ROUTES.privacy, element: <PlaceholderPage title="Privacy Policy" /> },
-  { path: ROUTES.terms, element: <PlaceholderPage title="Terms of Service" /> },
   { path: ROUTES.compliance, element: <PlaceholderPage title="Compliance Status" /> },
   { path: ROUTES.rbiDisclosure, element: <PlaceholderPage title="RBI Disclosure" /> },
 
