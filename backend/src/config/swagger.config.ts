@@ -534,25 +534,6 @@ export const openApiSpec = {
         summary: "List Support Ticket Audit Log",
         security: [{ HTTPBearer: [] }],
         responses: { "200": { description: "Audit log entries." }, "401": { description: "Unauthorized" } },
-                required: ["account_holder_name", "bank_name", "account_number", "ifsc_code", "account_type"],
-                properties: {
-                  account_holder_name: { type: "string", minLength: 2, maxLength: 100 },
-                  bank_name: { type: "string", minLength: 2, maxLength: 100 },
-                  account_number: { type: "string", pattern: "^\\d{9,18}$" },
-                  ifsc_code: { type: "string", pattern: "^[A-Z]{4}0[A-Z0-9]{6}$" },
-                  account_type: { type: "string", enum: ["savings", "current", "escrow_custody", "multi_currency"] },
-                  is_primary: { type: "boolean", default: false },
-                },
-              },
-            },
-          },
-        },
-        responses: {
-          "201": { description: "Bank account linked; account number is masked." },
-          "401": { description: "Unauthorized" },
-          "409": { description: "This account is already linked." },
-          "422": { description: "Validation error." },
-        },
       },
     },
     "/api/v1/bank-accounts/balances": {
@@ -599,5 +580,7 @@ export const openApiSpec = {
         },
       },
     },
+  },
+  },
   },
 };

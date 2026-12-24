@@ -6,8 +6,6 @@ import { prisma } from "../config/database.config";
 import { authRoutes } from "./auth.routes";
 import { dashboardRoutes } from "./dashboard.routes";
 import bankAccountRoutes from "./bankAccount.routes";
-
-import { dashboardRoutes } from "./dashboard.routes";
 import { createServiceRoutes } from "./service.routes";
 
 import { requireAuth } from "../middlewares/auth.middleware";

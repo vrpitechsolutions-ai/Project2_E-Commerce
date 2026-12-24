@@ -14,7 +14,6 @@ const envSchema = z.object({
   REFRESH_TOKEN_EXPIRE_DAYS: z.coerce.number().int().positive().default(7),
   GOOGLE_CLIENT_ID: z.string().optional(),
   APPLE_CLIENT_ID: z.string().optional(),
-  CORS_ORIGINS: z.string().default("http://localhost:3000,http://127.0.0.1:3000"),
  REFERRAL_REWARD_AMOUNT_PAISE: z.coerce
   .number()
   .int()
