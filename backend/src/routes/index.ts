@@ -1,12 +1,14 @@
 import { Router } from "express";
 import { prisma } from "../config/database.config";
 import { authRoutes } from "./auth.routes";
+import bankAccountRoutes from "./bankAccount.routes";
 import { dashboardRoutes } from "./dashboard.routes";
 import { supportRoutes } from "./support.routes";
 
 const v1Router = Router();
 
 v1Router.use("/auth", authRoutes);
+v1Router.use("/bank-accounts", bankAccountRoutes);
 v1Router.use("/dashboard", dashboardRoutes);
 v1Router.use("/support", supportRoutes);
 

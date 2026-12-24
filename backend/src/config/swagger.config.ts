@@ -245,6 +245,19 @@ export const openApiSpec = {
       post: {
         tags: ["support"],
         summary: "Create Support Ticket",
+    "/api/v1/bank-accounts": {
+      get: {
+        tags: ["bank-accounts"],
+        summary: "List linked bank accounts",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Linked bank accounts returned with masked account numbers." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+      post: {
+        tags: ["bank-accounts"],
+        summary: "Link a bank account",
         security: [{ HTTPBearer: [] }],
         requestBody: {
           required: true,
@@ -308,6 +321,69 @@ export const openApiSpec = {
         summary: "List Support Ticket Audit Log",
         security: [{ HTTPBearer: [] }],
         responses: { "200": { description: "Audit log entries." }, "401": { description: "Unauthorized" } },
+                required: ["account_holder_name", "bank_name", "account_number", "ifsc_code", "account_type"],
+                properties: {
+                  account_holder_name: { type: "string", minLength: 2, maxLength: 100 },
+                  bank_name: { type: "string", minLength: 2, maxLength: 100 },
+                  account_number: { type: "string", pattern: "^\\d{9,18}$" },
+                  ifsc_code: { type: "string", pattern: "^[A-Z]{4}0[A-Z0-9]{6}$" },
+                  account_type: { type: "string", enum: ["savings", "current", "escrow_custody", "multi_currency"] },
+                  is_primary: { type: "boolean", default: false },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "201": { description: "Bank account linked; account number is masked." },
+          "401": { description: "Unauthorized" },
+          "409": { description: "This account is already linked." },
+          "422": { description: "Validation error." },
+        },
+      },
+    },
+    "/api/v1/bank-accounts/balances": {
+      get: {
+        tags: ["bank-accounts"],
+        summary: "Get wallet and bank account balances",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Balances returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/bank-accounts/{id}/primary": {
+      patch: {
+        tags: ["bank-accounts"],
+        summary: "Set a linked bank account as primary",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", maxLength: 36 } },
+        ],
+        responses: {
+          "200": { description: "Primary bank account updated." },
+          "401": { description: "Unauthorized" },
+          "404": { description: "Bank account not found." },
+          "422": { description: "Invalid account id." },
+        },
+      },
+    },
+    "/api/v1/bank-accounts/{id}": {
+      delete: {
+        tags: ["bank-accounts"],
+        summary: "Unlink a bank account",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", maxLength: 36 } },
+        ],
+        responses: {
+          "204": { description: "Bank account unlinked." },
+          "401": { description: "Unauthorized" },
+          "404": { description: "Bank account not found." },
+          "409": { description: "Cannot unlink the primary account while it has an active mandate." },
+          "422": { description: "Invalid account id." },
+        },
       },
     },
   },
