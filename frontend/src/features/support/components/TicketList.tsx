@@ -66,6 +66,9 @@ export default function TicketList({ tickets, selected, onSelect }: { tickets: T
                 <th key={h} className={`px-2 py-3 sm:px-4 ${i === 0 ? "w-[112px] sm:w-auto" : ""} ${i > 1 ? "hidden md:table-cell lg:hidden xl:table-cell" : ""}`}>{h}</th>
               ))}
             </tr>
+        <table className="w-full text-left text-xs">
+          <thead className="border-y border-slate-200 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+            <tr>{["Ticket ID", "Subject & Category", "Priority", "Date & Time"].map((h, i) => <th key={h} className={`px-2 py-3 sm:px-4 ${i > 1 ? "hidden md:table-cell lg:hidden xl:table-cell" : ""}`}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {rows.slice((current - 1) * SIZE, current * SIZE).map(t => {
@@ -85,6 +88,13 @@ export default function TicketList({ tickets, selected, onSelect }: { tickets: T
                   </td>
                   <td className="px-2 py-4 align-top sm:px-4">
                     <p className="break-words font-semibold text-slate-900">{t.subject}</p>
+              return (
+                <tr key={t.id} onClick={() => onSelect(t.id)} className={`cursor-pointer border-b border-slate-100 ${selected === t.id ? "bg-slate-50 shadow-[inset_3px_0_0_#8a6d1d]" : "hover:bg-slate-50"}`}>
+                  <td className="px-2 py-4 font-mono text-[11px] sm:px-4">
+                    <button className="flex items-center gap-1.5"><Icon size={12} /><span className="w-16 text-left">{t.id}</span></button>
+                  </td>
+                  <td className="w-full max-w-0 px-2 py-4 sm:px-4">
+                    <p className="break-words font-semibold text-slate-900 xl:truncate">{t.subject}</p>
                     <p className="mt-1 text-[11px] text-slate-400">{t.category}</p>
                     <p className="mt-1 text-[10px] text-slate-500 md:hidden lg:block xl:hidden">{t.priority} • {t.date}</p>
                   </td>

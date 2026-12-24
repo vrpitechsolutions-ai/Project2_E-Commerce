@@ -3,6 +3,9 @@ import { Download, Plus } from "lucide-react";
 
 export default function DashboardHeader() {
   const [message, setMessage] = useState("");
+export default function DashboardHeader({ userName }: { userName?: string }) {
+  const [message, setMessage] = useState("");
+  const displayName = userName?.trim() || "Member";
 
   return (
     <div>
@@ -19,6 +22,10 @@ export default function DashboardHeader() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5 min-[360px]:gap-3">
+            Welcome back, {displayName}. Here is your financial overview and concierge updates.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5 min-[360px]:gap-3 sm:shrink-0 sm:flex-nowrap">
           <button
             type="button"
             onClick={() => setMessage("Statement download is coming soon.")}

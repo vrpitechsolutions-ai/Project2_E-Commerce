@@ -1,10 +1,15 @@
 import { ArrowRight, Sparkle } from "lucide-react";
+import { ROUTES } from "../../../utils/constants";
+import { useNavigate } from "react-router-dom";
 
 interface SidebarEliteCardProps {
   onInvite?: () => void;
 }
 
 export default function SidebarEliteCard({ onInvite }: SidebarEliteCardProps) {
+
+export default function SidebarEliteCard({ onInvite }: SidebarEliteCardProps) {
+  const navigate = useNavigate();
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-navy-900/85 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] min-[240px]:p-3.5">
       <div className="flex items-center justify-center gap-2 min-[240px]:justify-between">
@@ -28,6 +33,12 @@ export default function SidebarEliteCard({ onInvite }: SidebarEliteCardProps) {
       <button
         type="button"
         onClick={onInvite}
+        onClick={() => {
+          if (onInvite) {
+            onInvite();
+          }
+          navigate(ROUTES.referrals);
+        }}
         title="Invite Elite Tier"
         aria-label="Invite Elite Tier"
         className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-navy-800/90 px-2 py-2 text-sm font-semibold text-white transition hover:border-gold-400/40 hover:bg-navy-700/90 hover:text-gold-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/60 min-[240px]:mt-3 min-[240px]:px-3"
@@ -37,4 +48,5 @@ export default function SidebarEliteCard({ onInvite }: SidebarEliteCardProps) {
       </button>
     </div>
   );
+}
 }

@@ -15,6 +15,58 @@ export default function RecentTransactions() {
     if (activeFilter === "All") return RECENT_TRANSACTIONS;
     return RECENT_TRANSACTIONS.filter((item) => item.category === activeFilter);
   }, [activeFilter]);
+import { ArrowLeftRight, ArrowRight, CreditCard, TrendingUp } from "lucide-react";
+import { TRANSACTION_FILTERS } from "../data/recentTransactions";
+import type { ApiActivityItem } from "../services/dashboardService";
+import type {
+  TransactionCategory,
+  TransactionFilter,
+  TransactionItem,
+  TransactionStatus,
+  TransactionTone,
+} from "../types/transaction.types";
+import TransactionRow from "./TransactionRow";
+
+const CATEGORY_ICON = {
+  Transfers: ArrowLeftRight,
+  Merchant: CreditCard,
+  Investments: TrendingUp,
+} as const;
+
+interface RecentTransactionsProps {
+  items: ApiActivityItem[];
+  total: number;
+  activeFilter: TransactionFilter;
+  onFilterChange: (filter: TransactionFilter) => void;
+}
+
+export default function RecentTransactions({
+  items,
+  total,
+  activeFilter,
+  onFilterChange,
+}: RecentTransactionsProps) {
+  const mappedTransactions: TransactionItem[] = items.map((item) => {
+    const category = (["Transfers", "Merchant", "Investments"].includes(item.category)
+      ? item.category
+      : "Transfers") as TransactionCategory;
+    const status = (["Completed", "Credited", "Processing"].includes(item.status)
+      ? item.status
+      : "Completed") as TransactionStatus;
+    const tone = (item.tone === "gold" ? "gold" : "neutral") as TransactionTone;
+    return {
+      id: item.id,
+      title: item.title,
+      subtitle: item.subtitle ?? "",
+      amount: item.amount,
+      isCredit: item.is_credit,
+      account: item.account,
+      status,
+      category,
+      tone,
+      icon: CATEGORY_ICON[category],
+    };
+  });
 
   return (
     <section
@@ -48,6 +100,7 @@ export default function RecentTransactions() {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActiveFilter(filter)}
+                onClick={() => onFilterChange(filter)}
                 className={`max-w-full truncate rounded-lg px-2.5 py-1.5 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/60 min-[360px]:px-3 ${
                   isSelected
                     ? "bg-white font-semibold text-ink shadow-sm"
@@ -70,6 +123,21 @@ export default function RecentTransactions() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-3.5 py-3.5 min-[360px]:px-5 sm:px-6">
         <p className="text-xs font-medium text-slate-500">
           Showing {visibleTransactions.length} of {TOTAL_CLEARED_RECORDS} cleared records
+      {mappedTransactions.length === 0 ? (
+        <p className="px-6 py-8 text-center text-sm text-slate-500">
+          No transactions found for this filter yet.
+        </p>
+      ) : (
+        <ul className="divide-y divide-slate-100 px-3.5 min-[360px]:px-5 sm:px-6">
+          {mappedTransactions.map((transaction) => (
+            <TransactionRow key={transaction.id} transaction={transaction} />
+          ))}
+        </ul>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-3.5 py-3.5 min-[360px]:px-5 sm:px-6">
+        <p className="text-xs font-medium text-slate-500">
+          Showing {mappedTransactions.length} of {total} cleared records
         </p>
 
         <button
