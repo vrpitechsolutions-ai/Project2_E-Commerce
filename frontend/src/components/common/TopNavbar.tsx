@@ -21,7 +21,7 @@ const ICON_BTN = `${PILL} flex w-9 justify-center text-slate-700 hover:bg-slate-
 const IS_MAC = typeof navigator !== "undefined" && /Mac/i.test(navigator.userAgent);
 
 export default function TopNavbar({
-  userName = "Vikramaditya S.",
+  userName = "Member",
   userRole = "Sovereign Patron",
   avatarUrl = "",
   vaultBalance = 485250,

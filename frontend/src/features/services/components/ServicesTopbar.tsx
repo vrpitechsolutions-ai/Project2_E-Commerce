@@ -6,6 +6,7 @@ import {
     ChevronDown,
     Menu,
 } from "lucide-react";
+import { useAuthStore } from "../../auth/store/authStore";
 
 interface ServicesTopbarProps {
     onMenuClick?: () => void;
@@ -75,11 +76,11 @@ export default function ServicesTopbar({ onMenuClick }: ServicesTopbarProps) {
 
                 <div className="flex shrink-0 items-center gap-2">
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#263b5b] text-[10px] font-bold text-white">
-                        VS
+                        {(useAuthStore.getState().user?.name || "M").trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase()}
                     </div>
                     <div className="hidden sm:block">
                         <p className="text-[10px] font-semibold text-slate-800">
-                            Vikramaditya S.
+                            {useAuthStore.getState().user?.name || "Member"}
                         </p>
                         <p className="text-[9px] text-emerald-600">
                             Accredited Sovereign
