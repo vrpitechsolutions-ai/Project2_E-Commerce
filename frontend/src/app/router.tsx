@@ -1,13 +1,14 @@
 import { Navigate, createBrowserRouter } from "react-router-dom";
 import PlaceholderPage from "../components/common/PlaceholderPage";
+import Terms from "../components/common/Terms";
 import DashboardLayout from "../components/layouts/DashboardLayout";
 import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
+import { InvoicingPage } from "../features/invoicing";
 import { ReferralPage } from "../features/referrals";
 import { ProfilePage } from "../features/services";
 import { SupportLedgerPage } from "../features/support";
 import { ROUTES } from "../utils/constants";
-import Terms from "../components/common/Terms";
 
 // Sections linked from the sidebar that don't have a page yet.
 const dashboardSections = [
@@ -15,7 +16,6 @@ const dashboardSections = [
   { path: "transfers", title: "Transfers" },
   { path: "cards", title: "Cards" },
   { path: "investments", title: "Investments" },
-  { path: "invoicing", title: "Invoicing" },
   { path: "analytics", title: "Analytics" },
   { path: "compliance", title: "Compliance" },
   { path: "settings", title: "Settings" },
@@ -36,6 +36,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <DashboardPage /> },
       { path: "referrals", element: <ReferralPage /> },
+      { path: "invoicing", element: <InvoicingPage /> },
       { path: "support-ledger", element: <SupportLedgerPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,

@@ -92,6 +92,219 @@ export const openApiSpec = {
     },
   },
   paths: {
+    "/api/v1/referrals/code": {
+  get: {
+    tags: ["Referrals"],
+    summary: "Generate or retrieve referral code",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Referral code retrieved successfully" },
+      "401": { description: "Unauthorized" },
+    },
+  },
+},
+
+"/api/v1/referrals/dashboard": {
+  get: {
+    tags: ["Referrals"],
+    summary: "Get referral dashboard statistics",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Dashboard retrieved successfully" },
+      "401": { description: "Unauthorized" },
+    },
+  },
+},
+
+"/api/v1/referrals/apply": {
+  post: {
+    tags: ["Referrals"],
+    summary: "Apply referral code",
+    security: [{ HTTPBearer: [] }],
+
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: ["referralCode"],
+            properties: {
+              referralCode: {
+                type: "string",
+                example: "AURAVIP0123456789",
+              },
+            },
+          },
+        },
+      },
+    },
+
+    responses: {
+      "201": { description: "Referral applied successfully" },
+      "400": { description: "Invalid referral code" },
+      "401": { description: "Unauthorized" },
+      "409": { description: "Duplicate referral" },
+      "422": { description: "Validation error" },
+    },
+  },
+},
+
+"/api/v1/referrals/history": {
+  get: {
+    tags: ["Referrals"],
+    summary: "Get referral history",
+    security: [{ HTTPBearer: [] }],
+
+    parameters: [
+      {
+        name: "page",
+        in: "query",
+        schema: {
+          type: "integer",
+          default: 1,
+        },
+      },
+      {
+        name: "limit",
+        in: "query",
+        schema: {
+          type: "integer",
+          default: 20,
+        },
+      },
+      {
+        name: "search",
+        in: "query",
+        schema: {
+          type: "string",
+        },
+      },
+      {
+        name: "status",
+        in: "query",
+        schema: {
+          type: "string",
+          enum: ["PENDING", "APPROVED", "REJECTED"],
+        },
+      },
+      {
+        name: "rewardStatus",
+        in: "query",
+        schema: {
+          type: "string",
+          enum: ["PENDING", "CREDITED", "CANCELLED"],
+        },
+      },
+    ],
+
+    responses: {
+      "200": { description: "Referral history retrieved" },
+      "401": { description: "Unauthorized" },
+      "422": { description: "Invalid query parameters" },
+    },
+  },
+},
+
+"/api/v1/referrals/rewards": {
+  get: {
+    tags: ["Referrals"],
+    summary: "Get referral rewards",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Rewards retrieved successfully" },
+      "401": { description: "Unauthorized" },
+    },
+  },
+},
+
+"/api/v1/referrals/admin/pending": {
+  get: {
+    tags: ["Referrals Admin"],
+    summary: "Get all pending referrals",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Pending referrals retrieved" },
+      "401": { description: "Unauthorized" },
+      "403": { description: "Admin access required" },
+    },
+  },
+},
+
+"/api/v1/referrals/admin/{referralId}/approve": {
+  patch: {
+    tags: ["Referrals Admin"],
+    summary: "Approve referral and create reward",
+    security: [{ HTTPBearer: [] }],
+
+    parameters: [
+      {
+        name: "referralId",
+        in: "path",
+        required: true,
+        schema: {
+          type: "string",
+          format: "uuid",
+        },
+      },
+    ],
+
+    responses: {
+      "200": { description: "Referral approved successfully" },
+      "401": { description: "Unauthorized" },
+      "403": { description: "Admin access required" },
+      "404": { description: "Referral not found" },
+      "409": { description: "Referral already reviewed" },
+    },
+  },
+},
+
+"/api/v1/referrals/admin/{referralId}/reject": {
+  patch: {
+    tags: ["Referrals Admin"],
+    summary: "Reject referral application",
+    security: [{ HTTPBearer: [] }],
+
+    parameters: [
+      {
+        name: "referralId",
+        in: "path",
+        required: true,
+        schema: {
+          type: "string",
+          format: "uuid",
+        },
+      },
+    ],
+
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: ["reason"],
+            properties: {
+              reason: {
+                type: "string",
+                example: "Eligibility conditions not met",
+              },
+            },
+          },
+        },
+      },
+    },
+
+    responses: {
+      "200": { description: "Referral rejected successfully" },
+      "401": { description: "Unauthorized" },
+      "403": { description: "Admin access required" },
+      "404": { description: "Referral not found" },
+      "409": { description: "Referral already reviewed" },
+      "422": { description: "Validation error" },
+    },
+  },
+},
     "/api/v1/health": {
       get: { tags: ["system"], summary: "Health", responses: { "200": { description: "Successful Response" } } },
     },
@@ -228,6 +441,23 @@ export const openApiSpec = {
         },
       },
     },
+    "/api/v1/support/tickets": {
+      get: {
+        tags: ["support"],
+        summary: "List Support Tickets",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "status", in: "query", required: false, schema: { type: "string", enum: ["Open", "In Progress", "Resolved"] } },
+          { name: "priority", in: "query", required: false, schema: { type: "string", enum: ["High / Urgent", "Medium", "Low"] } },
+          { name: "search", in: "query", required: false, schema: { type: "string" } },
+          { name: "limit", in: "query", required: false, schema: { type: "integer", default: 50 } },
+          { name: "offset", in: "query", required: false, schema: { type: "integer", default: 0 } },
+        ],
+        responses: { "200": { description: "Ticket list." }, "401": { description: "Unauthorized" } },
+      },
+      post: {
+        tags: ["support"],
+        summary: "Create Support Ticket",
     "/api/v1/bank-accounts": {
       get: {
         tags: ["bank-accounts"],
@@ -248,6 +478,62 @@ export const openApiSpec = {
             "application/json": {
               schema: {
                 type: "object",
+                required: ["subject", "category"],
+                properties: {
+                  subject: { type: "string" },
+                  category: { type: "string" },
+                  priority: { type: "string", enum: ["High / Urgent", "Medium", "Low"] },
+                },
+              },
+            },
+          },
+        },
+        responses: { "201": { description: "Ticket created." }, "401": { description: "Unauthorized" }, "422": { description: "Validation Error" } },
+      },
+    },
+    "/api/v1/support/tickets/{id}/escalate": {
+      patch: {
+        tags: ["support"],
+        summary: "Escalate Support Ticket (URL-encode # as %23)",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: { "204": { description: "Escalated." }, "403": { description: "Forbidden" }, "404": { description: "Not found" } },
+      },
+    },
+    "/api/v1/support/tickets/{id}/messages": {
+      get: {
+        tags: ["support"],
+        summary: "List Ticket Messages",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: { "200": { description: "Messages list." }, "403": { description: "Forbidden" }, "404": { description: "Not found" } },
+      },
+      post: {
+        tags: ["support"],
+        summary: "Send Ticket Message",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["text"],
+                properties: { text: { type: "string" }, file_name: { type: "string" }, note: { type: "string" } },
+              },
+            },
+          },
+        },
+        responses: { "201": { description: "Message sent." }, "403": { description: "Forbidden" }, "404": { description: "Not found" } },
+      },
+    },
+    "/api/v1/support/audit-log": {
+      get: {
+        tags: ["support"],
+        summary: "List Support Ticket Audit Log",
+        security: [{ HTTPBearer: [] }],
+        responses: { "200": { description: "Audit log entries." }, "401": { description: "Unauthorized" } },
                 required: ["account_holder_name", "bank_name", "account_number", "ifsc_code", "account_type"],
                 properties: {
                   account_holder_name: { type: "string", minLength: 2, maxLength: 100 },
