@@ -72,6 +72,11 @@ model UserAccount {
   issuedCards        IssuedCard[]
   cartEntries        CartEntry[]
   activityLedger     ActivityLedger[]
+  referralCode       String?              @unique @map("referral_code")
+  sentReferrals      Referral[]           @relation("Referrer")
+  receivedReferral   Referral?            @relation("ReferredUser")
+  reviewedReferrals  Referral[]           @relation("ReferralReviewer")
+  referralRewards    ReferralReward[]
 
   @@map("user_accounts")
 }
@@ -218,4 +223,57 @@ model ActivityLedger {
 
   @@index([userId, category, createdAt])
   @@map("activity_ledger")
+}
+
+enum ReferralStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReferralRewardStatus {
+  PENDING
+  CREDITED
+  CANCELLED
+}
+
+model Referral {
+  id               String         @id @default(uuid())
+  referrerUserId   String         @map("referrer_user_id")
+  referredUserId   String         @unique @map("referred_user_id")
+  referralCode     String         @map("referral_code")
+  status           ReferralStatus @default(PENDING)
+  appliedAt        DateTime       @default(now()) @map("applied_at")
+  reviewedAt       DateTime?      @map("reviewed_at")
+  reviewedByUserId String?        @map("reviewed_by_user_id")
+  rejectionReason  String?        @map("rejection_reason")
+
+  referrer UserAccount @relation("Referrer", fields: [referrerUserId], references: [userId])
+
+  referredUser UserAccount @relation("ReferredUser", fields: [referredUserId], references: [userId])
+
+  reviewedBy UserAccount? @relation("ReferralReviewer", fields: [reviewedByUserId], references: [userId])
+
+  reward ReferralReward?
+
+  @@index([referrerUserId, status])
+  @@index([status, appliedAt])
+  @@map("referrals")
+}
+
+model ReferralReward {
+  id             String               @id @default(uuid())
+  referralId     String               @unique @map("referral_id")
+  referrerUserId String               @map("referrer_user_id")
+  amountPaise    BigInt               @map("amount_paise")
+  status         ReferralRewardStatus @default(PENDING)
+  createdAt      DateTime             @default(now()) @map("created_at")
+  creditedAt     DateTime?            @map("credited_at")
+
+  referral Referral @relation(fields: [referralId], references: [id])
+
+  referrer UserAccount @relation(fields: [referrerUserId], references: [userId])
+
+  @@index([referrerUserId, status])
+  @@map("referral_rewards")
 }

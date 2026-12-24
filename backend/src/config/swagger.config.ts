@@ -92,6 +92,219 @@ export const openApiSpec = {
     },
   },
   paths: {
+    "/api/v1/referrals/code": {
+  get: {
+    tags: ["Referrals"],
+    summary: "Generate or retrieve referral code",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Referral code retrieved successfully" },
+      "401": { description: "Unauthorized" },
+    },
+  },
+},
+
+"/api/v1/referrals/dashboard": {
+  get: {
+    tags: ["Referrals"],
+    summary: "Get referral dashboard statistics",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Dashboard retrieved successfully" },
+      "401": { description: "Unauthorized" },
+    },
+  },
+},
+
+"/api/v1/referrals/apply": {
+  post: {
+    tags: ["Referrals"],
+    summary: "Apply referral code",
+    security: [{ HTTPBearer: [] }],
+
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: ["referralCode"],
+            properties: {
+              referralCode: {
+                type: "string",
+                example: "AURAVIP0123456789",
+              },
+            },
+          },
+        },
+      },
+    },
+
+    responses: {
+      "201": { description: "Referral applied successfully" },
+      "400": { description: "Invalid referral code" },
+      "401": { description: "Unauthorized" },
+      "409": { description: "Duplicate referral" },
+      "422": { description: "Validation error" },
+    },
+  },
+},
+
+"/api/v1/referrals/history": {
+  get: {
+    tags: ["Referrals"],
+    summary: "Get referral history",
+    security: [{ HTTPBearer: [] }],
+
+    parameters: [
+      {
+        name: "page",
+        in: "query",
+        schema: {
+          type: "integer",
+          default: 1,
+        },
+      },
+      {
+        name: "limit",
+        in: "query",
+        schema: {
+          type: "integer",
+          default: 20,
+        },
+      },
+      {
+        name: "search",
+        in: "query",
+        schema: {
+          type: "string",
+        },
+      },
+      {
+        name: "status",
+        in: "query",
+        schema: {
+          type: "string",
+          enum: ["PENDING", "APPROVED", "REJECTED"],
+        },
+      },
+      {
+        name: "rewardStatus",
+        in: "query",
+        schema: {
+          type: "string",
+          enum: ["PENDING", "CREDITED", "CANCELLED"],
+        },
+      },
+    ],
+
+    responses: {
+      "200": { description: "Referral history retrieved" },
+      "401": { description: "Unauthorized" },
+      "422": { description: "Invalid query parameters" },
+    },
+  },
+},
+
+"/api/v1/referrals/rewards": {
+  get: {
+    tags: ["Referrals"],
+    summary: "Get referral rewards",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Rewards retrieved successfully" },
+      "401": { description: "Unauthorized" },
+    },
+  },
+},
+
+"/api/v1/referrals/admin/pending": {
+  get: {
+    tags: ["Referrals Admin"],
+    summary: "Get all pending referrals",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Pending referrals retrieved" },
+      "401": { description: "Unauthorized" },
+      "403": { description: "Admin access required" },
+    },
+  },
+},
+
+"/api/v1/referrals/admin/{referralId}/approve": {
+  patch: {
+    tags: ["Referrals Admin"],
+    summary: "Approve referral and create reward",
+    security: [{ HTTPBearer: [] }],
+
+    parameters: [
+      {
+        name: "referralId",
+        in: "path",
+        required: true,
+        schema: {
+          type: "string",
+          format: "uuid",
+        },
+      },
+    ],
+
+    responses: {
+      "200": { description: "Referral approved successfully" },
+      "401": { description: "Unauthorized" },
+      "403": { description: "Admin access required" },
+      "404": { description: "Referral not found" },
+      "409": { description: "Referral already reviewed" },
+    },
+  },
+},
+
+"/api/v1/referrals/admin/{referralId}/reject": {
+  patch: {
+    tags: ["Referrals Admin"],
+    summary: "Reject referral application",
+    security: [{ HTTPBearer: [] }],
+
+    parameters: [
+      {
+        name: "referralId",
+        in: "path",
+        required: true,
+        schema: {
+          type: "string",
+          format: "uuid",
+        },
+      },
+    ],
+
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: ["reason"],
+            properties: {
+              reason: {
+                type: "string",
+                example: "Eligibility conditions not met",
+              },
+            },
+          },
+        },
+      },
+    },
+
+    responses: {
+      "200": { description: "Referral rejected successfully" },
+      "401": { description: "Unauthorized" },
+      "403": { description: "Admin access required" },
+      "404": { description: "Referral not found" },
+      "409": { description: "Referral already reviewed" },
+      "422": { description: "Validation error" },
+    },
+  },
+},
     "/api/v1/health": {
       get: { tags: ["system"], summary: "Health", responses: { "200": { description: "Successful Response" } } },
     },

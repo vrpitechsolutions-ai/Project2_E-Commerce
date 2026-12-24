@@ -15,6 +15,23 @@ const envSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional(),
   APPLE_CLIENT_ID: z.string().optional(),
   CORS_ORIGINS: z.string().default("http://localhost:3000,http://127.0.0.1:3000"),
+ REFERRAL_REWARD_AMOUNT_PAISE: z.coerce
+  .number()
+  .int()
+  .positive()
+  .max(Number.MAX_SAFE_INTEGER)
+  .default(50000),
+
+REFERRAL_MILESTONE_TARGET: z.coerce
+  .number()
+  .int()
+  .positive()
+  .default(25),
+
+
+
+  REFERRAL_BASE_URL: z.string().url().default("http://localhost:3000/register"),
+
 });
 
 const parsed = envSchema.parse(process.env);
