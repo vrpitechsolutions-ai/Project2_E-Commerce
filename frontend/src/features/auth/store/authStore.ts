@@ -1,36 +1,38 @@
 import { create } from "zustand";
-import type { AuthResponse } from "../services/authService";
 
-type User = NonNullable<AuthResponse["user"]>;
+const SESSION_KEY = "aura_auth_user";
 
-const AUTH_STORAGE_KEY = "aura_auth_user";
+export type AuthUser = Record<string, any>;
 
-function loadStoredUser(): User | null {
+function readSessionUser(): AuthUser | null {
   try {
-    const raw = sessionStorage.getItem(AUTH_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as User) : null;
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    return raw ? (JSON.parse(raw) as AuthUser) : null;
   } catch {
     return null;
   }
 }
 
-interface AuthState {
-  user: User | null;
-  setUser: (user: User | null) => void;
+function writeSessionUser(user: AuthUser | null) {
+  try {
+    if (user) sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    else sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    /* storage unavailable: keep the session in memory only */
+  }
 }
 
+type AuthState = {
+  user: AuthUser | null;
+  setUser: (user: AuthUser | null) => void;
+};
+
 export const useAuthStore = create<AuthState>((set) => ({
-  user: loadStoredUser(),
+  // Restore the saved user on load so a full page refresh doesn't log you out
+  user: readSessionUser(),
+
   setUser: (user) => {
-    try {
-      if (user) {
-        sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
-      } else {
-        sessionStorage.removeItem(AUTH_STORAGE_KEY);
-      }
-    } catch {
-      // Ignore storage errors in restricted contexts.
-    }
+    writeSessionUser(user);
     set({ user });
   },
 }));
