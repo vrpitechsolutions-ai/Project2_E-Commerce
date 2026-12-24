@@ -12,7 +12,16 @@ import { FlightsPage } from "../features/flights";
 
 
 
-
+const dashboardSections = [
+  { path: "treasury", title: "Treasury" },
+  { path: "transfers", title: "Transfers" },
+  { path: "cards", title: "Cards" },
+  { path: "investments", title: "Investments" },
+  { path: "invoicing", title: "Invoicing" },
+  { path: "analytics", title: "Analytics" },
+  { path: "compliance", title: "Compliance" },
+  { path: "settings", title: "Settings" },
+];
 export const router = createBrowserRouter([
   { path: ROUTES.login, element: <LoginPage /> },
   { path: ROUTES.register, element: <RegisterPage /> },
