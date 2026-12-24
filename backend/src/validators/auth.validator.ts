@@ -87,6 +87,14 @@ export interface TokenResponse {
   access_token: string;
   refresh_token: string;
   token_type: "bearer";
+  user?: {
+    id: string;
+    name: string;
+    full_name: string;
+    email: string | null;
+    phone: string | null;
+    role: string;
+  };
 }
 
 export interface UserSummary {
