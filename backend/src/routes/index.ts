@@ -2,11 +2,13 @@ import { Router } from "express";
 import { prisma } from "../config/database.config";
 import { authRoutes } from "./auth.routes";
 import { dashboardRoutes } from "./dashboard.routes";
+import { supportRoutes } from "./support.routes";
 
 const v1Router = Router();
 
 v1Router.use("/auth", authRoutes);
 v1Router.use("/dashboard", dashboardRoutes);
+v1Router.use("/support", supportRoutes);
 
 v1Router.get("/health", async (req, res) => {
   void req;

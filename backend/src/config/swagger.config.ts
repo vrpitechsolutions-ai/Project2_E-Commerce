@@ -228,5 +228,87 @@ export const openApiSpec = {
         },
       },
     },
+    "/api/v1/support/tickets": {
+      get: {
+        tags: ["support"],
+        summary: "List Support Tickets",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "status", in: "query", required: false, schema: { type: "string", enum: ["Open", "In Progress", "Resolved"] } },
+          { name: "priority", in: "query", required: false, schema: { type: "string", enum: ["High / Urgent", "Medium", "Low"] } },
+          { name: "search", in: "query", required: false, schema: { type: "string" } },
+          { name: "limit", in: "query", required: false, schema: { type: "integer", default: 50 } },
+          { name: "offset", in: "query", required: false, schema: { type: "integer", default: 0 } },
+        ],
+        responses: { "200": { description: "Ticket list." }, "401": { description: "Unauthorized" } },
+      },
+      post: {
+        tags: ["support"],
+        summary: "Create Support Ticket",
+        security: [{ HTTPBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["subject", "category"],
+                properties: {
+                  subject: { type: "string" },
+                  category: { type: "string" },
+                  priority: { type: "string", enum: ["High / Urgent", "Medium", "Low"] },
+                },
+              },
+            },
+          },
+        },
+        responses: { "201": { description: "Ticket created." }, "401": { description: "Unauthorized" }, "422": { description: "Validation Error" } },
+      },
+    },
+    "/api/v1/support/tickets/{id}/escalate": {
+      patch: {
+        tags: ["support"],
+        summary: "Escalate Support Ticket (URL-encode # as %23)",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: { "204": { description: "Escalated." }, "403": { description: "Forbidden" }, "404": { description: "Not found" } },
+      },
+    },
+    "/api/v1/support/tickets/{id}/messages": {
+      get: {
+        tags: ["support"],
+        summary: "List Ticket Messages",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: { "200": { description: "Messages list." }, "403": { description: "Forbidden" }, "404": { description: "Not found" } },
+      },
+      post: {
+        tags: ["support"],
+        summary: "Send Ticket Message",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["text"],
+                properties: { text: { type: "string" }, file_name: { type: "string" }, note: { type: "string" } },
+              },
+            },
+          },
+        },
+        responses: { "201": { description: "Message sent." }, "403": { description: "Forbidden" }, "404": { description: "Not found" } },
+      },
+    },
+    "/api/v1/support/audit-log": {
+      get: {
+        tags: ["support"],
+        summary: "List Support Ticket Audit Log",
+        security: [{ HTTPBearer: [] }],
+        responses: { "200": { description: "Audit log entries." }, "401": { description: "Unauthorized" } },
+      },
+    },
   },
 };
