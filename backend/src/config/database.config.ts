@@ -185,5 +185,70 @@ export async function seedDatabase(client: PrismaClient = prisma): Promise<void>
         ],
       });
     }
+
+    // Seed team database/schema.sql Support Ledger tables (tickets, ticket_messages, attachments)
+    const ticketCount = await client.ticket.count({ where: { userId: demoUser.id } });
+    if (ticketCount === 0) {
+      const t1 = await client.ticket.create({
+        data: {
+          ticketRef: "#TKN-8821-VLT",
+          userId: demoUser.id,
+          subject: "Inbound Cross-Border Escrow Verification delay",
+          category: "wire_transfers",
+          priority: "high",
+          status: "in_progress",
+          isEscalated: true,
+        },
+      });
+      await client.ticket.createMany({
+        data: [
+          {
+            ticketRef: "#TKN-8794-CRD",
+            userId: demoUser.id,
+            subject: "Sovereign Black Metal card emergency re-issue",
+            category: "cards",
+            priority: "high",
+            status: "new",
+          },
+          {
+            ticketRef: "#TKN-8640-FXE",
+            userId: demoUser.id,
+            subject: "Gold Reserve Tranche allocation confirmation",
+            category: "treasury",
+            priority: "medium",
+            status: "resolved",
+          },
+        ],
+      });
+
+      const att = await client.attachment.create({
+        data: {
+          uploadedBy: demoUser.id,
+          ownerType: "message",
+          filename: "remittance_swift_receipt.pdf",
+          storagePath: "pending-upload/remittance_swift_receipt.pdf",
+          isEncrypted: true,
+        },
+      });
+
+      await client.ticketMessage.createMany({
+        data: [
+          {
+            ticketId: t1.id,
+            senderId: demoUser.id,
+            senderType: "patron",
+            attachmentId: att.id,
+            body: "We are expecting an inbound SWIFT transfer of CHF 1,200,000 from Banque Cantonale de Genève. Please confirm custodian pre-clearance.",
+          },
+          {
+            ticketId: t1.id,
+            senderId: demoUser.id,
+            senderType: "agent",
+            isInternal: false,
+            body: "Our Zurich desk has initiated bilateral pre-matching with Banque Cantonale de Genève. SHA-256 verification is underway.",
+          },
+        ],
+      });
+    }
   }
 }

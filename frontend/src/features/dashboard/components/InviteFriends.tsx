@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Check, Copy, Mail, MessageSquare, Send, Share2, UserPlus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Copy, Mail, MessageSquare, Send, Share2, UserPlus } from "lucide-react";
 import { ROUTES } from "../../../utils/constants";
@@ -60,10 +61,20 @@ export default function InviteFriends() {
     { name: "More share options", icon: Share2, action: shareNatively },
     { name: "Email", icon: Mail, action: () => (window.location.href = EMAIL_URL) },
     { name: "Telegram", icon: Send, action: () => openInNewTab(TELEGRAM_URL) },
+    {
+      name: "WhatsApp",
+      icon: MessageSquare,
+      action: () => openInNewTab(`https://wa.me/?text=${encodeURIComponent(SHARE_TEXT)}`),
+    },
+    { name: "More share options", icon: Share2, action: shareNatively },
+    { name: "Email", icon: Mail, action: () => (window.location.href = EMAIL_URL) },
+    { name: "Telegram", icon: Send, action: () => openInNewTab(TELEGRAM_URL) },
   ];
 
   return (
     <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-2.5 shadow-sm min-[240px]:p-5 sm:p-6">
+      <h2 className="flex items-center gap-2 font-display text-base font-semibold [overflow-wrap:anywhere] min-[240px]:text-xl">
+        <UserPlus className="h-5 w-5 shrink-0" /> Invite friends, earn ₹500
       <h2 className="font-display text-base font-semibold [overflow-wrap:anywhere] min-[240px]:text-xl">
         <Link to={ROUTES.referrals} className="flex items-center gap-2 hover:underline">
           <UserPlus className="h-5 w-5 shrink-0" /> Invite friends, earn ₹500
