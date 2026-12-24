@@ -31,7 +31,7 @@ model MembershipTier {
   code               String        @id
   name               String
   cashbackMultiplier Float         @default(1.0) @map("cashback_multiplier")
-  perksJson          String?       @map("perks_json")
+  perksJson          Json?       @map("perks_json")
   users              UserAccount[]
 
   @@map("membership_tiers")
@@ -72,6 +72,18 @@ model UserAccount {
   issuedCards        IssuedCard[]
   cartEntries        CartEntry[]
   activityLedger     ActivityLedger[]
+  referralCode       String?              @unique @map("referral_code")
+  sentReferrals      Referral[]           @relation("Referrer")
+  receivedReferral   Referral?            @relation("ReferredUser")
+  reviewedReferrals  Referral[]           @relation("ReferralReviewer")
+  referralRewards    ReferralReward[]
+  // DISABLED: Replaced by team's full-project database/schema.sql (tickets, ticket_messages)
+  // supportTickets     SupportTicket[]
+  tickets            Ticket[]             @relation("TicketOwner")
+  assignedTickets    Ticket[]             @relation("TicketAgent")
+  resolvedTickets    Ticket[]             @relation("TicketResolver")
+  ticketMessages     TicketMessage[]
+  attachments        Attachment[]
 
   @@map("user_accounts")
 }
@@ -91,7 +103,7 @@ model Session {
   user             UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@index([userId])
-  @@map("sessions")
+  @@map("auth_sessions")
 }
 
 model PasswordResetToken {
@@ -154,7 +166,7 @@ model AuditLog {
 
   @@index([userId, createdAt])
   @@index([action, ipAddress, createdAt])
-  @@map("audit_logs")
+  @@map("auth_audit_logs")
 }
 
 model BankAccount {
@@ -169,7 +181,7 @@ model BankAccount {
   user      UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@index([userId])
-  @@map("bank_accounts")
+  @@map("app_bank_accounts")
 }
 
 model IssuedCard {
@@ -219,3 +231,159 @@ model ActivityLedger {
   @@index([userId, category, createdAt])
   @@map("activity_ledger")
 }
+
+enum ReferralStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReferralRewardStatus {
+  PENDING
+  CREDITED
+  CANCELLED
+}
+
+model Referral {
+  id               String         @id @default(uuid())
+  referrerUserId   String         @map("referrer_user_id")
+  referredUserId   String         @unique @map("referred_user_id")
+  referralCode     String         @map("referral_code")
+  status           ReferralStatus @default(PENDING)
+  appliedAt        DateTime       @default(now()) @map("applied_at")
+  reviewedAt       DateTime?      @map("reviewed_at")
+  reviewedByUserId String?        @map("reviewed_by_user_id")
+  rejectionReason  String?        @map("rejection_reason")
+
+  referrer UserAccount @relation("Referrer", fields: [referrerUserId], references: [userId])
+
+  referredUser UserAccount @relation("ReferredUser", fields: [referredUserId], references: [userId])
+
+  reviewedBy UserAccount? @relation("ReferralReviewer", fields: [reviewedByUserId], references: [userId])
+
+  reward ReferralReward?
+
+  @@index([referrerUserId, status])
+  @@index([status, appliedAt])
+  @@map("referrals")
+}
+
+model ReferralReward {
+  id             String               @id @default(uuid())
+  referralId     String               @unique @map("referral_id")
+  referrerUserId String               @map("referrer_user_id")
+  amountPaise    BigInt               @map("amount_paise")
+  status         ReferralRewardStatus @default(PENDING)
+  createdAt      DateTime             @default(now()) @map("created_at")
+  creditedAt     DateTime?            @map("credited_at")
+
+  referral Referral @relation(fields: [referralId], references: [id])
+
+  referrer UserAccount @relation(fields: [referrerUserId], references: [userId])
+
+  @@index([referrerUserId, status])
+  @@map("referral_rewards")
+}
+// =====================================================================
+// Team full-project database/schema.sql Support Ledger models
+// =====================================================================
+model Attachment {
+  id             Int             @id @default(autoincrement())
+  uploadedBy     Int?            @map("uploaded_by")
+  ownerType      String?         @map("owner_type")
+  ownerId        Int?            @map("owner_id")
+  filename       String
+  mimeType       String?         @map("mime_type")
+  sizeBytes      BigInt?         @map("size_bytes")
+  sha256         String?
+  storagePath    String          @map("storage_path")
+  isEncrypted    Boolean         @default(true) @map("is_encrypted")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  uploader       UserAccount?    @relation(fields: [uploadedBy], references: [id], onDelete: SetNull)
+  ticketMessages TicketMessage[]
+
+  @@map("attachments")
+}
+
+model Ticket {
+  id              Int             @id @default(autoincrement())
+  ticketRef       String          @unique @map("ticket_ref")
+  userId          Int             @map("user_id")
+  assignedAgentId Int?            @map("assigned_agent_id")
+  category        String
+  priority        String          @default("medium")
+  status          String          @default("new")
+  subject         String
+  description     String?
+  isEscalated     Boolean         @default(false) @map("is_escalated")
+  slaDueAt        DateTime?       @map("sla_due_at") @db.Timestamptz(6)
+  firstResponseAt DateTime?       @map("first_response_at") @db.Timestamptz(6)
+  resolvedAt      DateTime?       @map("resolved_at") @db.Timestamptz(6)
+  resolvedBy      Int?            @map("resolved_by")
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  user            UserAccount     @relation("TicketOwner", fields: [userId], references: [id], onDelete: Cascade)
+  assignedAgent   UserAccount?    @relation("TicketAgent", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  resolver        UserAccount?    @relation("TicketResolver", fields: [resolvedBy], references: [id], onDelete: SetNull)
+  messages        TicketMessage[]
+
+  @@index([userId, status, priority, createdAt], map: "idx_tickets_user_status_priority")
+  @@map("tickets")
+}
+
+model TicketMessage {
+  id           Int          @id @default(autoincrement())
+  ticketId     Int          @map("ticket_id")
+  senderId     Int?         @map("sender_id")
+  senderType   String       @map("sender_type")
+  body         String
+  isInternal   Boolean      @default(false) @map("is_internal")
+  attachmentId Int?         @map("attachment_id")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  ticket       Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender       UserAccount? @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  attachment   Attachment?  @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
+
+  @@index([ticketId, createdAt], map: "idx_ticket_msgs")
+  @@map("ticket_messages")
+}
+
+// =====================================================================
+// DISABLED: Local Day 11-12 Support Ledger Prisma models commented out.
+// Use the team's full-project database/schema.sql tables instead:
+//   - tickets
+//   - ticket_messages
+//   - attachments
+//   - audit_logs (or auth_audit_logs for auth/user_accounts)
+// =====================================================================
+// model SupportTicket {
+//   id        Int                    @id @default(autoincrement())
+//   ticketId  String                 @unique @map("ticket_id")
+//   userId    String                 @map("user_id")
+//   subject   String
+//   category  String
+//   priority  String                 @default("Medium")
+//   status    String                 @default("Open")
+//   desk      String                 @default("Unassigned")
+//   icon      String                 @default("bank")
+//   createdAt DateTime               @default(now()) @map("created_at")
+//   updatedAt DateTime               @default(now()) @updatedAt @map("updated_at")
+//   user      UserAccount            @relation(fields: [userId], references: [userId], onDelete: Cascade)
+//   messages  SupportTicketMessage[]
+//
+//   @@index([userId, status, priority, createdAt])
+//   @@map("support_tickets")
+// }
+//
+// model SupportTicketMessage {
+//   id             Int           @id @default(autoincrement())
+//   ticketId       String        @map("ticket_id")
+//   senderRole     String        @default("me") @map("sender_role")
+//   body           String
+//   attachmentName String?       @map("attachment_name")
+//   note           String?
+//   createdAt      DateTime      @default(now()) @map("created_at")
+//   ticket         SupportTicket @relation(fields: [ticketId], references: [ticketId], onDelete: Cascade)
+//
+//   @@index([ticketId, createdAt])
+//   @@map("support_ticket_messages")
+// }
