@@ -15,7 +15,19 @@ const stats = [
   { label: "Yield Accrual", value: "7.25% p.a.", icon: Percent, color: "text-gold-300" },
 ];
 
-export default function BalanceOverview() {
+interface BalanceOverviewProps {
+  totalBalance?: string;
+  tierName?: string;
+  activeCards?: number;
+  cartItems?: number;
+}
+
+export default function BalanceOverview({
+  totalBalance,
+  tierName,
+  activeCards,
+  cartItems,
+}: BalanceOverviewProps) {
   const [hidden, setHidden] = useState(false);
   const [notice, setNotice] = useState("");
 interface BalanceOverviewProps {

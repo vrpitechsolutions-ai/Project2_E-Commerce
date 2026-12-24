@@ -1,15 +1,20 @@
-import { useMemo, useState } from "react";
-import { ArrowRight } from "lucide-react";
-import {
-  RECENT_TRANSACTIONS,
-  TOTAL_CLEARED_RECORDS,
-  TRANSACTION_FILTERS,
-} from "../data/recentTransactions";
-import type { TransactionFilter } from "../types/transaction.types";
+import { ArrowLeftRight, ArrowRight, CreditCard, TrendingUp } from "lucide-react";
+import { TRANSACTION_FILTERS } from "../data/recentTransactions";
+import type { ApiActivityItem } from "../services/dashboardService";
+import type {
+  TransactionCategory,
+  TransactionFilter,
+  TransactionItem,
+  TransactionStatus,
+  TransactionTone,
+} from "../types/transaction.types";
 import TransactionRow from "./TransactionRow";
 
-export default function RecentTransactions() {
-  const [activeFilter, setActiveFilter] = useState<TransactionFilter>("All");
+const CATEGORY_ICON = {
+  Transfers: ArrowLeftRight,
+  Merchant: CreditCard,
+  Investments: TrendingUp,
+} as const;
 
   const visibleTransactions = useMemo(() => {
     if (activeFilter === "All") return RECENT_TRANSACTIONS;
@@ -114,11 +119,17 @@ export default function RecentTransactions({
         </div>
       </div>
 
-      <ul className="divide-y divide-slate-100 px-3.5 min-[360px]:px-5 sm:px-6">
-        {visibleTransactions.map((transaction) => (
-          <TransactionRow key={transaction.id} transaction={transaction} />
-        ))}
-      </ul>
+      {mappedTransactions.length === 0 ? (
+        <p className="px-6 py-8 text-center text-sm text-slate-500">
+          No transactions found for this filter yet.
+        </p>
+      ) : (
+        <ul className="divide-y divide-slate-100 px-3.5 min-[360px]:px-5 sm:px-6">
+          {mappedTransactions.map((transaction) => (
+            <TransactionRow key={transaction.id} transaction={transaction} />
+          ))}
+        </ul>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-3.5 py-3.5 min-[360px]:px-5 sm:px-6">
         <p className="text-xs font-medium text-slate-500">

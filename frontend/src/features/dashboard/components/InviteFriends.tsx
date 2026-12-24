@@ -67,23 +67,8 @@ export default function InviteFriends() {
       action: () => openInNewTab(`https://wa.me/?text=${encodeURIComponent(SHARE_TEXT)}`),
     },
     { name: "More share options", icon: Share2, action: shareNatively },
-    {
-      name: "Email",
-      icon: Mail,
-      action: () => {
-        const subject = encodeURIComponent("Exclusive invite to Aura Luxe Reserve");
-        const body = encodeURIComponent(SHARE_TEXT);
-        window.location.href = `mailto:?subject=${subject}&body=${body}`;
-      },
-    },
-    {
-      name: "Telegram",
-      icon: Send,
-      action: () =>
-        openInNewTab(
-          `https://t.me/share/url?url=${encodeURIComponent(REFERRAL_URL)}&text=${encodeURIComponent(SHARE_TEXT)}`,
-        ),
-    },
+    { name: "Email", icon: Mail, action: () => (window.location.href = EMAIL_URL) },
+    { name: "Telegram", icon: Send, action: () => openInNewTab(TELEGRAM_URL) },
   ];
 
   return (

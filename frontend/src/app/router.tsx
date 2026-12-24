@@ -1,16 +1,21 @@
 import { Navigate, createBrowserRouter } from "react-router-dom";
 import PlaceholderPage from "../components/common/PlaceholderPage";
 import DashboardLayout from "../components/layouts/DashboardLayout";
-import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
+import { ForgotPasswordPage, LoginPage, RegisterPage } from "../features/auth";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
+import { CardsPage } from "../features/cards";
+import { ReferralPage } from "../features/referrals";
+import { ProfilePage } from "../features/services";
+import { SupportLedgerPage } from "../features/support";
 import { ROUTES } from "../utils/constants";
+import Terms from "../components/common/Terms";
+
 import { SupportLedgerPage } from "../features/support";
 
 // Sections linked from the sidebar that don't have a page yet.
 const dashboardSections = [
   { path: "treasury", title: "Treasury" },
   { path: "transfers", title: "Transfers" },
-  { path: "cards", title: "Cards" },
   { path: "investments", title: "Investments" },
   { path: "invoicing", title: "Invoicing" },
   { path: "analytics", title: "Analytics" },
@@ -75,14 +80,20 @@ export const router = createBrowserRouter([
   },
 
   {
+    element: <DashboardLayout />,
+    children: [
+      { path: ROUTES.services, element: <ProfilePage /> },
+      { path: ROUTES.profile, element: <ProfilePage /> },
+    ],
+  },
+
+  {
     path: ROUTES.dashboard,
-    element: (
-      <ProtectedRoute>
-        <DashboardLayout />
-      </ProtectedRoute>
-    ),
+    element: <DashboardLayout />,
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: "cards", element: <CardsPage /> },
+      { path: "referrals", element: <ReferralPage /> },
       { path: "support-ledger", element: <SupportLedgerPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,

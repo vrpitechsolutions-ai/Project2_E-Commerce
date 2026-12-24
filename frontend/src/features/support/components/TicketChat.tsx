@@ -144,6 +144,7 @@ export default function TicketChat({ ticket, messages, onClose, onSend, onEscala
           <div key={i}>
             <div className={`rounded-xl p-3 ${m.from === "me" ? "ml-8 bg-[#0e1a38] text-white" : "mr-8 border border-slate-200"}`}>
               <p className="mb-1 flex justify-between text-[10px]">
+                <b className={m.from === "me" ? "text-amber-300" : ""}>{m.from === "me" ? "Vikramaditya S. (You)" : "Devendra Rathore"}</b>
                 <b className={m.from === "me" ? "text-amber-300" : ""}>{m.from === "me" ? `${useAuthStore.getState().user?.name || "You"} (You)` : "Devendra Rathore"}</b>
                 <span className="opacity-60">{m.time}</span>
               </p>
