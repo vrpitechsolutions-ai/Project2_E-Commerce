@@ -1,9 +1,15 @@
+
 import { Router } from "express";
+
 import { prisma } from "../config/database.config";
+
 import { authRoutes } from "./auth.routes";
 import bankAccountRoutes from "./bankAccount.routes";
 
 import { dashboardRoutes } from "./dashboard.routes";
+import { createServiceRoutes } from "./service.routes";
+
+import { requireAuth } from "../middlewares/auth.middleware";
 import orderItemRoutes from "./order-item.routes";
 import orderRoutes from "./order.routes";
 import productRoutes from "./product.routes";
@@ -23,10 +29,19 @@ v1Router.use("/referrals", referralRoutes);
 
 v1Router.use("/support", supportRoutes);
 
+// Service routes
+v1Router.use(
+  "/services",
+  createServiceRoutes(prisma, requireAuth)
+);
+
+// Database health check
 v1Router.get("/health", async (req, res) => {
   void req;
+
   try {
     await prisma.$queryRaw`SELECT 1`;
+
     res.status(200).json({
       status: "ok",
       database: "connected",
