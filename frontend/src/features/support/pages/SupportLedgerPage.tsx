@@ -44,10 +44,10 @@ export default function SupportLedger() {
   };
 
   return (
-    <div className="flex min-h-full flex-col bg-[#f7f8fc]">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
+    <div className="flex min-h-full flex-col">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-[11px] text-slate-500">Home › My Services › <b className="text-slate-800">Sovereign Support & Concierge</b> › <b className="text-[#8a6d1d]">Ticket History & Management</b></p>
+          <p className="text-[11px] font-medium text-slate-500">Home › My Services › <b className="text-slate-800">Sovereign Support & Concierge</b> › <b className="text-[#8a6d1d]">Ticket History & Management</b></p>
           <h1 className="mt-2 text-xl font-bold text-slate-900">Support Inquiries & Vault Tickets</h1>
           <p className="text-xs text-slate-500">Track institution-grade resolution updates, private concierge communications, and escalation protocols.</p>
         </div>

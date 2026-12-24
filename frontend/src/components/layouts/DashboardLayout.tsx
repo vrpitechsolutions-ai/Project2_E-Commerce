@@ -41,7 +41,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopNavbar
           userName={user?.name}
-          onMenuClick={() => setMobileOpen(true)}
+          onMenuClick={() => setMobileOpen((prev) => !prev)}
           onScanQR={() => show("Scan QR is coming soon.")}
           onNotifications={() => show("Notifications are coming soon.")}
           onMessages={() => show("Messages are coming soon.")}

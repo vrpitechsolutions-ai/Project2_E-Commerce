@@ -168,21 +168,21 @@ export default function InvoicingPage() {
       <div>
         <nav
           aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium text-slate-600"
+          className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-slate-500"
         >
           <span>Home</span>
           <span aria-hidden="true">›</span>
           <span>Marketplace &amp; Concierge</span>
           <span aria-hidden="true">›</span>
-          <span className="font-semibold text-ink">Recharges &amp; Utilities</span>
+          <span className="font-semibold text-slate-900">Recharges &amp; Utilities</span>
         </nav>
 
         <div className="mt-2 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0 lg:flex-1">
-            <h1 className="font-display text-lg font-semibold leading-snug tracking-tight text-ink break-words min-[260px]:text-xl min-[320px]:text-2xl min-[360px]:text-3xl sm:text-4xl">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 break-words sm:text-[28px]">
               Recharges &amp; Telecom Privileges
             </h1>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-600 break-words min-[260px]:text-sm min-[360px]:text-base">
+            <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-500 break-words">
               Instant zero-fee recharge for ultra-high bandwidth lines, satellite
               roaming, and DTH connections.
             </p>

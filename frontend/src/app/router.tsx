@@ -1,16 +1,17 @@
 import { Navigate, createBrowserRouter } from "react-router-dom";
 import PlaceholderPage from "../components/common/PlaceholderPage";
 import DashboardLayout from "../components/layouts/DashboardLayout";
-import { ForgotPasswordPage, LoginPage, RegisterPage } from "../features/auth";
+import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
 import { CardsPage } from "../features/cards";
+import { FlightsPage } from "../features/flights";
+import { InvoicingPage } from "../features/invoicing";
 import { ReferralPage } from "../features/referrals";
 import { ProfilePage } from "../features/services";
+import OttSubscriptionsPage from "../features/ott/pages/OttSubscriptionsPage";
 import { SupportLedgerPage } from "../features/support";
 import { ROUTES } from "../utils/constants";
 import Terms from "../components/common/Terms";
-
-import { SupportLedgerPage } from "../features/support";
 
 // Sections linked from the sidebar that don't have a page yet.
 const dashboardSections = [
@@ -22,29 +23,7 @@ const dashboardSections = [
   { path: "compliance", title: "Compliance" },
   { path: "settings", title: "Settings" },
 ];
-import Terms from "../components/common/Terms";
-import DashboardLayout from "../components/layouts/DashboardLayout";
-import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
-import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
-import { InvoicingPage } from "../features/invoicing";
-import { ReferralPage } from "../features/referrals";
-import { ProfilePage } from "../features/services";
-import { SupportLedgerPage } from "../features/support";
-import { ROUTES } from "../utils/constants";
-import Terms from "../components/common/Terms";
-import { FlightsPage } from "../features/flights";
 
-
-
-const dashboardSections = [
-  { path: "treasury", title: "Treasury" },
-  { path: "transfers", title: "Transfers" },
-  { path: "cards", title: "Cards" },
-  { path: "investments", title: "Investments" },
-  { path: "analytics", title: "Analytics" },
-  { path: "compliance", title: "Compliance" },
-  { path: "settings", title: "Settings" },
-];
 export const router = createBrowserRouter([
   { path: ROUTES.login, element: <LoginPage /> },
   { path: ROUTES.register, element: <RegisterPage /> },
@@ -61,6 +40,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <DashboardPage /> },
       { path: "referrals", element: <ReferralPage /> },
+      { path: "ott", element: <OttSubscriptionsPage /> },
       { path: "invoicing", element: <InvoicingPage /> },
       { path: "support-ledger", element: <SupportLedgerPage /> },
 { path: "flights", element: <FlightsPage /> },
@@ -94,6 +74,7 @@ export const router = createBrowserRouter([
       { index: true, element: <DashboardPage /> },
       { path: "cards", element: <CardsPage /> },
       { path: "referrals", element: <ReferralPage /> },
+      { path: "ott", element: <OttSubscriptionsPage /> },
       { path: "support-ledger", element: <SupportLedgerPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,
