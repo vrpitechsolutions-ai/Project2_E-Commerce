@@ -3,14 +3,14 @@ import { useAuthStore } from "../../auth/store/authStore";
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "VS";
+  if (parts.length === 0) return "M";
   if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
   return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase();
 }
 
 export default function ProfileIdentity() {
   const user = useAuthStore((s) => s.user);
-  const fullName = user?.name || "Vikramaditya Singhania";
+  const fullName = user?.name || "Member";
   const initials = getInitials(fullName);
 
   return (
