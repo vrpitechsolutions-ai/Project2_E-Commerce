@@ -8,6 +8,10 @@ import { ProfilePage } from "../features/services";
 import { SupportLedgerPage } from "../features/support";
 import { ROUTES } from "../utils/constants";
 import Terms from "../components/common/Terms";
+//import { FlightsPage } from "../features/flights";
+import { OttPage } from "../features/ott";
+
+
 
 // Sections linked from the sidebar that don't have a page yet.
 const dashboardSections = [
@@ -25,6 +29,7 @@ export const router = createBrowserRouter([
   { path: ROUTES.login, element: <LoginPage /> },
   { path: ROUTES.register, element: <RegisterPage /> },
   { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
+  
 
   {
     path: ROUTES.dashboard,
@@ -37,6 +42,8 @@ export const router = createBrowserRouter([
       { index: true, element: <DashboardPage /> },
       { path: "referrals", element: <ReferralPage /> },
       { path: "support-ledger", element: <SupportLedgerPage /> },
+//{ path: "flights", element: <FlightsPage /> },
+      { path: "ott", element: <OttPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,
         element: <SectionPlaceholder title={title} />,

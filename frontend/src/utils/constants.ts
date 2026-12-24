@@ -20,6 +20,8 @@ export const ROUTES = {
   referrals: "/dashboard/referrals",
   services: "/services",
   profile: "/profile",
+  flights: "/dashboard/flights",
+  ott: "/dashboard/ott",
 } as const;
 
 export const BRAND_NAME = "AURA LUXE";
