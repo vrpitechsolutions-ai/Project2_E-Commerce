@@ -4,6 +4,9 @@ import { authRoutes } from "./auth.routes";
 import bankAccountRoutes from "./bankAccount.routes";
 
 import { dashboardRoutes } from "./dashboard.routes";
+import orderItemRoutes from "./order-item.routes";
+import orderRoutes from "./order.routes";
+import productRoutes from "./product.routes";
 import referralRoutes from "./referral.routes";
 
 import { supportRoutes } from "./support.routes";
@@ -13,6 +16,9 @@ const v1Router = Router();
 v1Router.use("/auth", authRoutes);
 v1Router.use("/bank-accounts", bankAccountRoutes);
 v1Router.use("/dashboard", dashboardRoutes);
+v1Router.use("/products", productRoutes);
+v1Router.use("/orders", orderRoutes);
+v1Router.use("/order-items", orderItemRoutes);
 v1Router.use("/referrals", referralRoutes);
 
 v1Router.use("/support", supportRoutes);
