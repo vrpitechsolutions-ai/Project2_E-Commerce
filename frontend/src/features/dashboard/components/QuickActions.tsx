@@ -71,6 +71,11 @@ export default function QuickActions() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 min-[300px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+        {services.map(({ label, description, icon: Icon, badge }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => show(`${label} is coming soon.`)}
         {services.map(({ label, description, icon: Icon, badge, route }) => (
           <button
             key={label}

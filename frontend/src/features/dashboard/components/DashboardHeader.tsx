@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Download, Plus } from "lucide-react";
 
+export default function DashboardHeader() {
+  const [message, setMessage] = useState("");
 export default function DashboardHeader({ userName }: { userName?: string }) {
   const [message, setMessage] = useState("");
   const displayName = userName?.trim() || "Member";
@@ -16,6 +18,10 @@ export default function DashboardHeader({ userName }: { userName?: string }) {
             Dashboard
           </h1>
           <p className="mt-1 text-sm text-slate-600 [overflow-wrap:anywhere] min-[360px]:text-base">
+            Welcome back, Vikramaditya. Here is your financial overview and concierge updates.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5 min-[360px]:gap-3">
             Welcome back, {displayName}. Here is your financial overview and concierge updates.
           </p>
         </div>

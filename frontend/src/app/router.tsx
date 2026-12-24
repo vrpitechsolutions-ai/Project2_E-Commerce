@@ -1,5 +1,22 @@
 import { Navigate, createBrowserRouter } from "react-router-dom";
 import PlaceholderPage from "../components/common/PlaceholderPage";
+import DashboardLayout from "../components/layouts/DashboardLayout";
+import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
+import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
+import { ROUTES } from "../utils/constants";
+import { SupportLedgerPage } from "../features/support";
+
+// Sections linked from the sidebar that don't have a page yet.
+const dashboardSections = [
+  { path: "treasury", title: "Treasury" },
+  { path: "transfers", title: "Transfers" },
+  { path: "cards", title: "Cards" },
+  { path: "investments", title: "Investments" },
+  { path: "invoicing", title: "Invoicing" },
+  { path: "analytics", title: "Analytics" },
+  { path: "compliance", title: "Compliance" },
+  { path: "settings", title: "Settings" },
+];
 import Terms from "../components/common/Terms";
 import DashboardLayout from "../components/layouts/DashboardLayout";
 import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
@@ -54,6 +71,23 @@ export const router = createBrowserRouter([
     children: [
       { path: ROUTES.services, element: <ProfilePage /> },
       { path: ROUTES.profile, element: <ProfilePage /> },
+    ],
+  },
+
+  {
+    path: ROUTES.dashboard,
+    element: (
+      <ProtectedRoute>
+        <DashboardLayout />
+      </ProtectedRoute>
+    ),
+    children: [
+      { index: true, element: <DashboardPage /> },
+      { path: "support-ledger", element: <SupportLedgerPage /> },
+      ...dashboardSections.map(({ path, title }) => ({
+        path,
+        element: <SectionPlaceholder title={title} />,
+      })),
     ],
   },
 

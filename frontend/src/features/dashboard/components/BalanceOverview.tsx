@@ -15,6 +15,9 @@ const stats = [
   { label: "Yield Accrual", value: "7.25% p.a.", icon: Percent, color: "text-gold-300" },
 ];
 
+export default function BalanceOverview() {
+  const [hidden, setHidden] = useState(false);
+  const [notice, setNotice] = useState("");
 interface BalanceOverviewProps {
   totalBalance?: string;
   tierName?: string;
@@ -41,11 +44,13 @@ export default function BalanceOverview({
             Total liquid balance
           </span>
           <span className="rounded-full bg-navy-700 px-2.5 py-1 text-xs text-emerald-300 min-[320px]:px-3">
+            ● Prime Active
             ● {badgeLabel}
           </span>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2 min-[360px]:gap-3">
           <p className="min-w-0 font-display text-lg font-semibold tabular-nums [overflow-wrap:anywhere] min-[240px]:text-2xl min-[360px]:text-3xl sm:text-4xl xl:text-5xl">
+            {hidden ? "₹ ••••••••" : "₹ 4,85,250.00"}
             {hidden ? "₹ ••••••••" : formattedBalance}
           </p>
           <button
@@ -58,6 +63,7 @@ export default function BalanceOverview({
           </button>
         </div>
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {stats.map(({ label, value, icon: Icon, color }) => (
           {[
             { label: "Active Cards", value: String(activeCards ?? 0), icon: ArrowDownLeft, color: "text-emerald-400" },
             { label: "Cart Items", value: String(cartItems ?? 0), icon: ArrowUpRight, color: "text-white" },

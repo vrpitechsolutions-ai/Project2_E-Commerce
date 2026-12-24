@@ -59,6 +59,13 @@ export default function TicketList({ tickets, selected, onSelect }: { tickets: T
       </div>
 
       <div className="overflow-x-auto">
+        <table className="w-full table-fixed text-left text-xs sm:min-w-[560px]">
+          <thead className="border-y border-slate-200 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+            <tr>
+              {["Ticket ID", "Subject & Category", "Priority", "Date & Time"].map((h, i) => (
+                <th key={h} className={`px-2 py-3 sm:px-4 ${i === 0 ? "w-[112px] sm:w-auto" : ""} ${i > 1 ? "hidden md:table-cell lg:hidden xl:table-cell" : ""}`}>{h}</th>
+              ))}
+            </tr>
         <table className="w-full text-left text-xs">
           <thead className="border-y border-slate-200 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
             <tr>{["Ticket ID", "Subject & Category", "Priority", "Date & Time"].map((h, i) => <th key={h} className={`px-2 py-3 sm:px-4 ${i > 1 ? "hidden md:table-cell lg:hidden xl:table-cell" : ""}`}>{h}</th>)}</tr>
@@ -66,6 +73,21 @@ export default function TicketList({ tickets, selected, onSelect }: { tickets: T
           <tbody>
             {rows.slice((current - 1) * SIZE, current * SIZE).map(t => {
               const Icon = icons[t.icon];
+              const cut = t.id.lastIndexOf("-") + 1;
+              return (
+                <tr key={t.id} onClick={() => onSelect(t.id)} className={`cursor-pointer border-b border-slate-100 ${selected === t.id ? "bg-slate-50 shadow-[inset_3px_0_0_#8a6d1d]" : "hover:bg-slate-50"}`}>
+                  <td className="px-2 py-4 align-top font-mono text-[11px] sm:px-4">
+                    <button className="flex items-start gap-1.5">
+                      <Icon size={12} className="shrink-0" />
+                      <span className="whitespace-nowrap text-left">
+                        {t.id.slice(0, cut)}
+                        <br className="sm:hidden" />
+                        {t.id.slice(cut)}
+                      </span>
+                    </button>
+                  </td>
+                  <td className="px-2 py-4 align-top sm:px-4">
+                    <p className="break-words font-semibold text-slate-900">{t.subject}</p>
               return (
                 <tr key={t.id} onClick={() => onSelect(t.id)} className={`cursor-pointer border-b border-slate-100 ${selected === t.id ? "bg-slate-50 shadow-[inset_3px_0_0_#8a6d1d]" : "hover:bg-slate-50"}`}>
                   <td className="px-2 py-4 font-mono text-[11px] sm:px-4">

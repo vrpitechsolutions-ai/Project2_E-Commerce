@@ -6,6 +6,7 @@ interface SidebarEliteCardProps {
   onInvite?: () => void;
 }
 
+export default function SidebarEliteCard({ onInvite }: SidebarEliteCardProps) {
 
 export default function SidebarEliteCard({ onInvite }: SidebarEliteCardProps) {
   const navigate = useNavigate();
@@ -31,6 +32,7 @@ export default function SidebarEliteCard({ onInvite }: SidebarEliteCardProps) {
 
       <button
         type="button"
+        onClick={onInvite}
         onClick={() => {
           if (onInvite) {
             onInvite();
@@ -46,4 +48,5 @@ export default function SidebarEliteCard({ onInvite }: SidebarEliteCardProps) {
       </button>
     </div>
   );
+}
 }
