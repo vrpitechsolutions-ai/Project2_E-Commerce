@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bell, ChevronDown, LayoutGrid, LogOut, Menu, MessageSquare, ScanQrCode, UserRound } from "lucide-react";
-import { Bell, ChevronDown, Gem, Menu, MessageSquare, ScanQrCode, Search } from "lucide-react";
-import { Bell, ChevronDown, Gem, LogOut, Menu, MessageSquare, ScanQrCode, Search, UserRound } from "lucide-react";
 import { ROUTES } from "../../utils/constants";
 
 interface TopNavbarProps {
@@ -23,8 +21,6 @@ const ICON_BTN = `${PILL} flex w-9 justify-center text-slate-700 hover:bg-slate-
 const IS_MAC = typeof navigator !== "undefined" && /Mac/i.test(navigator.userAgent);
 
 export default function TopNavbar({
-  userName = "Vikramaditya S.",
-  userRole = "Managing Patron",
   userName = "Member",
   userRole = "Sovereign Patron",
   avatarUrl = "",
@@ -155,7 +151,6 @@ export default function TopNavbar({
             className="flex items-center gap-2"
           >
             {avatarUrl ? (
-              <img src={avatarUrl} alt="" className="h-7 w-7 rounded-full object-cover min-[240px]:h-8 min-[240px]:w-8 md:h-10 md:w-10" />
               <img
                 src={avatarUrl}
                 alt={userName}
@@ -185,9 +180,6 @@ export default function TopNavbar({
                 <p className="truncate text-sm font-semibold text-slate-900">{userName}</p>
                 <p className="truncate text-xs text-slate-500">{userRole}</p>
               </div>
-                <p className="truncate text-sm font-semibold text-slate-900">{userName}</p>
-                <p className="truncate text-xs text-slate-500">{userRole}</p>
-              </div>
               <Link
                 to={ROUTES.profile}
                 onClick={() => setOpen(false)}
@@ -202,8 +194,6 @@ export default function TopNavbar({
                   setOpen(false);
                   onLogout();
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
-              >
                 className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
               >
                 <LogOut size={15} />

@@ -11,7 +11,6 @@ function getInitials(name: string): string {
 
 export default function ProfileIdentity() {
   const user = useAuthStore((s) => s.user);
-  const fullName = user?.name || "Vikramaditya Singhania";
   const fullName = user?.name || "Member";
   const initials = getInitials(fullName);
 
