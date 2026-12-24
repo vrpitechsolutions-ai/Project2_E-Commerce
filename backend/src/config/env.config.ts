@@ -19,6 +19,15 @@ const envSchema = z.object({
 
 const parsed = envSchema.parse(process.env);
 
+if (parsed.ENVIRONMENT === "production") {
+  if (parsed.JWT_SECRET_KEY === "change-me-in-production-64-chars" || parsed.JWT_SECRET_KEY.length < 32) {
+    throw new Error("JWT_SECRET_KEY must be a strong 32+ char secret in production.");
+  }
+  if (!parsed.GOOGLE_CLIENT_ID || !parsed.APPLE_CLIENT_ID) {
+    throw new Error("GOOGLE_CLIENT_ID and APPLE_CLIENT_ID must be configured in production.");
+  }
+}
+
 export const settings = {
   ...parsed,
   CORS_ORIGIN_LIST: parsed.CORS_ORIGINS.split(",")
