@@ -8,7 +8,9 @@ interface SidebarEliteCardProps {
 
 
 export default function SidebarEliteCard({ onInvite }: SidebarEliteCardProps) {
-  const navigate = useNavigate();
+const navigate = useNavigate();
+
+export default function SidebarEliteCard({ onInvite }: SidebarEliteCardProps) {
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-navy-900/85 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] min-[240px]:p-3.5">
       <div className="flex items-center justify-center gap-2 min-[240px]:justify-between">
