@@ -1,0 +1,1 @@
+export {default as FlightsPage} from "./pages/FlightsPage";

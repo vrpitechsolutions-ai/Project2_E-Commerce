@@ -25,7 +25,7 @@ const navItems: SidebarNavItem[] = [
   { label: "Dashboard", to: ROUTES.dashboard, icon: LayoutGrid, end: true },
   { label: "My Services", to: ROUTES.services, icon: Wallet },
   { label: "Treasury", to: ROUTES.treasury, icon: Landmark },
-  { label: "Transfers", to: ROUTES.transfers, icon: ArrowRightLeft },
+  { label: "Transfers", to: ROUTES.flights, icon: ArrowRightLeft },
   { label: "Cards", to: ROUTES.cards, icon: CreditCard },
   { label: "Investments", to: ROUTES.investments, icon: TrendingUp },
   { label: "Invoicing", to: ROUTES.invoicing, icon: ReceiptText },
