@@ -6,6 +6,8 @@ import {
   Smartphone,
   Tv,
 } from "lucide-react";
+import Notice from "../../../components/ui/Notice";
+import { useNotice } from "../../../hooks/useNotice";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../utils/constants";
 import Notice from "../../../components/ui/Notice";
@@ -46,6 +48,7 @@ const services = [
 ];
 
 export default function QuickActions() {
+  const { message, show } = useNotice();
 
   const navigate = useNavigate();
   const { message, show } = useNotice();
@@ -56,6 +59,7 @@ export default function QuickActions() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-display text-base font-bold text-[#101B30] [overflow-wrap:anywhere] sm:text-lg">
+            Quick Services &amp; Utilities
             Quick Services & Utilities
           </h2>
 
@@ -74,6 +78,11 @@ export default function QuickActions() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 min-[300px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+        {services.map(({ label, description, icon: Icon, badge }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => show(`${label} is coming soon.`)}
         {services.map(({ label, description, icon: Icon, badge, route }) => (
           <button
             key={label}

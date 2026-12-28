@@ -41,6 +41,9 @@ export const ROUTES = {
   analytics: "/dashboard/analytics",
   dashboardCompliance: "/dashboard/compliance",
   settings: "/dashboard/settings",
+} as const;
+
+export const BRAND_NAME = "AURA LUXE";
   referrals: "/dashboard/referrals",
   services: "/services",
   profile: "/profile",
