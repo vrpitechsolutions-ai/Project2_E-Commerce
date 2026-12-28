@@ -1,0 +1,14 @@
+{
+  "name": "aureus-database",
+  "version": "1.0.0",
+  "description": "PostgreSQL database for the Aura Luxe / Aureus Reserve application (77 tables)",
+  "type": "module",
+  "scripts": {
+    "setup": "node setup.js",
+    "reset": "node setup.js --reset --yes"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1"
+  }
+}

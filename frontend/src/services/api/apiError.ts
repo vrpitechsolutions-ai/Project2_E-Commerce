@@ -14,8 +14,9 @@ export class ApiError extends Error {
 export function toApiError(err: unknown): ApiError {
   if (axios.isAxiosError<ApiErrorBody>(err)) {
     if (!err.response) return new ApiError("Cannot reach the server. Please try again.");
+    const data = err.response.data as (ApiErrorBody & { detail?: string }) | undefined;
     return new ApiError(
-      err.response.data?.message ?? "Something went wrong. Please try again.",
+      data?.message ?? data?.detail ?? "Something went wrong. Please try again.",
       err.response.status,
     );
   }

@@ -62,6 +62,12 @@ export default function RegisterForm() {
     // and navigate on success once the backend is ready.
     setUser({ id: "1", name: form.name.trim() });
     navigate(ROUTES.dashboard);
+    register.mutate(
+      { ...id, name: form.name.trim(), password: form.password },
+      {
+        onSuccess: () => navigate(ROUTES.dashboard),
+      },
+    );
   }
 
   return (

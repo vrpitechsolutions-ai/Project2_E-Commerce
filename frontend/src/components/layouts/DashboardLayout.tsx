@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../features/auth/store/authStore";
 import { useNotice } from "../../hooks/useNotice";
 import { ROUTES } from "../../utils/constants";
@@ -15,6 +16,8 @@ interface DashboardLayoutProps {
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const { message, show } = useNotice();
 
@@ -40,6 +43,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopNavbar
           onMenuClick={() => setMobileOpen(true)}
+          userName={user?.name}
+          onMenuClick={() => setMobileOpen((prev) => !prev)}
           onScanQR={() => show("Scan QR is coming soon.")}
           onNotifications={() => show("Notifications are coming soon.")}
           onMessages={() => show("Messages are coming soon.")}
@@ -49,8 +54,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           {children ?? <Outlet />}
         </main>
         <DashboardFooter />
+        {/* The OTT page has its own footer */}
+        {pathname !== ROUTES.ott && <DashboardFooter />}
         <Notice message={message} />
       </div>
     </div>
   );
+}
 }
