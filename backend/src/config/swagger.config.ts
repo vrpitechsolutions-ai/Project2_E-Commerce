@@ -89,6 +89,28 @@ export const openApiSpec = {
           token_type: { type: "string", example: "bearer" },
         },
       },
+      FlightBookingRequest: {
+        type: "object",
+        required: ["flight_id", "seat_no"],
+        properties: {
+          flight_id: { type: "integer", minimum: 1 },
+          seat_no: { type: "string", pattern: "^\\d{1,2}[A-K]$" },
+          trip_type: { type: "string", enum: ["one_way"], default: "one_way" },
+          ground_services: {
+            type: "array",
+            maxItems: 3,
+            items: { type: "string", enum: ["chauffeur", "lounge_meet", "fast_track"] },
+          },
+        },
+      },
+      SubscriptionRequest: {
+        type: "object",
+        required: ["plan_id"],
+        properties: {
+          plan_id: { type: "integer", minimum: 1 },
+          seats: { type: "integer", minimum: 1, maximum: 500, default: 1 },
+        },
+      },
     },
   },
   paths: {
@@ -310,6 +332,129 @@ export const openApiSpec = {
           "404": { description: "Bank account not found." },
           "409": { description: "Cannot unlink the primary account while it has an active mandate." },
           "422": { description: "Invalid account id." },
+        },
+      },
+    },
+    "/api/v1/flights": {
+      get: {
+        tags: ["flights"],
+        summary: "Search available flights",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "origin", in: "query", required: true, schema: { type: "string", pattern: "^[A-Z]{3}$" } },
+          { name: "destination", in: "query", required: true, schema: { type: "string", pattern: "^[A-Z]{3}$" } },
+          { name: "date", in: "query", required: true, schema: { type: "string", format: "date" } },
+          { name: "cabin", in: "query", required: false, schema: { type: "string", enum: ["first_suite", "business", "premium_jet"], default: "first_suite" } },
+          { name: "sort", in: "query", required: false, schema: { type: "string", enum: ["fastest", "cheapest"], default: "fastest" } },
+        ],
+        responses: {
+          "200": { description: "Available flights returned." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Invalid search parameters." },
+        },
+      },
+    },
+    "/api/v1/flights/fare-calendar": {
+      get: {
+        tags: ["flights"],
+        summary: "Get flight fares by date",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "origin", in: "query", required: true, schema: { type: "string", pattern: "^[A-Z]{3}$" } },
+          { name: "destination", in: "query", required: true, schema: { type: "string", pattern: "^[A-Z]{3}$" } },
+          { name: "from", in: "query", required: true, schema: { type: "string", format: "date" } },
+          { name: "cabin", in: "query", required: true, schema: { type: "string", enum: ["first_suite", "business", "premium_jet"] } },
+        ],
+        responses: {
+          "200": { description: "Fare calendar returned." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Invalid calendar parameters." },
+        },
+      },
+    },
+    "/api/v1/flights/bookings": {
+      get: {
+        tags: ["flights"],
+        summary: "List the current user's flight bookings",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Flight bookings returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+      post: {
+        tags: ["flights"],
+        summary: "Book a flight",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "Idempotency-Key", in: "header", required: true, schema: { type: "string", minLength: 8, maxLength: 64, pattern: "^[A-Za-z0-9-]+$" } },
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { $ref: "#/components/schemas/FlightBookingRequest" } } },
+        },
+        responses: {
+          "201": { description: "Flight booking created." },
+          "200": { description: "Previously completed booking returned." },
+          "401": { description: "Unauthorized" },
+          "409": { description: "Seat is unavailable." },
+          "422": { description: "Invalid booking request." },
+        },
+      },
+    },
+    "/api/v1/flights/{id}/seats": {
+      get: {
+        tags: ["flights"],
+        summary: "Get available seats for a flight",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } },
+        ],
+        responses: {
+          "200": { description: "Available seats returned." },
+          "401": { description: "Unauthorized" },
+          "404": { description: "Flight not found." },
+          "422": { description: "Invalid flight id." },
+        },
+      },
+    },
+    "/api/v1/subscriptions/plans": {
+      get: {
+        tags: ["subscriptions"],
+        summary: "List available subscription plans",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Subscription plans returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/subscriptions": {
+      get: {
+        tags: ["subscriptions"],
+        summary: "List the current user's subscriptions",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Subscriptions returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+      post: {
+        tags: ["subscriptions"],
+        summary: "Subscribe to a plan",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "Idempotency-Key", in: "header", required: true, schema: { type: "string", minLength: 8, maxLength: 64, pattern: "^[A-Za-z0-9-]+$" } },
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { $ref: "#/components/schemas/SubscriptionRequest" } } },
+        },
+        responses: {
+          "201": { description: "Subscription created." },
+          "200": { description: "Previously completed subscription returned." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Invalid subscription request." },
         },
       },
     },
