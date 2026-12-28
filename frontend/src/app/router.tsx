@@ -28,6 +28,11 @@ import { SupportLedgerPage } from "../features/support";
 import BuyProductsPage from "../features/buy-products/BuyProductsPage";
 
 import { ROUTES } from "../utils/constants";
+import Terms from "../components/common/Terms";
+//import { FlightsPage } from "../features/flights";
+import { OttPage } from "../features/ott";
+
+
 
 // Dashboard sections without dedicated pages
 const dashboardSections = [
@@ -96,6 +101,14 @@ export const router = createBrowserRouter([
         element: <FlightsPage />,
       },
 
+      { index: true, element: <DashboardPage /> },
+      { path: "referrals", element: <ReferralPage /> },
+      { path: "ott", element: <OttSubscriptionsPage /> },
+      { path: "invoicing", element: <InvoicingPage /> },
+      { path: "support-ledger", element: <SupportLedgerPage /> },
+//{ path: "flights", element: <FlightsPage /> },
+      { path: "ott", element: <OttPage /> },
+{ path: "flights", element: <FlightsPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,
         element: <SectionPlaceholder title={title} />,
