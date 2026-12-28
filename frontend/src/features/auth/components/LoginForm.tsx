@@ -68,6 +68,13 @@ export default function LoginForm() {
     }
     setUser({ id: "1", name: DUMMY_USER.name });
     navigate(ROUTES.dashboard);
+    login.mutate(
+      { ...id, password },
+      {
+        onSuccess: () => navigate(ROUTES.dashboard),
+        onError: (err) => setLoginError(err.message),
+      },
+    );
   }
 
   return (

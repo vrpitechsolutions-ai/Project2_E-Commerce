@@ -8,6 +8,9 @@ import {
 } from "lucide-react";
 import Notice from "../../../components/ui/Notice";
 import { useNotice } from "../../../hooks/useNotice";
+import { ROUTES } from "../../../utils/constants";
+import {  useNavigate } from "react-router-dom";
+
 
 const services = [
   {
@@ -19,6 +22,8 @@ const services = [
     label: "Tickets",
     description: "Aviation & Events",
     icon: Plane,
+    route: ROUTES.flights,
+
   },
   {
     label: "OTT",
@@ -39,6 +44,8 @@ const services = [
 ];
 
 export default function QuickActions() {
+
+  const navigate = useNavigate();
   const { message, show } = useNotice();
 
   return (
@@ -64,11 +71,11 @@ export default function QuickActions() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 min-[300px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-        {services.map(({ label, description, icon: Icon, badge }) => (
+        {services.map(({ label, description, icon: Icon, badge, route }) => (
           <button
             key={label}
             type="button"
-            onClick={() => show(`${label} is coming soon.`)}
+            onClick={() => (route ? navigate(route) : show(`${label} is coming soon.`))}
             className="relative flex min-h-[130px] min-w-0 flex-col items-center justify-center rounded-xl border border-gray-200 bg-white px-2 py-4 text-center transition hover:border-[#C6A15B] hover:bg-[#FCFAF5]"
           >
             {badge && (

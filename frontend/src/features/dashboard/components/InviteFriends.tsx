@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, Mail, MessageSquare, Send, Share2, UserPlus } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Check, Copy, Mail, MessageSquare, Send, Share2, UserPlus } from "lucide-react";
+import { ROUTES } from "../../../utils/constants";
+import { EMAIL_URL, TELEGRAM_URL, WHATSAPP_URL } from "../../../utils/invite";
 
 const CODE = "AURAVIP8821";
 // TODO: Replace with the real invite URL once it is available from the backend.
@@ -53,35 +56,18 @@ export default function InviteFriends() {
   }
 
   const shareOptions = [
-    {
-      name: "WhatsApp",
-      icon: MessageSquare,
-      action: () => openInNewTab(`https://wa.me/?text=${encodeURIComponent(SHARE_TEXT)}`),
-    },
+    { name: "WhatsApp", icon: MessageSquare, action: () => openInNewTab(WHATSAPP_URL) },
     { name: "More share options", icon: Share2, action: shareNatively },
-    {
-      name: "Email",
-      icon: Mail,
-      action: () => {
-        const subject = encodeURIComponent("Exclusive invite to Aura Luxe Reserve");
-        const body = encodeURIComponent(SHARE_TEXT);
-        window.location.href = `mailto:?subject=${subject}&body=${body}`;
-      },
-    },
-    {
-      name: "Telegram",
-      icon: Send,
-      action: () =>
-        openInNewTab(
-          `https://t.me/share/url?url=${encodeURIComponent(REFERRAL_URL)}&text=${encodeURIComponent(SHARE_TEXT)}`,
-        ),
-    },
+    { name: "Email", icon: Mail, action: () => (window.location.href = EMAIL_URL) },
+    { name: "Telegram", icon: Send, action: () => openInNewTab(TELEGRAM_URL) },
   ];
 
   return (
     <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-2.5 shadow-sm min-[240px]:p-5 sm:p-6">
-      <h2 className="flex items-center gap-2 font-display text-base font-semibold [overflow-wrap:anywhere] min-[240px]:text-xl">
-        <UserPlus className="h-5 w-5 shrink-0" /> Invite friends, earn ₹500
+      <h2 className="font-display text-base font-semibold [overflow-wrap:anywhere] min-[240px]:text-xl">
+        <Link to={ROUTES.referrals} className="flex items-center gap-2 hover:underline">
+          <UserPlus className="h-5 w-5 shrink-0" /> Invite friends, earn ₹500
+        </Link>
       </h2>
       <p className="mt-3 text-sm text-slate-600 [overflow-wrap:anywhere] min-[360px]:text-base">
         Gift your network exclusive access to Aura Luxe Reserve and earn ₹500 per approved client.
@@ -124,6 +110,13 @@ export default function InviteFriends() {
           </button>
         ))}
       </div>
+
+      <Link
+        to={ROUTES.referrals}
+        className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-gold-700 hover:underline"
+      >
+        View referral program <ArrowRight className="h-4 w-4" />
+      </Link>
     </section>
   );
 }

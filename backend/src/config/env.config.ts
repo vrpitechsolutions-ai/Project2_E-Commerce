@@ -14,10 +14,36 @@ const envSchema = z.object({
   REFRESH_TOKEN_EXPIRE_DAYS: z.coerce.number().int().positive().default(7),
   GOOGLE_CLIENT_ID: z.string().optional(),
   APPLE_CLIENT_ID: z.string().optional(),
-  CORS_ORIGINS: z.string().default("http://localhost:3000,http://127.0.0.1:3000"),
+ REFERRAL_REWARD_AMOUNT_PAISE: z.coerce
+  .number()
+  .int()
+  .positive()
+  .max(Number.MAX_SAFE_INTEGER)
+  .default(50000),
+
+REFERRAL_MILESTONE_TARGET: z.coerce
+  .number()
+  .int()
+  .positive()
+  .default(25),
+
+
+
+  REFERRAL_BASE_URL: z.string().url().default("http://localhost:3000/register"),
+
+  CORS_ORIGINS: z.string().default("http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001"),
 });
 
 const parsed = envSchema.parse(process.env);
+
+if (parsed.ENVIRONMENT === "production") {
+  if (parsed.JWT_SECRET_KEY === "change-me-in-production-64-chars" || parsed.JWT_SECRET_KEY.length < 32) {
+    throw new Error("JWT_SECRET_KEY must be a strong 32+ char secret in production.");
+  }
+  if (!parsed.GOOGLE_CLIENT_ID || !parsed.APPLE_CLIENT_ID) {
+    throw new Error("GOOGLE_CLIENT_ID and APPLE_CLIENT_ID must be configured in production.");
+  }
+}
 
 export const settings = {
   ...parsed,

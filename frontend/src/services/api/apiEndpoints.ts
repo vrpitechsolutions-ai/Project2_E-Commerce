@@ -3,5 +3,9 @@ export const API = {
     login: "/auth/login",
     register: "/auth/register",
     forgotPassword: "/auth/forgot",
+    me: "/auth/me",
+  },
+  dashboard: {
+    summary: "/dashboard",
   },
 } as const;
