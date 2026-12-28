@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bell, ChevronDown, Gem, Menu, MessageSquare, ScanQrCode, Search } from "lucide-react";
-import { Bell, ChevronDown, LayoutGrid, LogOut, Menu, MessageSquare, ScanQrCode, UserRound } from "lucide-react";
+import { Bell, ChevronDown, Gem, LayoutGrid, LogOut, Menu, MessageSquare, ScanQrCode, UserRound } from "lucide-react";
 import { ROUTES } from "../../utils/constants";
 
 interface TopNavbarProps {
@@ -22,7 +21,6 @@ const ICON_BTN = `${PILL} flex w-9 justify-center text-slate-700 hover:bg-slate-
 const IS_MAC = typeof navigator !== "undefined" && /Mac/i.test(navigator.userAgent);
 
 export default function TopNavbar({
-  userName = "Vikramaditya S.",
   userName = "Member",
   userRole = "Sovereign Patron",
   avatarUrl = "",
@@ -84,19 +82,6 @@ export default function TopNavbar({
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#0b1b3b] text-[#e6c36a] min-[240px]:h-8 min-[240px]:w-8">
             <Gem size={16} />
           </span>
-          <span className="hidden font-display text-lg font-extrabold tracking-tight text-[#0b1b3b] sm:inline">
-            AUREUS
-          </span>
-        </Link>
-
-        <label className="hidden h-9 min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2 focus-within:border-[#c9a14a] min-[220px]:flex md:ml-2 md:h-11 md:max-w-[220px] md:px-3">
-          <Search size={16} className="shrink-0 text-slate-500" />
-          <input
-          id="search-input"
-            ref={searchRef}
-            type="search"
-            aria-label="Search services"
-            placeholder="Search services"
           <span className="font-display text-lg font-extrabold tracking-tight text-[#0b1b3b]">
             AUREUS
           </span>
@@ -119,7 +104,6 @@ export default function TopNavbar({
             }}
             className="w-full min-w-0 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
           />
-          <kbd className="hidden shrink-0 rounded border border-slate-300 bg-white px-1.5 text-[10px] text-slate-500 md:block">
           <kbd className="hidden shrink-0 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] text-slate-500 md:block">
             {IS_MAC ? "⌘K" : "Ctrl K"}
           </kbd>
@@ -140,10 +124,6 @@ export default function TopNavbar({
           <span className="hidden text-xs text-slate-500 md:inline">Vault:</span>
           <span className="text-xs font-bold text-slate-900 md:hidden">₹{shortBalance}</span>
           <span className="hidden text-sm font-bold text-slate-900 md:inline">₹ {fullBalance}</span>
-        <div className="hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e6c875] bg-[#fffdf5] px-2.5 min-[360px]:flex md:h-11 md:px-4">
-          <span className="hidden text-xs text-slate-500 md:inline">Ledger:</span>
-          <span className="text-xs font-bold text-[#0b1b3b] md:hidden">₹{shortBalance}</span>
-          <span className="hidden text-sm font-bold text-[#0b1b3b] md:inline">₹ {fullBalance}</span>
         </div>
 
         <button
@@ -175,10 +155,6 @@ export default function TopNavbar({
             className="flex items-center gap-2"
           >
             {avatarUrl ? (
-              <img src={avatarUrl} alt="" className="h-7 w-7 rounded-full object-cover min-[240px]:h-8 min-[240px]:w-8 md:h-10 md:w-10" />
-            ) : (
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#0b1b3b] text-xs font-semibold text-[#e6c36a] min-[240px]:h-8 min-[240px]:w-8 min-[240px]:text-sm md:h-10 md:w-10">
-                {userName.charAt(0)}
               <img
                 src={avatarUrl}
                 alt={userName}
@@ -205,9 +181,6 @@ export default function TopNavbar({
           {open && (
             <div className="absolute right-0 mt-3 w-52 max-w-[calc(100vw-1rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
               <div className="border-b border-slate-100 px-3 py-2">
-                <p className="text-sm font-semibold text-slate-900">{userName}</p>
-                <p className="text-xs text-slate-500">{userRole}</p>
-              </div>
                 <p className="truncate text-sm font-semibold text-slate-900">{userName}</p>
                 <p className="truncate text-xs text-slate-500">{userRole}</p>
               </div>
@@ -225,8 +198,6 @@ export default function TopNavbar({
                   setOpen(false);
                   onLogout();
                 }}
-                className="block w-full rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50"
-              >
                 className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
               >
                 <LogOut size={15} />

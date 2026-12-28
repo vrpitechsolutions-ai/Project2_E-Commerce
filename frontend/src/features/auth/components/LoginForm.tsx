@@ -22,10 +22,6 @@ import SocialButtons from "./SocialButtons";
 
 export default function LoginForm() {
   const navigate = useNavigate();
-  const setUser = useAuthStore((s) => s.setUser);
-  const { login } = useAuth();
-
-  const [identifier, setIdentifier] = useState<IdentifierValue>(emptyIdentifier);
   const setUser = useAuthStore((state) => state.setUser);
 
   const [identifier, setIdentifier] =
@@ -46,8 +42,6 @@ export default function LoginForm() {
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    login.reset();
-
     setLoginError("");
     setOtpNotice("");
 
@@ -55,7 +49,6 @@ export default function LoginForm() {
 
     if (isOtpMode) {
       if (!id) {
-        setErrors({ identifier: "Enter a valid mobile number or email address." });
         setErrors({
           identifier: "Enter a valid mobile number or email address.",
         });
@@ -63,11 +56,6 @@ export default function LoginForm() {
       }
 
       setErrors({});
-      setOtpNotice("OTP login is coming soon. Please log in with your password.");
-      return;
-    }
-
-    const result = loginSchema.safeParse({ identifier, password });
       setOtpNotice(
         "OTP login is coming soon. Please log in with your password."
       );
@@ -87,14 +75,6 @@ export default function LoginForm() {
     }
     setErrors({});
 
-    // TODO: Temporary demo login. Replace with login.mutate({ ...id, password })
-    // and navigate to the dashboard on success once the backend is ready.
-    if (!checkDummyLogin(id, password)) {
-      setLoginError("Invalid username or password.");
-      return;
-    }
-    setUser({ id: "1", name: DUMMY_USER.name });
-    navigate(ROUTES.dashboard);
     // Demo authentication only
     const isValid = checkDummyLogin(id, password);
 
@@ -179,7 +159,6 @@ export default function LoginForm() {
         </Field>
       )}
 
-      <FormError message={loginError || login.error?.message} />
       <FormError message={loginError} />
 
       {otpNotice && (
@@ -199,8 +178,6 @@ export default function LoginForm() {
             <>
               Send OTP <ArrowRight className="h-5 w-5" />
             </>
-          ) : login.isPending ? (
-            "Signing in..."
           ) : (
             <>
               Continue <ArrowRight className="h-5 w-5" />
