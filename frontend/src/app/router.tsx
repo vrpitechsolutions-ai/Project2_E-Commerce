@@ -14,7 +14,7 @@ import BuyProductsPage from "../features/buy-products/BuyProductsPage";
 import { CardsPage } from "../features/cards";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
 import { FlightsPage } from "../features/flights";
-import { InvoicingPage } from "../features/invoicing";
+import { ObligationsPage } from "../features/obligations";
 import OttSubscriptionsPage from "../features/ott/pages/OttSubscriptionsPage";
 import { ReferralPage } from "../features/referrals";
 import { ProfilePage } from "../features/services";
@@ -61,7 +61,8 @@ export const router = createBrowserRouter([
       { path: "cards", element: <CardsPage /> },
       { path: "ott", element: <OttSubscriptionsPage /> },
       { path: "buy-products", element: <BuyProductsPage /> },
-      { path: "invoicing", element: <InvoicingPage /> },
+      { path: "invoicing", element: <ObligationsPage /> },
+      { path: "obligations", element: <ObligationsPage /> },
       { path: "support-ledger", element: <SupportLedgerPage /> },
       { path: "flights", element: <FlightsPage /> },
       ...dashboardSections.map(({ path, title }) => ({
