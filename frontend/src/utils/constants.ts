@@ -1,27 +1,3 @@
-  export const ROUTES = {
-    login: "/login",
-    register: "/register",
-    forgotPassword: "/forgot-password",
-    support: "/support",
-    security: "/security",
-    privacy: "/privacy",
-    terms: "/terms",
-    compliance: "/compliance",
-    rbiDisclosure: "/rbi-disclosure",
-    dashboard: "/dashboard",
-    treasury: "/dashboard/treasury",
-    transfers: "/dashboard/transfers",
-    cards: "/dashboard/cards",
-    investments: "/dashboard/investments",
-    invoicing: "/dashboard/invoicing",
-    analytics: "/dashboard/analytics",
-    dashboardCompliance: "/dashboard/compliance",
-    settings: "/dashboard/settings",
-    referrals: "/dashboard/referrals",
-    services: "/services",
-    profile: "/profile",
-    flights: "/dashboard/flights",
-  } as const;
 export const ROUTES = {
   login: "/login",
   register: "/register",
@@ -41,9 +17,6 @@ export const ROUTES = {
   analytics: "/dashboard/analytics",
   dashboardCompliance: "/dashboard/compliance",
   settings: "/dashboard/settings",
-} as const;
-
-export const BRAND_NAME = "AURA LUXE";
   referrals: "/dashboard/referrals",
   services: "/services",
   profile: "/profile",
@@ -51,4 +24,4 @@ export const BRAND_NAME = "AURA LUXE";
   ott: "/dashboard/ott",
 } as const;
 
-  export const BRAND_NAME = "AURA LUXE";
+export const BRAND_NAME = "AURA LUXE";

@@ -6,12 +6,9 @@ import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
 import { BankAccounts } from "../features/bank-accounts";
 import Terms from "../components/common/Terms";
-import DashboardLayout from "../components/layouts/DashboardLayout";
-import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
 import BuyProductsPage from "../features/buy-products/BuyProductsPage";
 import { CardsPage } from "../features/cards";
 import CompliancePage from "../features/compliance/pages/CompliancePage";
-import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
 import { FlightsPage } from "../features/flights";
 import { InvoicingPage } from "../features/invoicing";
 import OttSubscriptionsPage from "../features/ott/pages/OttSubscriptionsPage";
@@ -27,18 +24,6 @@ const dashboardSections = [
   { path: "transfers", title: "Transfers" },
   { path: "investments", title: "Investments" },
   { path: "analytics", title: "Analytics" },
-];
-
-// Sections linked from the sidebar that don't have a page yet.
-const dashboardSections = [
-  { path: "treasury", title: "Treasury" },
-  { path: "transfers", title: "Transfers" },
-  { path: "cards", title: "Cards" },
-  { path: "investments", title: "Investments" },
-  { path: "invoicing", title: "Invoicing" },
-  { path: "analytics", title: "Analytics" },
-  { path: "compliance", title: "Compliance" },
-  { path: "settings", title: "Settings" },
 ];
 
 export const router = createBrowserRouter([
