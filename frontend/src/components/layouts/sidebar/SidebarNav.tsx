@@ -1,30 +1,87 @@
+
 import {
-  ArrowRightLeft,
-  ChartNoAxesCombined,
-  CreditCard,
-  Headphones,
+  LayoutDashboard,
+  UserRound,
   Landmark,
-  LayoutGrid,
-  ReceiptText,
-  Settings,
-  ShieldCheck,
-  ShoppingBag,
+  ArrowLeftRight,
+  CreditCard,
   TrendingUp,
-  Wallet,
-  type LucideIcon,
+  ReceiptText,
+  ChartNoAxesCombined,
+  ShoppingBag,
+  ShieldCheck,
+  Settings,
 } from "lucide-react";
+
 import { NavLink, useLocation } from "react-router-dom";
 import { ROUTES } from "../../../utils/constants";
+
+interface SidebarNavProps {
+  onNavigate?: () => void;
+}
 
 interface SidebarNavItem {
   label: string;
   to: string;
-  icon: LucideIcon;
-  end?: boolean;
-  badge?: string;
+  icon: React.ElementType;
 }
 
 const navItems: SidebarNavItem[] = [
+  {
+    label: "Dashboard",
+    to: ROUTES.dashboard,
+    icon: LayoutDashboard,
+  },
+  {
+    label: "My Services",
+    to: ROUTES.services,
+    icon: UserRound,
+  },
+  {
+    label: "Treasury",
+    to: ROUTES.treasury,
+    icon: Landmark,
+  },
+  {
+    label: "Transfers",
+    to: ROUTES.transfers,
+    icon: ArrowLeftRight,
+  },
+  {
+    label: "Cards",
+    to: ROUTES.cards,
+    icon: CreditCard,
+  },
+  {
+    label: "Investments",
+    to: ROUTES.investments,
+    icon: TrendingUp,
+  },
+  {
+    label: "Invoicing",
+    to: ROUTES.invoicing,
+    icon: ReceiptText,
+  },
+  {
+    label: "Analytics",
+    to: ROUTES.analytics,
+    icon: ChartNoAxesCombined,
+  },
+  {
+    label: "Buy Products",
+    to: "/dashboard/buy-products",
+    icon: ShoppingBag,
+  },
+  {
+    label: "Compliance",
+    to: ROUTES.dashboardCompliance,
+    icon: ShieldCheck,
+  },
+  {
+    label: "Settings",
+    to: ROUTES.settings,
+    icon: Settings,
+  },
   { label: "Dashboard", to: ROUTES.dashboard, icon: LayoutGrid, end: true },
   { label: "My Services", to: ROUTES.services, icon: Wallet },
   { label: "Treasury", to: ROUTES.treasury, icon: Landmark },
@@ -34,19 +91,54 @@ const navItems: SidebarNavItem[] = [
   { label: "Invoicing", to: ROUTES.invoicing, icon: ReceiptText },
   { label: "Analytics", to: ROUTES.analytics, icon: ChartNoAxesCombined },
   { label: "Compliance", to: ROUTES.dashboardCompliance, icon: ShieldCheck },
+  { label: "Buy Products", to: ROUTES.ott, icon: ShoppingBag, badge: "OTT" },
   { label: "Support Ledger", to: `${ROUTES.dashboard}/support-ledger`,icon:Headphones },
   { label: "Buy Products", to: `${ROUTES.dashboard}/ott`, icon: ShoppingBag, badge: "OTT" },
   { label: "Settings", to: ROUTES.settings, icon: Settings },
 ];
 
-interface SidebarNavProps {
-  onNavigate?: () => void;
-}
-
-export default function SidebarNav({ onNavigate }: SidebarNavProps) {
-  const { pathname } = useLocation();
+export default function SidebarNav({
+  onNavigate,
+}: SidebarNavProps) {
+  const location = useLocation();
 
   return (
+    <nav className="flex flex-col gap-1 px-3 py-4">
+      {navItems.map((item) => {
+        const Icon = item.icon;
+
+        const isDashboard =
+          item.to === ROUTES.dashboard;
+
+        const isActive = isDashboard
+          ? location.pathname === ROUTES.dashboard
+          : location.pathname === item.to ||
+            location.pathname.startsWith(`${item.to}/`);
+
+        return (
+          <NavLink
+            key={item.label}
+            to={item.to}
+            end={isDashboard}
+            onClick={onNavigate}
+            className={({ isActive: routeActive }) =>
+              `group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 ${
+                isActive || routeActive
+                  ? "bg-[#17243a] text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-[#17243a]"
+              }`
+            }
+          >
+            <Icon
+              size={19}
+              strokeWidth={1.8}
+              className="shrink-0"
+            />
+
+            <span>{item.label}</span>
+          </NavLink>
+        );
+      })}
     <nav aria-label="Sidebar navigation" className="mt-4 space-y-1">
       {navItems.map(({ label, to, icon: Icon, end, badge }) => (
         <NavLink
@@ -64,6 +156,24 @@ export default function SidebarNav({ onNavigate }: SidebarNavProps) {
             }`;
           }}
         >
+          {({ isActive }) => {
+            const active = isActive || (to === ROUTES.services && pathname === ROUTES.profile);
+            return (
+              <>
+                <Icon
+                  className={`h-5 w-5 shrink-0 transition-colors ${
+                    active ? "text-gold-400" : "text-slate-400 group-hover:text-gold-300/80"
+                  }`}
+                />
+                <span className="hidden truncate min-[240px]:inline">{label}</span>
+                {badge && (
+                  <span className="ml-auto hidden rounded bg-gold-400 px-1.5 py-0.5 text-[10px] font-bold text-navy-950 min-[240px]:inline">
+                    {badge}
+                  </span>
+                )}
+              </>
+            );
+          }}
           {({ isActive }) => (
             <>
               <Icon
