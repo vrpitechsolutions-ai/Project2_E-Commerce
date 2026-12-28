@@ -37,7 +37,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     <div className="flex min-h-dvh overflow-x-clip bg-[#f7f8fc] text-ink">
       <Sidebar isOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex w-full min-w-0 flex-1 flex-col">
         <TopNavbar
           onMenuClick={() => setMobileOpen(true)}
           onScanQR={() => show("Scan QR is coming soon.")}
@@ -45,7 +45,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           onMessages={() => show("Messages are coming soon.")}
           onLogout={handleLogout}
         />
-        <main className="min-w-0 flex-1 overflow-x-clip px-2 py-4 min-[240px]:px-3 min-[360px]:px-4 sm:px-8 sm:py-6">
+        <main className="min-w-0 flex-1 overflow-x-clip px-2 py-4 min-[240px]:px-3 min-[360px]:px-4 sm:px-8 sm:py-6 lg:pr-[170px]">
           {children ?? <Outlet />}
         </main>
         <DashboardFooter />

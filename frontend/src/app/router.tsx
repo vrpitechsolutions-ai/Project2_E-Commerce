@@ -1,9 +1,11 @@
-import { Navigate, createBrowserRouter } from "react-router-dom";
+﻿import { Navigate, createBrowserRouter } from "react-router-dom";
 import PlaceholderPage from "../components/common/PlaceholderPage";
 import DashboardLayout from "../components/layouts/DashboardLayout";
 import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
 import { ROUTES } from "../utils/constants";
+import CompliancePage from "../features/compliance/pages/CompliancePage";
+import { SettingsPage } from "../features/settings";
 
 // Sections linked from the sidebar that don't have a page yet.
 const dashboardSections = [
@@ -13,8 +15,7 @@ const dashboardSections = [
   { path: "investments", title: "Investments" },
   { path: "invoicing", title: "Invoicing" },
   { path: "analytics", title: "Analytics" },
-  { path: "compliance", title: "Compliance" },
-  { path: "settings", title: "Settings" },
+  
 ];
 
 export const router = createBrowserRouter([
@@ -31,6 +32,8 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: "compliance", element: <CompliancePage /> },
+      { path: "settings", element: <SettingsPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,
         element: <SectionPlaceholder title={title} />,
