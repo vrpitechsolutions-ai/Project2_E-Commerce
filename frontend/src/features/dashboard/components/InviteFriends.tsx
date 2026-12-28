@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Check, Copy, Mail, MessageSquare, Send, Share2, UserPlus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Copy, Mail, MessageSquare, Send, Share2, UserPlus } from "lucide-react";
 import { ROUTES } from "../../../utils/constants";
@@ -56,6 +57,29 @@ export default function InviteFriends() {
   }
 
   const shareOptions = [
+    {
+      name: "WhatsApp",
+      icon: MessageSquare,
+      action: () => openInNewTab(`https://wa.me/?text=${encodeURIComponent(SHARE_TEXT)}`),
+    },
+    { name: "More share options", icon: Share2, action: shareNatively },
+    {
+      name: "Email",
+      icon: Mail,
+      action: () => {
+        const subject = encodeURIComponent("Exclusive invite to Aura Luxe Reserve");
+        const body = encodeURIComponent(SHARE_TEXT);
+        window.location.href = `mailto:?subject=${subject}&body=${body}`;
+      },
+    },
+    {
+      name: "Telegram",
+      icon: Send,
+      action: () =>
+        openInNewTab(
+          `https://t.me/share/url?url=${encodeURIComponent(REFERRAL_URL)}&text=${encodeURIComponent(SHARE_TEXT)}`,
+        ),
+    },
     { name: "WhatsApp", icon: MessageSquare, action: () => openInNewTab(WHATSAPP_URL) },
     { name: "More share options", icon: Share2, action: shareNatively },
     { name: "Email", icon: Mail, action: () => (window.location.href = EMAIL_URL) },
@@ -64,6 +88,8 @@ export default function InviteFriends() {
 
   return (
     <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-2.5 shadow-sm min-[240px]:p-5 sm:p-6">
+      <h2 className="flex items-center gap-2 font-display text-base font-semibold [overflow-wrap:anywhere] min-[240px]:text-xl">
+        <UserPlus className="h-5 w-5 shrink-0" /> Invite friends, earn ₹500
       <h2 className="font-display text-base font-semibold [overflow-wrap:anywhere] min-[240px]:text-xl">
         <Link to={ROUTES.referrals} className="flex items-center gap-2 hover:underline">
           <UserPlus className="h-5 w-5 shrink-0" /> Invite friends, earn ₹500
