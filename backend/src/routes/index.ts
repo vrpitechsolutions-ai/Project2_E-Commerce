@@ -9,8 +9,10 @@ import bankAccountRoutes from "./bankAccount.routes";
 import { createServiceRoutes } from "./service.routes";
 
 import { requireAuth } from "../middlewares/auth.middleware";
+import cartRoutes from "./cart.routes";
 import orderItemRoutes from "./order-item.routes";
 import orderRoutes from "./order.routes";
+import ottRoutes from "./ott.routes";
 import productRoutes from "./product.routes";
 import referralRoutes from "./referral.routes";
 
@@ -21,8 +23,9 @@ const v1Router = Router();
 v1Router.use("/auth", authRoutes);
 v1Router.use("/dashboard", dashboardRoutes);
 v1Router.use("/bank-accounts", bankAccountRoutes);
-v1Router.use("/dashboard", dashboardRoutes);
 v1Router.use("/products", productRoutes);
+v1Router.use("/ott", ottRoutes);
+v1Router.use("/cart", cartRoutes);
 v1Router.use("/orders", orderRoutes);
 v1Router.use("/order-items", orderItemRoutes);
 v1Router.use("/referrals", referralRoutes);
@@ -34,6 +37,10 @@ v1Router.use(
   "/services",
   createServiceRoutes(prisma, requireAuth)
 );
+import { createProductRouter } from "./product.routes";
+
+// Use the Prisma client already used by your backend.
+v1Router.use("/products", createProductRouter(prisma));
 
 // Database health check
 v1Router.get("/health", async (req, res) => {

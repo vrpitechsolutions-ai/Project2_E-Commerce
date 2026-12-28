@@ -1,150 +1,129 @@
-
 import { Request, Response, NextFunction } from "express";
 import { AppError } from "../middlewares/error.middleware";
+import { ProductFilter } from "../repositories/product.repository";
 import { ProductService } from "../services/product.service";
-
-// Convert BigInt values into strings before returning JSON
-const convertBigInt = (data: any): any => {
-    if (typeof data === "bigint") {
-        return data.toString();
-    }
-
-    if (Array.isArray(data)) {
-        return data.map(convertBigInt);
-    }
-
-    if (data !== null && typeof data === "object") {
-        return Object.fromEntries(
-            Object.entries(data).map(([key, value]) => [
-                key,
-                convertBigInt(value)
-            ])
-        );
-    }
-
-    return data;
-};
+import { convertBigInt } from "../utils/json.utils";
 
 export class ProductController {
-    constructor(
-        private readonly productService: ProductService
-    ) {}
+  constructor(private readonly productService: ProductService) {}
 
-    getProducts = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const products = await this.productService.getProducts();
+  getProducts = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const filter: ProductFilter = {};
 
-            res.status(200).json({
-                success: true,
-                message: "Products fetched successfully",
-                data: convertBigInt(products)
-            });
-        } catch (error) {
-            next(error);
-        }
-    };
+      if (typeof req.query.category === "string" && req.query.category.trim()) {
+        filter.categoryCode = req.query.category.trim();
+      }
 
-    getProductById = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const id = Number(req.params.id);
+      if (
+        req.query.type === "plan" ||
+        req.query.type === "bundle" ||
+        req.query.type === "addon"
+      ) {
+        filter.itemType = req.query.type;
+      }
 
-            const product = await this.productService.getProduct(id);
+      if (
+        req.query.suiteCategory === "intelligence" ||
+        req.query.suiteCategory === "media"
+      ) {
+        filter.suiteCategory = req.query.suiteCategory;
+      }
 
-            res.status(200).json({
-                success: true,
-                data: convertBigInt(product)
-            });
-        } catch (error) {
-            if (error instanceof AppError) {
-                res.status(error.statusCode).json({
-                    success: false,
-                    message: error.message
-                });
-                return;
-            }
-            next(error);
-        }
-    };
+      if (typeof req.query.search === "string" && req.query.search.trim().length >= 2) {
+        filter.search = req.query.search.trim();
+      }
 
-    getCategories = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const categories =
-                await this.productService.getCategories();
+      const products = await this.productService.getProducts(filter);
 
-            res.status(200).json({
-                success: true,
-                data: convertBigInt(categories)
-            });
-        } catch (error) {
-            next(error);
-        }
-    };
+      res.status(200).json({
+        success: true,
+        message: "Products fetched successfully",
+        data: convertBigInt(products),
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 
-    getProductsByCategory = async (
-        req: Request,
-        res: Response
-    ) => {
-        try {
-            const categoryId = Number(req.params.categoryId);
+  getProductById = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const id = Number(req.params.id);
+      const product = await this.productService.getProduct(id);
 
-            if (!Number.isInteger(categoryId) || categoryId <= 0) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Invalid category ID"
-                });
-            }
+      res.status(200).json({
+        success: true,
+        data: convertBigInt(product),
+      });
+    } catch (error) {
+      if (error instanceof AppError) {
+        res.status(error.statusCode).json({
+          success: false,
+          message: error.message,
+        });
+        return;
+      }
+      next(error);
+    }
+  };
 
-            const products =
-                await this.productService.getProductsByCategory(categoryId);
+  getCategories = async (req: Request, res: Response, next: NextFunction) => {
+    void req;
+    try {
+      const categories = await this.productService.getCategories();
 
-            return res.status(200).json({
-                success: true,
-                data: convertBigInt(products)
-            });
-        } catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: "Unable to fetch products by category"
-            });
-        }
-    };
+      res.status(200).json({
+        success: true,
+        data: convertBigInt(categories),
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 
-    searchProducts = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const search = String(req.query.search || "");
+  getProductsByCategory = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const categoryId = Number(req.params.categoryId);
+      const products = await this.productService.getProductsByCategory(categoryId);
 
-            const products =
-                await this.productService.searchProducts(search);
+      res.status(200).json({
+        success: true,
+        data: convertBigInt(products),
+      });
+    } catch (error) {
+      if (error instanceof AppError) {
+        res.status(error.statusCode).json({
+          success: false,
+          message: error.message,
+        });
+        return;
+      }
+      next(error);
+    }
+  };
 
-            res.status(200).json({
-                success: true,
-                data: convertBigInt(products)
-            });
-        } catch (error) {
-            if (error instanceof AppError) {
-                res.status(error.statusCode).json({
-                    success: false,
-                    message: error.message
-                });
-                return;
-            }
-            next(error);
-        }
-    };
+  searchProducts = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const search = String(req.query.search || "");
+      const products = await this.productService.searchProducts(search);
+
+      res.status(200).json({
+        success: true,
+        data: convertBigInt(products),
+      });
+    } catch (error) {
+      if (error instanceof AppError) {
+        res.status(error.statusCode).json({
+          success: false,
+          message: error.message,
+        });
+        return;
+      }
+      next(error);
+    }
+  };
 }
