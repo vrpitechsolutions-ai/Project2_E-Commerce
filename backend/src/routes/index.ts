@@ -7,6 +7,7 @@ import { authRoutes } from "./auth.routes";
 import { dashboardRoutes } from "./dashboard.routes";
 import bankAccountRoutes from "./bankAccount.routes";
 import { createServiceRoutes } from "./service.routes";
+import { createInvoicingRoutes } from "./invoicing.routes";
 
 import { requireAuth } from "../middlewares/auth.middleware";
 import orderItemRoutes from "./order-item.routes";
@@ -18,21 +19,30 @@ import { supportRoutes } from "./support.routes";
 
 const v1Router = Router();
 
+// Authentication and dashboard
 v1Router.use("/auth", authRoutes);
 v1Router.use("/dashboard", dashboardRoutes);
 v1Router.use("/bank-accounts", bankAccountRoutes);
-v1Router.use("/dashboard", dashboardRoutes);
+
+// Products and orders
 v1Router.use("/products", productRoutes);
 v1Router.use("/orders", orderRoutes);
 v1Router.use("/order-items", orderItemRoutes);
-v1Router.use("/referrals", referralRoutes);
 
+// Referrals and support
+v1Router.use("/referrals", referralRoutes);
 v1Router.use("/support", supportRoutes);
 
 // Service routes
 v1Router.use(
   "/services",
   createServiceRoutes(prisma, requireAuth)
+);
+
+// Invoicing routes
+v1Router.use(
+  "/invoicing",
+  createInvoicingRoutes(prisma, requireAuth)
 );
 
 // Database health check
