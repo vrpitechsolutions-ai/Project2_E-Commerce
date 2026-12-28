@@ -12,6 +12,10 @@ import OttSubscriptionsPage from "../features/ott/pages/OttSubscriptionsPage";
 import { SupportLedgerPage } from "../features/support";
 import { ROUTES } from "../utils/constants";
 import Terms from "../components/common/Terms";
+//import { FlightsPage } from "../features/flights";
+import { OttPage } from "../features/ott";
+
+
 
 // Sections linked from the sidebar that don't have a page yet.
 const dashboardSections = [
@@ -43,6 +47,8 @@ export const router = createBrowserRouter([
       { path: "ott", element: <OttSubscriptionsPage /> },
       { path: "invoicing", element: <InvoicingPage /> },
       { path: "support-ledger", element: <SupportLedgerPage /> },
+//{ path: "flights", element: <FlightsPage /> },
+      { path: "ott", element: <OttPage /> },
 { path: "flights", element: <FlightsPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,

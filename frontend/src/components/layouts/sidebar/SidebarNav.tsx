@@ -34,6 +34,7 @@ const navItems: SidebarNavItem[] = [
   { label: "Invoicing", to: ROUTES.invoicing, icon: ReceiptText },
   { label: "Analytics", to: ROUTES.analytics, icon: ChartNoAxesCombined },
   { label: "Compliance", to: ROUTES.dashboardCompliance, icon: ShieldCheck },
+  { label: "Buy Products", to: ROUTES.ott, icon: ShoppingBag, badge: "OTT" },
   { label: "Support Ledger", to: `${ROUTES.dashboard}/support-ledger`,icon:Headphones },
   { label: "Buy Products", to: `${ROUTES.dashboard}/ott`, icon: ShoppingBag, badge: "OTT" },
   { label: "Settings", to: ROUTES.settings, icon: Settings },
@@ -64,6 +65,24 @@ export default function SidebarNav({ onNavigate }: SidebarNavProps) {
             }`;
           }}
         >
+          {({ isActive }) => {
+            const active = isActive || (to === ROUTES.services && pathname === ROUTES.profile);
+            return (
+              <>
+                <Icon
+                  className={`h-5 w-5 shrink-0 transition-colors ${
+                    active ? "text-gold-400" : "text-slate-400 group-hover:text-gold-300/80"
+                  }`}
+                />
+                <span className="hidden truncate min-[240px]:inline">{label}</span>
+                {badge && (
+                  <span className="ml-auto hidden rounded bg-gold-400 px-1.5 py-0.5 text-[10px] font-bold text-navy-950 min-[240px]:inline">
+                    {badge}
+                  </span>
+                )}
+              </>
+            );
+          }}
           {({ isActive }) => (
             <>
               <Icon
