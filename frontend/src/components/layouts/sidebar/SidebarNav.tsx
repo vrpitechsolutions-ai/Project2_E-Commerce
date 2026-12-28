@@ -11,15 +11,18 @@ import {
   ShoppingBag,
   TrendingUp,
   Wallet,
-  type LucideIcon,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { ROUTES } from "../../../utils/constants";
 
+interface SidebarNavProps {
+  onNavigate?: () => void;
+}
+
 interface SidebarNavItem {
   label: string;
   to: string;
-  icon: LucideIcon;
+  icon: React.ElementType;
   end?: boolean;
   badge?: string;
 }
@@ -34,15 +37,10 @@ const navItems: SidebarNavItem[] = [
   { label: "Invoicing", to: ROUTES.invoicing, icon: ReceiptText },
   { label: "Analytics", to: ROUTES.analytics, icon: ChartNoAxesCombined },
   { label: "Compliance", to: ROUTES.dashboardCompliance, icon: ShieldCheck },
-  { label: "Buy Products", to: ROUTES.ott, icon: ShoppingBag, badge: "OTT" },
-  { label: "Support Ledger", to: `${ROUTES.dashboard}/support-ledger`,icon:Headphones },
-  { label: "Buy Products", to: `${ROUTES.dashboard}/ott`, icon: ShoppingBag, badge: "OTT" },
+  { label: "Buy Products", to: "/dashboard/buy-products", icon: ShoppingBag, badge: "OTT" },
+  { label: "Support Ledger", to: `${ROUTES.dashboard}/support-ledger`, icon: Headphones },
   { label: "Settings", to: ROUTES.settings, icon: Settings },
 ];
-
-interface SidebarNavProps {
-  onNavigate?: () => void;
-}
 
 export default function SidebarNav({ onNavigate }: SidebarNavProps) {
   const { pathname } = useLocation();
@@ -57,7 +55,8 @@ export default function SidebarNav({ onNavigate }: SidebarNavProps) {
           title={label}
           onClick={onNavigate}
           className={({ isActive }) => {
-            const active = isActive || (to === ROUTES.services && pathname === ROUTES.profile);
+            const active =
+              isActive || (to === ROUTES.services && pathname === ROUTES.profile);
             return `group flex items-center justify-center gap-3 overflow-hidden rounded-xl border px-2.5 py-2.5 text-base font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/60 min-[240px]:justify-start min-[240px]:px-3.5 ${
               active
                 ? "border-white/10 bg-navy-800/90 font-semibold text-gold-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
@@ -66,7 +65,8 @@ export default function SidebarNav({ onNavigate }: SidebarNavProps) {
           }}
         >
           {({ isActive }) => {
-            const active = isActive || (to === ROUTES.services && pathname === ROUTES.profile);
+            const active =
+              isActive || (to === ROUTES.services && pathname === ROUTES.profile);
             return (
               <>
                 <Icon
