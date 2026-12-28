@@ -3,8 +3,12 @@ import PlaceholderPage from "../components/common/PlaceholderPage";
 import DashboardLayout from "../components/layouts/DashboardLayout";
 import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
+import { CardsPage } from "../features/cards";
+import { FlightsPage } from "../features/flights";
+import { InvoicingPage } from "../features/invoicing";
 import { ReferralPage } from "../features/referrals";
 import { ProfilePage } from "../features/services";
+import OttSubscriptionsPage from "../features/ott/pages/OttSubscriptionsPage";
 import { SupportLedgerPage } from "../features/support";
 import { ROUTES } from "../utils/constants";
 import Terms from "../components/common/Terms";
@@ -17,7 +21,6 @@ import { OttPage } from "../features/ott";
 const dashboardSections = [
   { path: "treasury", title: "Treasury" },
   { path: "transfers", title: "Transfers" },
-  { path: "cards", title: "Cards" },
   { path: "investments", title: "Investments" },
   { path: "invoicing", title: "Invoicing" },
   { path: "analytics", title: "Analytics" },
@@ -41,9 +44,12 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <DashboardPage /> },
       { path: "referrals", element: <ReferralPage /> },
+      { path: "ott", element: <OttSubscriptionsPage /> },
+      { path: "invoicing", element: <InvoicingPage /> },
       { path: "support-ledger", element: <SupportLedgerPage /> },
 //{ path: "flights", element: <FlightsPage /> },
       { path: "ott", element: <OttPage /> },
+{ path: "flights", element: <FlightsPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,
         element: <SectionPlaceholder title={title} />,
@@ -56,6 +62,30 @@ export const router = createBrowserRouter([
     children: [
       { path: ROUTES.services, element: <ProfilePage /> },
       { path: ROUTES.profile, element: <ProfilePage /> },
+    ],
+  },
+
+  {
+    element: <DashboardLayout />,
+    children: [
+      { path: ROUTES.services, element: <ProfilePage /> },
+      { path: ROUTES.profile, element: <ProfilePage /> },
+    ],
+  },
+
+  {
+    path: ROUTES.dashboard,
+    element: <DashboardLayout />,
+    children: [
+      { index: true, element: <DashboardPage /> },
+      { path: "cards", element: <CardsPage /> },
+      { path: "referrals", element: <ReferralPage /> },
+      { path: "ott", element: <OttSubscriptionsPage /> },
+      { path: "support-ledger", element: <SupportLedgerPage /> },
+      ...dashboardSections.map(({ path, title }) => ({
+        path,
+        element: <SectionPlaceholder title={title} />,
+      })),
     ],
   },
 

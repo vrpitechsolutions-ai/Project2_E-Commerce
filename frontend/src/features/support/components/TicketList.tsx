@@ -34,23 +34,23 @@ export default function TicketList({ tickets, selected, onSelect }: { tickets: T
   };
 
   return (
-    <section className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white">
+    <section className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white lg:self-start">
       <div className="space-y-3 p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-1">
+        <div className="flex flex-nowrap items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex shrink-0 rounded-xl border border-slate-200 bg-slate-50 p-0.5">
             {tabs.map(t => (
               <button key={t} onClick={() => { setTab(t); setPage(1); }}
-                className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold ${tab === t ? "bg-[#0e1a38] text-white" : "text-slate-600"}`}>
+                className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-semibold ${tab === t ? "bg-[#0e1a38] text-white" : "text-slate-600"}`}>
                 {t} ({tickets.filter(x => t === "All" || x.status === t).length})
               </button>
             ))}
           </div>
-          <select value={priority} onChange={e => { setPriority(e.target.value); setPage(1); }} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+          <select value={priority} onChange={e => { setPriority(e.target.value); setPage(1); }} className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px]">
             <option value="All">All Priorities</option>
             {Object.keys(priorityStyle).map(p => <option key={p}>{p}</option>)}
           </select>
-          <button onClick={download} aria-label="Download" className="rounded-lg border border-slate-200 p-2"><Download size={14} /></button>
-          <button onClick={reset} aria-label="Refresh" className="rounded-lg border border-slate-200 p-2"><RefreshCw size={14} /></button>
+          <button onClick={download} aria-label="Download" className="shrink-0 rounded-lg border border-slate-200 p-1.5"><Download size={14} /></button>
+          <button onClick={reset} aria-label="Refresh" className="shrink-0 rounded-lg border border-slate-200 p-1.5"><RefreshCw size={14} /></button>
         </div>
         <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
           <Search size={14} className="text-slate-400" />
@@ -89,8 +89,8 @@ export default function TicketList({ tickets, selected, onSelect }: { tickets: T
       <div className="mt-auto flex items-center justify-between border-t border-slate-200 p-4 text-xs text-slate-500">
         <span>Page <b>{current}</b> of {pages} ({rows.length} tickets)</span>
         <div className="flex gap-2">
-          <button disabled={current === 1} onClick={() => setPage(current - 1)} className="rounded-lg border px-3 py-1.5 disabled:opacity-40">Previous</button>
-          <button disabled={current === pages} onClick={() => setPage(current + 1)} className="rounded-lg border px-3 py-1.5 disabled:opacity-40">Next</button>
+          <button disabled={current === 1} onClick={() => setPage(current - 1)} className="rounded-lg bg-[#0e1a38] px-3 py-1.5 font-semibold text-white transition hover:bg-[#162752] disabled:border disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400">Previous</button>
+          <button disabled={current === pages} onClick={() => setPage(current + 1)} className="rounded-lg bg-[#0e1a38] px-3 py-1.5 font-semibold text-white transition hover:bg-[#162752] disabled:border disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400">Next</button>
         </div>
       </div>
     </section>

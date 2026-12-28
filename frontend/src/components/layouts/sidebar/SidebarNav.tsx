@@ -2,6 +2,7 @@ import {
   ArrowRightLeft,
   ChartNoAxesCombined,
   CreditCard,
+  Headphones,
   Landmark,
   LayoutGrid,
   ReceiptText,
@@ -34,6 +35,8 @@ const navItems: SidebarNavItem[] = [
   { label: "Analytics", to: ROUTES.analytics, icon: ChartNoAxesCombined },
   { label: "Compliance", to: ROUTES.dashboardCompliance, icon: ShieldCheck },
   { label: "Buy Products", to: ROUTES.ott, icon: ShoppingBag, badge: "OTT" },
+  { label: "Support Ledger", to: `${ROUTES.dashboard}/support-ledger`,icon:Headphones },
+  { label: "Buy Products", to: `${ROUTES.dashboard}/ott`, icon: ShoppingBag, badge: "OTT" },
   { label: "Settings", to: ROUTES.settings, icon: Settings },
 ];
 
@@ -80,6 +83,21 @@ export default function SidebarNav({ onNavigate }: SidebarNavProps) {
               </>
             );
           }}
+          {({ isActive }) => (
+            <>
+              <Icon
+                className={`h-5 w-5 shrink-0 transition-colors ${
+                  isActive ? "text-gold-400" : "text-slate-400 group-hover:text-gold-300/80"
+                }`}
+              />
+              <span className="hidden flex-1 truncate min-[240px]:inline">{label}</span>
+              {badge && (
+                <span className="hidden shrink-0 rounded border border-gold-400/50 bg-gold-400/15 px-1.5 py-0.5 text-[10px] font-bold text-gold-300 min-[240px]:inline-block">
+                  {badge}
+                </span>
+              )}
+            </>
+          )}
         </NavLink>
       ))}
     </nav>
