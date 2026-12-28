@@ -8,6 +8,7 @@ import {
   Settings,
   ShieldCheck,
   TrendingUp,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
@@ -29,6 +30,7 @@ const navItems: SidebarNavItem[] = [
   { label: "Invoicing", to: ROUTES.invoicing, icon: ReceiptText },
   { label: "Analytics", to: ROUTES.analytics, icon: ChartNoAxesCombined },
   { label: "Compliance", to: ROUTES.dashboardCompliance, icon: ShieldCheck },
+  { label: "Bank Accounts", to: `${ROUTES.dashboard}/bank-accounts`, icon: Wallet },
   { label: "Settings", to: ROUTES.settings, icon: Settings },
 ];
 

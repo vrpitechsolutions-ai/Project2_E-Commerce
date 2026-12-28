@@ -3,6 +3,7 @@ import PlaceholderPage from "../components/common/PlaceholderPage";
 import DashboardLayout from "../components/layouts/DashboardLayout";
 import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
+import { BankAccounts } from "../features/bank-accounts";
 import { ROUTES } from "../utils/constants";
 
 // Sections linked from the sidebar that don't have a page yet.
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: "bank-accounts", element: <BankAccounts /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,
         element: <SectionPlaceholder title={title} />,
