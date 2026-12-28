@@ -4,6 +4,10 @@ import DashboardLayout from "../components/layouts/DashboardLayout";
 import { ForgotPasswordPage, LoginPage, RegisterPage } from "../features/auth";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
 import { CardsPage } from "../features/cards";
+import { FlightsPage } from "../features/flights";
+import { InvoicingPage } from "../features/invoicing";
+import { OttPage } from "../features/ott";
+import OttSubscriptionsPage from "../features/ott/pages/OttSubscriptionsPage";
 import { ReferralPage } from "../features/referrals";
 import { ProfilePage } from "../features/services";
 import { SupportLedgerPage } from "../features/support";
@@ -26,6 +30,7 @@ export const router = createBrowserRouter([
   { path: ROUTES.login, element: <LoginPage /> },
   { path: ROUTES.register, element: <RegisterPage /> },
   { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
+  
 
   {
     element: <DashboardLayout />,
@@ -42,7 +47,11 @@ export const router = createBrowserRouter([
       { index: true, element: <DashboardPage /> },
       { path: "cards", element: <CardsPage /> },
       { path: "referrals", element: <ReferralPage /> },
+      { path: "ott", element: <OttSubscriptionsPage /> },
+      { path: "invoicing", element: <InvoicingPage /> },
       { path: "support-ledger", element: <SupportLedgerPage /> },
+      { path: "ott", element: <OttPage /> },
+      { path: "flights", element: <FlightsPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,
         element: <SectionPlaceholder title={title} />,
