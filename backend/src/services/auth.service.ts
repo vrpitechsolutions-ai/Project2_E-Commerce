@@ -62,6 +62,14 @@ export class AuthService {
       access_token: accessToken,
       refresh_token: refreshToken,
       token_type: "bearer",
+      user: {
+        id: user.userId,
+        name: user.fullName,
+        full_name: user.fullName,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+      },
     };
   }
 
