@@ -335,6 +335,309 @@ export const openApiSpec = {
         },
       },
     },
+    "/api/v1/bills/categories": {
+      get: {
+        tags: ["bills"],
+        summary: "List bill categories",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Bill categories returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/bills/billers": {
+      get: {
+        tags: ["bills"],
+        summary: "List billers",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "category", in: "query", schema: { type: "string" } },
+          { name: "q", in: "query", schema: { type: "string" } },
+        ],
+        responses: {
+          "200": { description: "Billers returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/bills/fetch": {
+      post: {
+        tags: ["bills"],
+        summary: "Fetch a saved bill",
+        security: [{ HTTPBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["biller_id", "consumer_number"],
+                properties: {
+                  biller_id: { type: "integer", minimum: 1 },
+                  consumer_number: { type: "string", minLength: 4, maxLength: 30 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Bill returned." },
+          "401": { description: "Unauthorized" },
+          "404": { description: "No unpaid bill found for this consumer number." },
+          "422": { description: "Validation error" },
+        },
+      },
+    },
+    "/api/v1/bills/upcoming": {
+      get: {
+        tags: ["bills"],
+        summary: "List upcoming unpaid bills",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Upcoming bills returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/bills/history": {
+      get: {
+        tags: ["bills"],
+        summary: "List bill payment history",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Bill history returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/bills/autopay": {
+      get: {
+        tags: ["bills"],
+        summary: "Get bill autopay settings",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Autopay settings returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+      put: {
+        tags: ["bills"],
+        summary: "Update bill autopay settings",
+        security: [{ HTTPBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["enabled", "limit_paise"],
+                properties: {
+                  enabled: { type: "boolean" },
+                  limit_paise: { type: "integer", minimum: 100, maximum: 1000000000 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Autopay settings updated." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Validation error" },
+        },
+      },
+    },
+    "/api/v1/bills/{id}/pay": {
+      post: {
+        tags: ["bills"],
+        summary: "Pay a bill",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } },
+          { name: "Idempotency-Key", in: "header", required: true, schema: { type: "string" } },
+        ],
+        responses: {
+          "200": { description: "Bill payment completed." },
+          "401": { description: "Unauthorized" },
+          "402": { description: "Insufficient wallet balance." },
+          "404": { description: "Bill not found." },
+          "409": { description: "Bill cannot be paid in its current state." },
+          "422": { description: "Validation error" },
+        },
+      },
+    },
+    "/api/v1/bills/recharges/operators": {
+      get: {
+        tags: ["bills"],
+        summary: "List recharge operators",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "type", in: "query", required: false, schema: { type: "string", enum: ["mobile", "dth", "esim"] } },
+        ],
+        responses: {
+          "200": { description: "Recharge operators returned." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Invalid operator query." },
+        },
+      },
+    },
+    "/api/v1/bills/recharges/lines": {
+      get: {
+        tags: ["bills"],
+        summary: "List saved recharge lines",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Recharge lines returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+      post: {
+        tags: ["bills"],
+        summary: "Add a recharge line",
+        security: [{ HTTPBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["label", "identifier", "line_type", "operator_id"],
+                properties: {
+                  label: { type: "string", minLength: 2, maxLength: 60 },
+                  identifier: { type: "string", pattern: "^\\+?\\d{8,15}$" },
+                  line_type: { type: "string", enum: ["mobile", "dth", "esim"] },
+                  operator_id: { type: "integer", minimum: 1 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Recharge line added." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Validation error." },
+        },
+      },
+    },
+    "/api/v1/bills/recharges/lines/{id}": {
+      patch: {
+        tags: ["bills"],
+        summary: "Change a recharge line operator",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["operator_id"],
+                properties: {
+                  operator_id: { type: "integer", minimum: 1 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Recharge line operator updated." },
+          "401": { description: "Unauthorized" },
+          "404": { description: "Recharge line not found." },
+          "422": { description: "Validation error." },
+        },
+      },
+    },
+    "/api/v1/bills/recharges/plans": {
+      get: {
+        tags: ["bills"],
+        summary: "List recharge plans",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "line_id", in: "query", required: true, schema: { type: "integer", minimum: 1 } },
+          { name: "tab", in: "query", required: false, schema: { type: "string", enum: ["popular", "data_booster", "unlimited", "roaming", "addon"] } },
+          { name: "tag", in: "query", required: false, schema: { type: "string", maxLength: 20 } },
+          { name: "q", in: "query", required: false, schema: { type: "string", maxLength: 40 } },
+          { name: "sort", in: "query", required: false, schema: { type: "string", enum: ["validity", "price"], default: "validity" } },
+        ],
+        responses: {
+          "200": { description: "Recharge plans returned." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Invalid plan query." },
+        },
+      },
+    },
+    "/api/v1/bills/recharges/quote": {
+      post: {
+        tags: ["bills"],
+        summary: "Quote a recharge",
+        security: [{ HTTPBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["line_id", "plan_id"],
+                properties: {
+                  line_id: { type: "integer", minimum: 1 },
+                  plan_id: { type: "integer", minimum: 1 },
+                  coupon_code: { type: "string", pattern: "^[A-Z0-9_]{3,30}$" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Recharge quote returned." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Invalid recharge quote." },
+        },
+      },
+    },
+    "/api/v1/bills/recharges": {
+      get: {
+        tags: ["bills"],
+        summary: "List recharge history",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Recharge history returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+      post: {
+        tags: ["bills"],
+        summary: "Pay for a recharge",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "Idempotency-Key", in: "header", required: true, schema: { type: "string", minLength: 8, maxLength: 64, pattern: "^[A-Za-z0-9-]+$" } },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["line_id", "plan_id"],
+                properties: {
+                  line_id: { type: "integer", minimum: 1 },
+                  plan_id: { type: "integer", minimum: 1 },
+                  coupon_code: { type: "string", pattern: "^[A-Z0-9_]{3,30}$" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Recharge completed." },
+          "401": { description: "Unauthorized" },
+          "402": { description: "Insufficient wallet balance." },
+          "409": { description: "Recharge request already completed or is invalid." },
+          "422": { description: "Invalid recharge request." },
+        },
+      },
+    },
     "/api/v1/flights": {
       get: {
         tags: ["flights"],

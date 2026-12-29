@@ -3,6 +3,7 @@ import { app } from "./app";
 import { prisma, seedDatabase } from "./config/database.config";
 import { settings } from "./config/env.config";
 import { logger } from "./config/logger.config";
+import { startAutopay } from "./services/bill.service";
 
 let server: Server | undefined;
 let isShuttingDown = false;
@@ -28,6 +29,7 @@ async function shutdown(signal: string): Promise<void> {
 
 async function start(): Promise<void> {
   await prisma.$connect();
+  startAutopay();
   await seedDatabase(prisma);
   logger.info("Starting %s (%s)", settings.APP_NAME, settings.ENVIRONMENT);
 

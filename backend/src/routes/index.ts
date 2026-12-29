@@ -2,6 +2,8 @@ import { Router } from "express";
 import { prisma } from "../config/database.config";
 import { authRoutes } from "./auth.routes";
 import bankAccountRoutes from "./bankAccount.routes";
+import billRoutes from "./bill.routes";
+import rechargeRoutes from "./recharge.routes";
 import { dashboardRoutes } from "./dashboard.routes";
 import flightRoutes from "./flight.routes";
 import subscriptionRoutes from "./subscription.routes";
@@ -10,6 +12,8 @@ const v1Router = Router();
 
 v1Router.use("/auth", authRoutes);
 v1Router.use("/bank-accounts", bankAccountRoutes);
+v1Router.use("/bills/recharges", rechargeRoutes);
+v1Router.use("/bills", billRoutes);
 v1Router.use("/dashboard", dashboardRoutes);
 v1Router.use("/flights", flightRoutes);
 v1Router.use("/subscriptions", subscriptionRoutes);
