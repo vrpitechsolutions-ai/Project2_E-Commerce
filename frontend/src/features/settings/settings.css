@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
-
 /* Base: :where() keeps these weak, so the classes below never have to fight them */
 :where(.st-page) { color: #0f1b3d; background: #f7f8fd; font: 14px/1.45 Inter, system-ui, sans-serif; }
 :where(.st-page) * { box-sizing: border-box; }
