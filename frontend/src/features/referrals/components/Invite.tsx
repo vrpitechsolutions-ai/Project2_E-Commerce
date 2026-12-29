@@ -12,7 +12,7 @@ import {
 type CopiedItem = "code" | "link" | null;
 
 const pill =
-  "flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white hover:bg-white/10";
+  "flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10";
 
 export default function InviteHero() {
   const [copied, setCopied] = useState<CopiedItem>(null);
@@ -28,31 +28,31 @@ export default function InviteHero() {
   }
 
   return (
-    <section className="grid gap-8 rounded-3xl bg-navy-900 p-6 text-white shadow-lg sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
+    <section className="grid gap-6 rounded-3xl bg-navy-900 p-5 text-white shadow-lg sm:p-7 lg:grid-cols-[1fr_auto] lg:items-center">
       <div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gold-300">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-300">
           <span className="h-1.5 w-1.5 rounded-full bg-gold-300" /> Private citadel invitation
         </span>
-        <h2 className="mt-5 max-w-md font-display text-4xl font-semibold leading-tight sm:text-5xl">
+        <h2 className="mt-3.5 max-w-md font-display text-2xl font-semibold leading-tight sm:text-3xl">
           Share Private Tier Privilege
         </h2>
-        <p className="mt-4 max-w-md text-slate-300">
+        <p className="mt-2.5 max-w-md text-xs leading-relaxed text-slate-300 sm:text-sm">
           Bestow direct fast-track sovereign membership accession upon institutional peers, board partners, and fellow
           founders. Receive ₹500.00 vault liquidity per verified accession.
         </p>
 
-        <p className="mt-8 text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <p className="mt-5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
           Your dedicated access passcode
         </p>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-6 rounded-xl border border-white/20 px-5 py-3">
-            <span className="font-mono text-xl font-bold text-gold-300">{INVITE_CODE}</span>
-            <span className="font-mono text-xs font-semibold tracking-wider text-slate-400">TIER-I CODE</span>
+        <div className="mt-2 flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-4 rounded-xl border border-white/20 px-4 py-2">
+            <span className="font-mono text-base font-bold text-gold-300">{INVITE_CODE}</span>
+            <span className="font-mono text-[10px] font-semibold tracking-wider text-slate-400">TIER-I CODE</span>
           </div>
           <button
             type="button"
             onClick={() => copy("code", INVITE_CODE)}
-            className="flex items-center gap-2 rounded-xl bg-gold-300 px-5 py-3 font-bold text-ink shadow"
+            className="flex items-center gap-1.5 rounded-xl bg-gold-300 px-4 py-2 text-xs font-bold text-ink shadow"
           >
             {copied === "code" ? (
               <>

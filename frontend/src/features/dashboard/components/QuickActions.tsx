@@ -8,6 +8,9 @@ import {
 } from "lucide-react";
 import Notice from "../../../components/ui/Notice";
 import { useNotice } from "../../../hooks/useNotice";
+import { useNavigate } from "react-router-dom";
+import { ROUTES } from "../../../utils/constants";
+
 
 const services = [
   {
@@ -19,6 +22,8 @@ const services = [
     label: "Tickets",
     description: "Aviation & Events",
     icon: Plane,
+    route: ROUTES.flights,
+
   },
   {
     label: "OTT",
@@ -40,6 +45,7 @@ const services = [
 
 export default function QuickActions() {
   const { message, show } = useNotice();
+  const navigate = useNavigate();
 
   return (
     <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-2.5 shadow-sm min-[240px]:p-4 min-[360px]:p-5 sm:p-6">
@@ -47,6 +53,7 @@ export default function QuickActions() {
         <div className="min-w-0">
           <h2 className="font-display text-base font-bold text-[#101B30] [overflow-wrap:anywhere] sm:text-lg">
             Quick Services &amp; Utilities
+            Quick Services & Utilities
           </h2>
 
           <p className="mt-1 text-xs text-gray-500 [overflow-wrap:anywhere]">
@@ -64,11 +71,11 @@ export default function QuickActions() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 min-[300px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-        {services.map(({ label, description, icon: Icon, badge }) => (
+        {services.map(({ label, description, icon: Icon, badge, route }) => (
           <button
             key={label}
             type="button"
-            onClick={() => show(`${label} is coming soon.`)}
+            onClick={() => (route ? navigate(route) : label === "OTT" ? navigate(ROUTES.ott) : show(`${label} is coming soon.`))}
             className="relative flex min-h-[130px] min-w-0 flex-col items-center justify-center rounded-xl border border-gray-200 bg-white px-2 py-4 text-center transition hover:border-[#C6A15B] hover:bg-[#FCFAF5]"
           >
             {badge && (
