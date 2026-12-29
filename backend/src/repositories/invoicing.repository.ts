@@ -26,6 +26,39 @@ export class InvoicingRepository {
     return user.id;
   }
 
+  // Safely convert BigInt values, including nested values, to strings.
+  private serializeBigInts(value: any): any {
+    if (typeof value === "bigint") {
+      return value.toString();
+    }
+
+    if (value instanceof Date) {
+      return value;
+    }
+
+    if (Array.isArray(value)) {
+      return value.map((item) => this.serializeBigInts(item));
+    }
+
+    if (value !== null && typeof value === "object") {
+      const prototype = Object.getPrototypeOf(value);
+
+      // Preserve objects such as Prisma Decimal instances.
+      if (prototype !== Object.prototype && prototype !== null) {
+        return value;
+      }
+
+      return Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [
+          key,
+          this.serializeBigInts(item),
+        ])
+      );
+    }
+
+    return value;
+  }
+
   // 1. Payment Cards
   async getCards(userId: string) {
     return this.prisma.issuedCard.findMany({
@@ -481,7 +514,6 @@ export class InvoicingRepository {
 
       if (!attempt) throw new Error("Payment attempt not found");
 
-      // Already captured: never create another ledger entry.
       if (attempt.status === "captured") {
         if (
           outcome === "captured" &&
@@ -544,7 +576,7 @@ export class InvoicingRepository {
         ) {
           if (signatureVerified && !latest.signatureVerified) {
             await tx.paymentAttempt.update({
-              where: { id: attempt.id },
+              where: { id: latest.id },
               data: { signatureVerified: true },
             });
           }
@@ -563,13 +595,11 @@ export class InvoicingRepository {
         await tx.recharge.update({
           where: { id: attempt.rechargeId },
           data: {
-            status: outcome === "captured" ? "paid" : "failed",
+            status: outcome === "captured" ? "success" : "failed",
           },
         });
       }
 
-      // Create one ledger entry only when payment is captured.
-      // This does not mean the telecom recharge was fulfilled.
       if (outcome === "captured" && attempt.recharge) {
         const amountRupees = Number(attempt.amountPaise) / 100;
 
@@ -610,7 +640,6 @@ export class InvoicingRepository {
 
     if (!attempt) throw new Error("Payment order not found");
 
-    // Reject a different payment ID for an already captured order.
     if (
       attempt.status === "captured" &&
       attempt.providerPaymentId !== input.razorpay_payment_id
@@ -618,8 +647,6 @@ export class InvoicingRepository {
       throw new Error("Payment order has already been processed");
     }
 
-    // Allow both newly created orders and the same payment already
-    // captured by a verified webhook to continue through verification.
     if (
       attempt.status !== "created" &&
       attempt.status !== "captured"
@@ -671,15 +698,115 @@ export class InvoicingRepository {
       paymentId: input.razorpay_payment_id,
       status: "captured",
       amountPaise: attempt.amountPaise.toString(),
-      currency: attempt.currency,
+      currency: "INR",
     };
   }
 
-  // 15. Process Recharge
-  async processRecharge(_userId: string, _input: RechargeInput) {
-    throw new Error(
-      "Telecom recharge fulfilment is not configured. Payment capture alone does not complete the operator recharge."
-    );
+  // 15. Process Recharge - Development Mock Fulfilment
+  async processRecharge(userId: string, input: RechargeInput) {
+    // Mock fulfilment must never run in production.
+    if (
+      process.env.NODE_ENV === "production" ||
+      process.env.ENVIRONMENT === "production"
+    ) {
+      throw new Error(
+        "Telecom recharge fulfilment provider is not configured"
+      );
+    }
+
+    const internalUserId = await this.getInternalUserId(userId);
+
+    const planId = Number(input.planId);
+    const lineId = Number(input.subscriberLineId);
+    const rechargeId = input.rechargeId;
+
+    if (
+      !Number.isSafeInteger(planId) ||
+      planId <= 0 ||
+      !Number.isSafeInteger(lineId) ||
+      lineId <= 0 ||
+      !Number.isSafeInteger(rechargeId) ||
+      rechargeId <= 0
+    ) {
+      throw new Error("Invalid recharge, plan or subscriber line");
+    }
+
+    const recharge = await this.prisma.recharge.findFirst({
+      where: {
+        id: rechargeId,
+        userId: internalUserId,
+        planId,
+        lineId,
+      },
+      include: {
+        line: {
+          select: {
+            id: true,
+            identifier: true,
+            label: true,
+          },
+        },
+        plan: {
+          include: {
+            operator: {
+              select: {
+                id: true,
+                name: true,
+                type: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!recharge) {
+      throw new Error("Recharge record not found for this user");
+    }
+
+    // A successful recharge must not be processed again.
+    if (recharge.status === "success") {
+      return {
+        success: true,
+        rechargeId: recharge.id,
+        status: "success",
+        fulfilmentMode: "mock",
+        message:
+          "This recharge is already marked successful. No new operator recharge was performed.",
+      };
+    }
+
+    // This is a development simulation only.
+    // It does not capture payment or contact a telecom operator.
+    const updated = await this.prisma.recharge.updateMany({
+      where: {
+        id: recharge.id,
+        userId: internalUserId,
+        status: {
+          in: ["pending", "failed"],
+        },
+      },
+      data: {
+        status: "success",
+      },
+    });
+
+    if (updated.count !== 1) {
+      throw new Error("Recharge is already being processed");
+    }
+
+    return {
+      success: true,
+      rechargeId: recharge.id,
+      status: "success",
+      fulfilmentMode: "mock",
+      operator: recharge.plan.operator.name,
+      subscriberNumber: recharge.line.identifier,
+      planId: recharge.planId,
+      amountPaise: recharge.netPaise.toString(),
+      message:
+        "Development simulation completed. No actual payment was captured and no actual operator recharge was performed.",
+    };
   }
 
   // 16. Recharge History
@@ -719,12 +846,7 @@ export class InvoicingRepository {
       orderBy: { createdAt: "desc" },
     });
 
-    return recharges.map((recharge) => ({
-      ...recharge,
-      basePaise: recharge.basePaise.toString(),
-      discountPaise: recharge.discountPaise.toString(),
-      cashbackPaise: recharge.cashbackPaise.toString(),
-      netPaise: recharge.netPaise.toString(),
-    }));
+    // Convert every BigInt field in the complete response.
+    return this.serializeBigInts(recharges);
   }
 }

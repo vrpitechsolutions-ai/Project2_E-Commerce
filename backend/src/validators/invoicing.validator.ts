@@ -8,7 +8,10 @@ export const checkoutPreviewSchema = z.object({
   couponCode: z.string().trim().min(1).optional(),
 });
 
-export const rechargeSchema = checkoutPreviewSchema;
+// Telecom recharge request
+export const rechargeSchema = checkoutPreviewSchema.extend({
+  rechargeId: z.number().int().positive("Valid recharge ID is required"),
+});
 
 export const createSubscriberLineSchema = z.object({
   label: z.string().trim().min(1, "Line label is required").max(100),

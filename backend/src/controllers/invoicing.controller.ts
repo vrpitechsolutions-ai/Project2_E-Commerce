@@ -474,6 +474,7 @@ export class InvoicingController {
     }
   };
 
+  // 16. Recharge History
   getRechargeHistory = async (req: Request, res: Response) => {
     try {
       const userId = req.currentUser?.userId;
@@ -498,6 +499,9 @@ export class InvoicingController {
       return res.status(500).json({
         success: false,
         message: "Failed to retrieve recharge history",
+        ...(process.env.NODE_ENV !== "production" && {
+          error: error instanceof Error ? error.message : String(error),
+        }),
       });
     }
   };
