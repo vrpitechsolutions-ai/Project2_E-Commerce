@@ -1,10 +1,32 @@
+
 export const openApiSpec = {
   openapi: "3.0.3",
+
   info: {
     title: "Aura Luxe Modular E-Commerce API",
     version: "0.1.0",
-    description: "Node.js + TypeScript + Express + Prisma (PostgreSQL) backend for Aura Luxe",
+    description:
+      "Node.js + TypeScript + Express + Prisma (PostgreSQL) backend for Aura Luxe",
   },
+
+  servers: [
+    {
+      url: "/",
+      description: "Current server (avoids localhost vs 127.0.0.1 CORS mismatch)",
+    },
+    {
+      url: "http://127.0.0.1:8000",
+      description: "Local development server",
+    },
+  ],
+
+  tags: [
+    { name: "system", description: "System health APIs" },
+    { name: "auth", description: "Authentication APIs" },
+    { name: "dashboard", description: "Dashboard APIs" },
+    { name: "Gift Cards", description: "Sovereign Gift Cards and Bespoke Vouchers APIs" },
+  ],
+
   components: {
     securitySchemes: {
       HTTPBearer: {
@@ -13,6 +35,7 @@ export const openApiSpec = {
         bearerFormat: "JWT",
       },
     },
+
     schemas: {
       RegisterRequest: {
         type: "object",
@@ -23,6 +46,7 @@ export const openApiSpec = {
           password: { type: "string", minLength: 8, example: "Password123" },
         },
       },
+
       LoginRequest: {
         type: "object",
         required: ["email", "password"],
@@ -31,29 +55,40 @@ export const openApiSpec = {
           password: { type: "string", example: "StrongPassword123" },
         },
       },
+
       SsoLoginRequest: {
         type: "object",
         required: ["provider", "id_token"],
         properties: {
           provider: { type: "string", enum: ["google", "apple"], example: "google" },
-          id_token: { type: "string", example: "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..." },
+          id_token: { type: "string", example: "eyJhbGciOi..." },
         },
       },
+
       RefreshTokenRequest: {
         type: "object",
         required: ["refresh_token"],
-        properties: { refresh_token: { type: "string" } },
+        properties: {
+          refresh_token: { type: "string" },
+        },
       },
+
       ForgotPasswordRequest: {
         type: "object",
         required: ["email"],
-        properties: { email: { type: "string", format: "email", example: "client@auraluxe.com" } },
+        properties: {
+          email: { type: "string", format: "email", example: "client@auraluxe.com" },
+        },
       },
+
       ResetValidateRequest: {
         type: "object",
         required: ["token"],
-        properties: { token: { type: "string" } },
+        properties: {
+          token: { type: "string" },
+        },
       },
+
       ResetPasswordRequest: {
         type: "object",
         required: ["token", "new_password", "confirm_password"],
@@ -63,23 +98,34 @@ export const openApiSpec = {
           confirm_password: { type: "string", minLength: 8 },
         },
       },
+
       OtpSendRequest: {
         type: "object",
         required: ["email"],
         properties: {
           email: { type: "string", format: "email" },
-          purpose: { type: "string", enum: ["login", "register", "reset_password"], default: "login" },
+          purpose: {
+            type: "string",
+            enum: ["login", "register", "reset_password"],
+            default: "login",
+          },
         },
       },
+
       OtpVerifyRequest: {
         type: "object",
         required: ["email", "code"],
         properties: {
           email: { type: "string", format: "email" },
-          purpose: { type: "string", enum: ["login", "register", "reset_password"], default: "login" },
+          purpose: {
+            type: "string",
+            enum: ["login", "register", "reset_password"],
+            default: "login",
+          },
           code: { type: "string", example: "123456" },
         },
       },
+
       TokenResponse: {
         type: "object",
         properties: {
@@ -111,8 +157,59 @@ export const openApiSpec = {
           seats: { type: "integer", minimum: 1, maximum: 500, default: 1 },
         },
       },
+
+      GiftCardPurchaseRequest: {
+        type: "object",
+        required: ["productId", "denominationId", "recipientName"],
+        properties: {
+          productId: { type: "integer", example: 1 },
+          denominationId: { type: "integer", example: 1 },
+          recipientName: { type: "string", example: "Rahul Sharma" },
+          recipientEmail: {
+            type: "string",
+            format: "email",
+            example: "rahul@example.com",
+          },
+          recipientPhone: { type: "string", example: "+919820012345" },
+          giftingIntent: { type: "string", example: "birthday" },
+          personalizedMessage: {
+            type: "string",
+            example: "Wishing you a wonderful birthday!",
+          },
+          deliveryMethod: {
+            type: "string",
+            enum: ["email", "sms"],
+            default: "email",
+          },
+          scheduledDeliveryAt: {
+            type: "string",
+            format: "date-time",
+          },
+          paymentSource: { type: "string", example: "wallet" },
+        },
+      },
+
+      GiftCardRedemptionRequest: {
+        type: "object",
+        required: ["voucherCode", "amount"],
+        properties: {
+          voucherCode: {
+            type: "string",
+            example: "SGV-12AB34CD56EF",
+          },
+          amount: {
+            type: "number",
+            example: 1000,
+          },
+          reference: {
+            type: "string",
+            example: "ORDER-1001",
+          },
+        },
+      },
     },
   },
+
   paths: {
     "/api/v1/referrals/code": {
   get: {
@@ -327,139 +424,423 @@ export const openApiSpec = {
     },
   },
 },
+
+    // SYSTEM
     "/api/v1/health": {
-      get: { tags: ["system"], summary: "Health", responses: { "200": { description: "Successful Response" } } },
+      get: {
+        tags: ["system"],
+        summary: "Health Check",
+        responses: {
+          "200": { description: "Backend and database are healthy" },
+          "503": { description: "Database unavailable" },
+        },
+      },
     },
+
+    // AUTH
+
     "/api/v1/auth/register": {
       post: {
         tags: ["auth"],
-        summary: "Register",
-        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/RegisterRequest" } } } },
+        summary: "Register User",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/RegisterRequest" },
+            },
+          },
+        },
         responses: {
-          "201": { description: "Successful Response", content: { "application/json": { schema: { $ref: "#/components/schemas/TokenResponse" } } } },
-          "409": { description: "Email is already registered." },
-          "422": { description: "Validation Error" },
+          "201": { description: "User registered successfully" },
+          "409": { description: "Email already registered" },
+          "422": { description: "Validation error" },
         },
       },
     },
+
     "/api/v1/auth/login": {
       post: {
         tags: ["auth"],
-        summary: "Login",
-        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/LoginRequest" } } } },
+        summary: "Login User",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/LoginRequest" },
+            },
+          },
+        },
         responses: {
-          "200": { description: "Successful Response", content: { "application/json": { schema: { $ref: "#/components/schemas/TokenResponse" } } } },
-          "401": { description: "Invalid email or password." },
-          "423": { description: "Account locked temporarily." },
+          "200": {
+            description: "Login successful",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/TokenResponse" },
+              },
+            },
+          },
+          "401": { description: "Invalid credentials" },
         },
       },
     },
+
     "/api/v1/auth/sso": {
       post: {
         tags: ["auth"],
         summary: "SSO Login",
-        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/SsoLoginRequest" } } } },
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/SsoLoginRequest" },
+            },
+          },
+        },
         responses: {
-          "200": { description: "Successful Response", content: { "application/json": { schema: { $ref: "#/components/schemas/TokenResponse" } } } },
-          "401": { description: "Invalid or expired SSO token." },
+          "200": { description: "SSO login successful" },
+          "401": { description: "Invalid SSO token" },
         },
       },
     },
+
     "/api/v1/auth/refresh": {
       post: {
         tags: ["auth"],
         summary: "Refresh Tokens",
-        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/RefreshTokenRequest" } } } },
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/RefreshTokenRequest" },
+            },
+          },
+        },
         responses: {
-          "200": { description: "Successful Response", content: { "application/json": { schema: { $ref: "#/components/schemas/TokenResponse" } } } },
-          "401": { description: "Invalid or revoked refresh token." },
+          "200": { description: "Tokens refreshed" },
+          "401": { description: "Invalid refresh token" },
         },
       },
     },
+
     "/api/v1/auth/logout": {
       post: {
         tags: ["auth"],
         summary: "Logout Current Session",
         security: [{ HTTPBearer: [] }],
-        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/RefreshTokenRequest" } } } },
-        responses: { "200": { description: "Signed out." }, "401": { description: "Unauthorized" } },
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/RefreshTokenRequest" },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Logged out" },
+          "401": { description: "Unauthorized" },
+        },
       },
     },
+
     "/api/v1/auth/logout-all": {
       post: {
         tags: ["auth"],
         summary: "Logout All Sessions",
         security: [{ HTTPBearer: [] }],
-        responses: { "200": { description: "Signed out of all sessions." }, "401": { description: "Unauthorized" } },
+        responses: {
+          "200": { description: "All sessions closed" },
+          "401": { description: "Unauthorized" },
+        },
       },
     },
+
     "/api/v1/auth/forgot": {
       post: {
         tags: ["auth"],
-        summary: "Request Password Reset",
-        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/ForgotPasswordRequest" } } } },
-        responses: { "200": { description: "Generic reset response." }, "422": { description: "Validation Error" } },
+        summary: "Forgot Password",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/ForgotPasswordRequest" },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Reset request processed" },
+        },
       },
     },
+
     "/api/v1/auth/reset/validate": {
       post: {
         tags: ["auth"],
         summary: "Validate Reset Token",
-        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/ResetValidateRequest" } } } },
-        responses: { "200": { description: "Valid token." }, "400": { description: "Invalid or expired reset link." } },
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/ResetValidateRequest" },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Token valid" },
+          "400": { description: "Invalid token" },
+        },
       },
     },
+
     "/api/v1/auth/reset": {
       post: {
         tags: ["auth"],
-        summary: "Confirm Password Reset",
-        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/ResetPasswordRequest" } } } },
-        responses: { "200": { description: "Password updated." }, "400": { description: "Invalid token." }, "422": { description: "Validation Error" } },
+        summary: "Reset Password",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/ResetPasswordRequest" },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Password reset successful" },
+          "400": { description: "Invalid token" },
+        },
       },
     },
+
     "/api/v1/auth/otp/send": {
       post: {
         tags: ["auth"],
-        summary: "Send 6-Digit OTP",
-        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/OtpSendRequest" } } } },
-        responses: { "200": { description: "OTP issued." } },
+        summary: "Send OTP",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/OtpSendRequest" },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "OTP sent" },
+        },
       },
     },
+
     "/api/v1/auth/otp/verify": {
       post: {
         tags: ["auth"],
-        summary: "Verify 6-Digit OTP",
-        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/OtpVerifyRequest" } } } },
-        responses: { "200": { description: "OTP verified." }, "401": { description: "Invalid or expired OTP." } },
+        summary: "Verify OTP",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/OtpVerifyRequest" },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "OTP verified" },
+          "401": { description: "Invalid OTP" },
+        },
       },
     },
+
     "/api/v1/auth/me": {
       get: {
         tags: ["auth"],
-        summary: "Me",
+        summary: "Get Current User",
         security: [{ HTTPBearer: [] }],
-        responses: { "200": { description: "Successful Response" }, "401": { description: "Unauthorized" } },
+        responses: {
+          "200": { description: "Current user returned" },
+          "401": { description: "Unauthorized" },
+        },
       },
     },
+
+    // DASHBOARD
+
     "/api/v1/dashboard": {
       get: {
         tags: ["dashboard"],
-        summary: "Get Dashboard KPIs, Membership, Spending Analytics & Activity",
+        summary: "Get Dashboard KPIs and Activity",
         security: [{ HTTPBearer: [] }],
         parameters: [
           {
             name: "category",
             in: "query",
-            required: false,
-            schema: { type: "string", enum: ["All", "Transfers", "Merchant", "Investments"], default: "All" },
+            schema: {
+              type: "string",
+              enum: ["All", "Transfers", "Merchant", "Investments"],
+              default: "All",
+            },
           },
-          { name: "limit", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 50, default: 10 } },
-          { name: "offset", in: "query", required: false, schema: { type: "integer", minimum: 0, default: 0 } },
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", minimum: 1, maximum: 50, default: 10 },
+          },
+          {
+            name: "offset",
+            in: "query",
+            schema: { type: "integer", minimum: 0, default: 0 },
+          },
         ],
         responses: {
-          "200": { description: "Dashboard summary returned." },
+          "200": { description: "Dashboard data returned" },
           "401": { description: "Unauthorized" },
-          "422": { description: "Invalid query parameters." },
+        },
+      },
+    },
+
+    // GIFT CARD CATALOGUE
+
+    "/api/v1/gift-cards/brands": {
+      get: {
+        tags: ["Gift Cards"],
+        summary: "Get All Gift Card Brands",
+        responses: {
+          "200": { description: "Brands retrieved successfully" },
+        },
+      },
+    },
+
+    "/api/v1/gift-cards/categories": {
+      get: {
+        tags: ["Gift Cards"],
+        summary: "Get All Gift Card Categories",
+        responses: {
+          "200": { description: "Categories retrieved successfully" },
+        },
+      },
+    },
+
+    "/api/v1/gift-cards/products": {
+      get: {
+        tags: ["Gift Cards"],
+        summary: "Get Gift Card Products",
+        responses: {
+          "200": { description: "Products retrieved successfully" },
+        },
+      },
+    },
+
+    "/api/v1/gift-cards/products/{id}": {
+      get: {
+        tags: ["Gift Cards"],
+        summary: "Get Gift Card Product Details",
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
+        responses: {
+          "200": { description: "Product details retrieved" },
+          "404": { description: "Product not found" },
+        },
+      },
+    },
+
+    "/api/v1/gift-cards/products/{productId}/denominations": {
+      get: {
+        tags: ["Gift Cards"],
+        summary: "Get Gift Card Denominations",
+        parameters: [
+          {
+            name: "productId",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
+        responses: {
+          "200": { description: "Denominations retrieved" },
+        },
+      },
+    },
+
+    // GIFT CARD PURCHASE
+
+    "/api/v1/gift-cards/purchases": {
+      post: {
+        tags: ["Gift Cards"],
+        summary: "Purchase Gift Card",
+        description: "Creates a gift card purchase for the authenticated customer.",
+        security: [{ HTTPBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/GiftCardPurchaseRequest" },
+            },
+          },
+        },
+        responses: {
+          "201": { description: "Purchase created" },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Validation error" },
+        },
+      },
+    },
+
+    "/api/v1/gift-cards/my-purchases": {
+      get: {
+        tags: ["Gift Cards"],
+        summary: "Get My Gift Card Purchases",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Purchase history retrieved" },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+
+    "/api/v1/gift-cards/my-vouchers": {
+      get: {
+        tags: ["Gift Cards"],
+        summary: "Get My Gift Card Vouchers",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Vouchers retrieved" },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+
+    "/api/v1/gift-cards/portfolio-summary": {
+      get: {
+        tags: ["Gift Cards"],
+        summary: "Get Gift Card Portfolio Summary",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Portfolio summary retrieved" },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+
+    "/api/v1/gift-cards/redeem": {
+      post: {
+        tags: ["Gift Cards"],
+        summary: "Redeem Gift Card Voucher",
+        security: [{ HTTPBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/GiftCardRedemptionRequest" },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Voucher redeemed" },
+          "400": { description: "Invalid or expired voucher" },
+          "401": { description: "Unauthorized" },
         },
       },
     },
