@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bell, ChevronDown, LayoutGrid, LogOut, Menu, MessageSquare, ScanQrCode, UserRound } from "lucide-react";
+import { Bell, ChevronDown, Gem, LayoutGrid, LogOut, Menu, MessageSquare, ScanQrCode, UserRound } from "lucide-react";
 import { ROUTES } from "../../utils/constants";
 
 interface TopNavbarProps {
@@ -79,6 +79,9 @@ export default function TopNavbar({
         )}
 
         <Link to={ROUTES.dashboard} aria-label="Aureus home" className="flex shrink-0 items-center gap-2">
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#0b1b3b] text-[#e6c36a] min-[240px]:h-8 min-[240px]:w-8">
+            <Gem size={16} />
+          </span>
           <span className="font-display text-lg font-extrabold tracking-tight text-[#0b1b3b]">
             AUREUS
           </span>
@@ -116,10 +119,11 @@ export default function TopNavbar({
           <span className="hidden whitespace-nowrap text-sm font-semibold lg:inline">Scan QR</span>
         </button>
 
-        <div className="hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e6c875] bg-[#fffdf5] px-2.5 min-[360px]:flex md:h-11 md:px-4">
-          <span className="hidden text-xs text-slate-500 md:inline">Ledger:</span>
-          <span className="text-xs font-bold text-[#0b1b3b] md:hidden">₹{shortBalance}</span>
-          <span className="hidden text-sm font-bold text-[#0b1b3b] md:inline">₹ {fullBalance}</span>
+        <div className={`${PILL} hidden gap-1.5 whitespace-nowrap px-2 min-[360px]:flex md:px-4`}>
+          <span className="h-2 w-2 rounded-full bg-emerald-500" />
+          <span className="hidden text-xs text-slate-500 md:inline">Vault:</span>
+          <span className="text-xs font-bold text-slate-900 md:hidden">₹{shortBalance}</span>
+          <span className="hidden text-sm font-bold text-slate-900 md:inline">₹ {fullBalance}</span>
         </div>
 
         <button
