@@ -84,6 +84,11 @@ model UserAccount {
   resolvedTickets    Ticket[]             @relation("TicketResolver")
   ticketMessages     TicketMessage[]
   attachments        Attachment[]
+  apiKeys            ApiKey[]
+  autopayMandates    AutopayMandate[]
+  notifications      Notification[]
+  notificationPref   NotificationPreference?
+  dispatchChannels   DispatchChannel[]
 
   @@map("user_accounts")
 }
@@ -345,6 +350,88 @@ model TicketMessage {
 
   @@index([ticketId, createdAt], map: "idx_ticket_msgs")
   @@map("ticket_messages")
+}
+
+// =====================================================================
+// Settings & Compliance (Notifications & Security Alerts) models
+// =====================================================================
+model ApiKey {
+  id               Int         @id @default(autoincrement())
+  userId           Int         @map("user_id")
+  clientIdentifier String      @unique @map("client_identifier")
+  secretHash       String      @map("secret_hash")
+  secretLast4      String?     @map("secret_last4")
+  environment      String      @default("sandbox")
+  rateLimitPerMin  Int         @default(1000) @map("rate_limit_per_min")
+  status           String      @default("active")
+  lastRotatedAt    DateTime?   @map("last_rotated_at") @db.Timestamptz(6)
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  user             UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status], map: "idx_api_keys_user")
+  @@map("api_keys")
+}
+
+model AutopayMandate {
+  id             Int         @id @default(autoincrement())
+  userId         Int         @map("user_id")
+  payeeName      String      @map("payee_name")
+  mandateType    String      @map("mandate_type")
+  limitPaise     BigInt      @map("limit_paise")
+  frequency      String
+  nextDebitDate  DateTime?   @map("next_debit_date") @db.Date
+  estAmountPaise BigInt?     @map("est_amount_paise")
+  status         String      @default("active")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  user           UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, createdAt], map: "idx_mandates_user")
+  @@map("autopay_mandates")
+}
+
+model Notification {
+  id          Int         @id @default(autoincrement())
+  userId      Int         @map("user_id")
+  category    String
+  title       String
+  body        String?
+  badgeLabel  String?     @map("badge_label")
+  priority    String      @default("normal")
+  actionLabel String?     @map("action_label")
+  actionUrl   String?     @map("action_url")
+  relatedType String?     @map("related_type")
+  relatedId   Int?        @map("related_id")
+  isRead      Boolean     @default(false) @map("is_read")
+  isArchived  Boolean     @default(false) @map("is_archived")
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  user        UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt], map: "idx_notif_user")
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  userId       Int         @id @map("user_id")
+  focusMode    Boolean     @default(false) @map("focus_mode")
+  channelsJson Json?       @map("channels_json")
+  updatedAt    DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user         UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model DispatchChannel {
+  id                Int         @id @default(autoincrement())
+  userId            Int         @map("user_id")
+  channelType       String      @map("channel_type")
+  label             String
+  destinationMasked String?     @map("destination_masked")
+  status            String      @default("active")
+  isEnabled         Boolean     @default(true) @map("is_enabled")
+  user              UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_dispatch_user")
+  @@map("dispatch_channels")
 }
 
 // =====================================================================
