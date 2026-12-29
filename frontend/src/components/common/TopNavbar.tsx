@@ -1,13 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bell, ChevronDown, LayoutGrid, LogOut, Menu, MessageSquare, ScanQrCode, UserRound } from "lucide-react";
+import { Bell, ChevronDown, Gem, Headphones, LayoutGrid, LogOut, Menu, MessageSquare, ScanQrCode, Search, UserRound } from "lucide-react";
 import { ROUTES } from "../../utils/constants";
 
-interface TopNavbarProps {
+export interface TopNavbarProps {
   userName?: string;
   userRole?: string;
   avatarUrl?: string;
   vaultBalance?: number;
+  brandBadge?: string;
+  hideGemLogo?: boolean;
+  searchPlaceholder?: string;
+  useSearchIcon?: boolean;
+  useLedgerPill?: boolean;
+  ledgerBgClass?: string;
+  ledgerDotClass?: string;
+  ledgerLabel?: string;
+  showSupportIcon?: boolean;
+  supportOnlineDot?: boolean;
+  notificationCount?: number;
   onMenuClick?: () => void;
   onScanQR?: () => void;
   onNotifications?: () => void;
@@ -25,6 +36,17 @@ export default function TopNavbar({
   userRole = "Managing Patron",
   avatarUrl = "",
   vaultBalance = 485250,
+  brandBadge = "VAULT",
+  hideGemLogo = false,
+  searchPlaceholder = "Search credit...",
+  useSearchIcon = false,
+  useLedgerPill = false,
+  ledgerBgClass = "border-[#e6c875] bg-[#fffdf5]",
+  ledgerDotClass = "bg-emerald-500",
+  ledgerLabel,
+  showSupportIcon = false,
+  supportOnlineDot = false,
+  notificationCount,
   onMenuClick,
   onScanQR = () => {},
   onNotifications = () => {},
@@ -79,22 +101,31 @@ export default function TopNavbar({
         )}
 
         <Link to={ROUTES.dashboard} aria-label="Aureus home" className="flex shrink-0 items-center gap-2">
+          {!hideGemLogo && (
+            <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#0b1b3b] text-[#e6c36a] min-[240px]:h-8 min-[240px]:w-8">
+              <Gem size={16} />
+            </span>
+          )}
           <span className="font-display text-lg font-extrabold tracking-tight text-[#0b1b3b]">
             AUREUS
           </span>
-          <span className="hidden rounded-md bg-[#eef2ff] px-2 py-0.5 text-[11px] font-semibold tracking-wide text-slate-600 sm:inline">
-            VAULT
+          <span className="hidden rounded-md bg-[#eef2ff] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-slate-600 sm:inline">
+            {brandBadge}
           </span>
         </Link>
 
-        <label className="hidden h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 focus-within:border-[#c9a14a] min-[220px]:flex md:ml-2 md:h-11 md:max-w-[230px] md:px-3.5">
-          <LayoutGrid size={16} className="shrink-0 text-slate-500" />
+        <label className="hidden h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 focus-within:border-[#c9a14a] min-[220px]:flex md:ml-2 md:h-11 md:max-w-[260px] md:px-3.5">
+          {useSearchIcon ? (
+            <Search size={16} className="shrink-0 text-slate-500" />
+          ) : (
+            <LayoutGrid size={16} className="shrink-0 text-slate-500" />
+          )}
           <input
             id="search-input"
             ref={searchRef}
             type="search"
-            aria-label="Search credit"
-            placeholder="Search credit..."
+            aria-label={searchPlaceholder}
+            placeholder={searchPlaceholder}
             onKeyDown={(e) => {
               const query = e.currentTarget.value.trim();
               if (e.key === "Enter" && query) onSearch(query);
@@ -116,10 +147,19 @@ export default function TopNavbar({
           <span className="hidden whitespace-nowrap text-sm font-semibold lg:inline">Scan QR</span>
         </button>
 
-        <div className="hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e6c875] bg-[#fffdf5] px-2.5 min-[360px]:flex md:h-11 md:px-4">
-          <span className="hidden text-xs text-slate-500 md:inline">Ledger:</span>
-          <span className="text-xs font-bold text-[#0b1b3b] md:hidden">₹{shortBalance}</span>
-          <span className="hidden text-sm font-bold text-[#0b1b3b] md:inline">₹ {fullBalance}</span>
+        <div
+          className={`${
+            useLedgerPill
+              ? `h-9 shrink-0 items-center rounded-full border md:h-11 ${ledgerBgClass}`
+              : PILL
+          } hidden gap-1.5 whitespace-nowrap px-2 min-[360px]:flex md:px-4`}
+        >
+          <span className={`h-2 w-2 shrink-0 rounded-full ${ledgerDotClass}`} />
+          <span className="hidden text-xs text-slate-500 md:inline">
+            {ledgerLabel ?? (useLedgerPill ? "Ledger:" : "Vault:")}
+          </span>
+          <span className="text-xs font-bold text-slate-900 md:hidden">₹{shortBalance}</span>
+          <span className="hidden text-sm font-bold text-slate-900 md:inline">₹ {fullBalance}</span>
         </div>
 
         <button
@@ -129,15 +169,24 @@ export default function TopNavbar({
           className={`${ICON_BTN} relative ml-auto hidden min-[180px]:flex md:ml-auto`}
         >
           <Bell size={18} />
-          <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white md:top-2.5" />
+          {notificationCount ? (
+            <span className="absolute -right-0.5 -top-0.5 grid h-4 w-4 place-items-center rounded-full bg-red-600 text-[9px] font-bold text-white ring-2 ring-white">
+              {notificationCount}
+            </span>
+          ) : (
+            <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white md:top-2.5" />
+          )}
         </button>
         <button
           type="button"
           onClick={onMessages}
-          aria-label="Messages"
-          className={`${ICON_BTN} hidden min-[320px]:flex`}
+          aria-label={showSupportIcon ? "Support" : "Messages"}
+          className={`${ICON_BTN} relative hidden min-[320px]:flex`}
         >
-          <MessageSquare size={18} />
+          {showSupportIcon ? <Headphones size={18} /> : <MessageSquare size={18} />}
+          {supportOnlineDot && (
+            <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white md:top-2.5" />
+          )}
         </button>
 
         <span className="mx-1 hidden h-8 w-px shrink-0 bg-slate-200 md:block" />

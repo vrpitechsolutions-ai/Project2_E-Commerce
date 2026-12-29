@@ -10,14 +10,17 @@ import {
   ProtectedRoute,
   RegisterPage,
 } from "../features/auth";
+import { BankAccounts } from "../features/bank-accounts";
 import BuyProductsPage from "../features/buy-products/BuyProductsPage";
 import { CardsPage } from "../features/cards";
+import CompliancePage from "../features/compliance/pages/CompliancePage";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
 import { FlightsPage } from "../features/flights";
 import { ObligationsPage } from "../features/obligations";
 import OttSubscriptionsPage from "../features/ott/pages/OttSubscriptionsPage";
 import { ReferralPage } from "../features/referrals";
 import { ProfilePage } from "../features/services";
+import { SettingsPage } from "../features/settings";
 import { SupportLedgerPage } from "../features/support";
 
 import { ROUTES } from "../utils/constants";
@@ -28,26 +31,15 @@ const dashboardSections = [
   { path: "transfers", title: "Transfers" },
   { path: "investments", title: "Investments" },
   { path: "analytics", title: "Analytics" },
-  { path: "compliance", title: "Compliance" },
-  { path: "settings", title: "Settings" },
 ];
 
 export const router = createBrowserRouter([
-  // AUTHENTICATION
-  {
-    path: ROUTES.login,
-    element: <LoginPage />,
-  },
-  {
-    path: ROUTES.register,
-    element: <RegisterPage />,
-  },
-  {
-    path: ROUTES.forgotPassword,
-    element: <ForgotPasswordPage />,
-  },
+  // Authentication
+  { path: ROUTES.login, element: <LoginPage /> },
+  { path: ROUTES.register, element: <RegisterPage /> },
+  { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
 
-  // PROTECTED DASHBOARD
+  // Protected dashboard
   {
     path: ROUTES.dashboard,
     element: (
@@ -57,6 +49,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: "bank-accounts", element: <BankAccounts /> },
       { path: "referrals", element: <ReferralPage /> },
       { path: "cards", element: <CardsPage /> },
       { path: "ott", element: <OttSubscriptionsPage /> },
@@ -65,6 +58,8 @@ export const router = createBrowserRouter([
       { path: "obligations", element: <ObligationsPage /> },
       { path: "support-ledger", element: <SupportLedgerPage /> },
       { path: "flights", element: <FlightsPage /> },
+      { path: "compliance", element: <CompliancePage /> },
+      { path: "settings", element: <SettingsPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,
         element: <SectionPlaceholder title={title} />,
@@ -72,7 +67,7 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // PROFILE AND SERVICES
+  // Profile and services
   {
     element: <DashboardLayout />,
     children: [
@@ -81,7 +76,7 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // TERMS AND OTHER PUBLIC PAGES
+  // Terms and placeholder pages
   { path: ROUTES.terms, element: <Terms /> },
   { path: ROUTES.support, element: <PlaceholderPage title="Support" /> },
   { path: ROUTES.security, element: <PlaceholderPage title="Security" /> },
@@ -89,9 +84,5 @@ export const router = createBrowserRouter([
   { path: ROUTES.compliance, element: <PlaceholderPage title="Compliance Status" /> },
   { path: ROUTES.rbiDisclosure, element: <PlaceholderPage title="RBI Disclosure" /> },
 
-  // FALLBACK
-  {
-    path: "*",
-    element: <Navigate to={ROUTES.login} replace />,
-  },
+  { path: "*", element: <Navigate to={ROUTES.login} replace /> },
 ]);

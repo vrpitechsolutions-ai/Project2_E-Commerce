@@ -33,6 +33,7 @@ export default function LoginForm() {
   const [otpNotice, setOtpNotice] = useState("");
 
   function toggleOtpMode() {
+    setIsOtpMode((prev) => !prev);
     setIsOtpMode((previous) => !previous);
     setErrors({});
     setLoginError("");
@@ -41,7 +42,6 @@ export default function LoginForm() {
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-
     setLoginError("");
     setOtpNotice("");
 
@@ -73,7 +73,6 @@ export default function LoginForm() {
       );
       return;
     }
-
     setErrors({});
 
     // Demo authentication only
@@ -124,6 +123,7 @@ export default function LoginForm() {
           onClick={toggleOtpMode}
           className="text-base font-medium text-gold-700 hover:underline"
         >
+          {isOtpMode ? "Log in with password instead?" : "Log in with OTP instead?"}
           {isOtpMode
             ? "Log in with password instead?"
             : "Log in with OTP instead?"}
@@ -167,6 +167,7 @@ export default function LoginForm() {
         </p>
       )}
 
+      {/* TODO: Remove together with the demo login. */}
       <p className="text-xs text-slate-500">
         Demo login: {DUMMY_USER.email} / {DUMMY_USER.password}
       </p>

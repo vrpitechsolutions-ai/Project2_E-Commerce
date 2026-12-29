@@ -6,7 +6,6 @@ interface SidebarEliteCardProps {
   onInvite?: () => void;
 }
 
-
 export default function SidebarEliteCard({ onInvite }: SidebarEliteCardProps) {
   const navigate = useNavigate();
   return (

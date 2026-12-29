@@ -7,9 +7,9 @@ import {
   Tv,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { ROUTES } from "../../../utils/constants";
 import Notice from "../../../components/ui/Notice";
 import { useNotice } from "../../../hooks/useNotice";
+import { ROUTES } from "../../../utils/constants";
 
 
 const services = [
@@ -52,7 +52,7 @@ export default function QuickActions() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-display text-base font-bold text-[#101B30] [overflow-wrap:anywhere] sm:text-lg">
-            Quick Services & Utilities
+            Quick Services &amp; Utilities
           </h2>
 
           <p className="mt-1 text-xs text-gray-500 [overflow-wrap:anywhere]">
