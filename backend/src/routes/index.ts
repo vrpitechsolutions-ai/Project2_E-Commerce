@@ -17,6 +17,7 @@ import productRoutes from "./product.routes";
 import referralRoutes from "./referral.routes";
 
 import { supportRoutes } from "./support.routes";
+import createChatCallsRoutes from "./chat-calls.routes";
 
 const v1Router = Router();
 
@@ -31,6 +32,12 @@ v1Router.use("/order-items", orderItemRoutes);
 v1Router.use("/referrals", referralRoutes);
 
 v1Router.use("/support", supportRoutes);
+
+// Chat & Calls routes
+v1Router.use(
+  "/chat-calls",
+  createChatCallsRoutes(prisma, requireAuth)
+);
 
 // Service routes
 v1Router.use(
