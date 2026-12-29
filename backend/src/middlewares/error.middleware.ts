@@ -56,6 +56,10 @@ export function errorHandler(err: unknown, req: Request, res: Response, next: Ne
     res.status(err.statusCode).json({ detail: err.message });
     return;
   }
+  if (err instanceof SyntaxError && "body" in err) {
+    res.status(400).json({ detail: "Invalid JSON payload." });
+    return;
+  }
   logger.error({ err }, "Unhandled error");
   res.status(500).json({ detail: "Internal server error." });
 }

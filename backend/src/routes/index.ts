@@ -13,13 +13,14 @@ import orderItemRoutes from "./order-item.routes";
 import orderRoutes from "./order.routes";
 import productRoutes from "./product.routes";
 import referralRoutes from "./referral.routes";
-
+import treasuryRoutes from "./treasury.routes";
 import { supportRoutes } from "./support.routes";
 
 const v1Router = Router();
 
 v1Router.use("/auth", authRoutes);
 v1Router.use("/dashboard", dashboardRoutes);
+v1Router.use("/treasury", treasuryRoutes);
 v1Router.use("/bank-accounts", bankAccountRoutes);
 v1Router.use("/dashboard", dashboardRoutes);
 v1Router.use("/products", productRoutes);
