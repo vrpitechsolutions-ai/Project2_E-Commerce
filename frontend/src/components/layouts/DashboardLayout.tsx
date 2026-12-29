@@ -5,6 +5,7 @@ import { useNotice } from "../../hooks/useNotice";
 import { ROUTES } from "../../utils/constants";
 import DashboardFooter from "../common/DashboardFooter";
 import Notice from "../ui/Notice";
+import SovereignScannerModal from "../../features/dashboard/components/SovereignScannerModal";
 import TopNavbar from "../common/TopNavbar";
 import Sidebar from "./sidebar/Sidebar";
 
@@ -14,6 +15,7 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
@@ -38,20 +40,25 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     <div className="flex min-h-dvh overflow-x-clip bg-[#f7f8fc] text-ink">
       <Sidebar isOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex w-full min-w-0 flex-1 flex-col">
         <TopNavbar
           userName={user?.name}
-          onMenuClick={() => setMobileOpen(true)}
-          onScanQR={() => show("Scan QR is coming soon.")}
+          onMenuClick={() => setMobileOpen((prev) => !prev)}
+          onScanQR={() => setScannerOpen(true)}
           onNotifications={() => show("Notifications are coming soon.")}
           onMessages={() => show("Messages are coming soon.")}
           onLogout={handleLogout}
         />
-        <main className="min-w-0 flex-1 overflow-x-clip px-2 py-4 min-[240px]:px-3 min-[360px]:px-4 sm:px-8 sm:py-6">
-          {children ?? <Outlet />}
+        <main className="min-w-0 flex-1 overflow-x-clip px-2 py-4 min-[240px]:px-3 min-[360px]:px-4 sm:px-6 sm:py-6">
+          {children ?? <Outlet context={{ openScanQR: () => setScannerOpen(true) }} />}
         </main>
         <DashboardFooter />
         <Notice message={message} />
+        <SovereignScannerModal
+          isOpen={scannerOpen}
+          onClose={() => setScannerOpen(false)}
+          userName={user?.name}
+        />
       </div>
     </div>
   );
