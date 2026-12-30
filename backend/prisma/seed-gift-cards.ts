@@ -1,9 +1,4 @@
-import "dotenv/config";
-import { prisma as basePrisma } from "../src/config/database.config";
-
-const prisma = basePrisma as any;
-
-async function main() {
+export async function seedGiftCards(prisma: any) {
   const categories = [
     {
       name: "Luxury Hospitality",
@@ -125,6 +120,79 @@ async function main() {
     }
   }
 
+  const testVoucherCode = "SGV-12AB34CD56EF";
+  const seedTestVoucher = process.env.NODE_ENV !== "production";
+
+  if (seedTestVoucher) {
+    const testUser = await prisma.userAccount.findUnique({
+      where: { email: "client@auraluxe.com" },
+    });
+    if (!testUser) {
+      throw new Error(
+        "Cannot seed gift-card voucher: demo user client@auraluxe.com was not found",
+      );
+    }
+
+    const existingVoucher = await prisma.giftCardVoucher.findUnique({
+      where: { voucherCode: testVoucherCode },
+      include: { purchase: true },
+    });
+    if (existingVoucher) {
+      if (existingVoucher.purchase.userId !== testUser.userId) {
+        throw new Error(`Cannot seed ${testVoucherCode}: voucher belongs to another user`);
+      }
+    } else {
+      const product = await prisma.giftCardProduct.findUnique({
+        where: { sku: "AURA-GC-TAJ-01" },
+      });
+      if (!product) {
+        throw new Error(
+          "Cannot seed gift-card voucher: Taj gift-card product was not found",
+        );
+      }
+
+      const denomination = await prisma.giftCardDenomination.findUnique({
+        where: {
+          productId_amountPaise: {
+            productId: product.id,
+            amountPaise: 100000n,
+          },
+        },
+      });
+      if (!denomination) {
+        throw new Error(
+          "Cannot seed gift-card voucher: INR 1,000 denomination was not found",
+        );
+      }
+
+      await prisma.$transaction(async (tx: any) => {
+        const purchase = await tx.giftCardPurchase.create({
+          data: {
+            userId: testUser.userId,
+            userAccountId: testUser.id,
+            productId: product.id,
+            denominationId: denomination.id,
+            amountPaise: 100000n,
+            recipientName: testUser.fullName,
+            recipientEmail: testUser.email,
+            paymentSource: "seed",
+            paymentReference: "TEST-GIFT-CARD-SEED",
+            status: "completed",
+          },
+        });
+
+        await tx.giftCardVoucher.create({
+          data: {
+            purchaseId: purchase.purchaseId,
+            voucherCode: testVoucherCode,
+            amountPaise: 100000n,
+            status: "active",
+          },
+        });
+      });
+    }
+  }
+
   const [catCount, brandCount, prodCount, denomCount] = await Promise.all([
     prisma.giftCardCategory.count(),
     prisma.giftCardBrand.count(),
@@ -132,16 +200,10 @@ async function main() {
     prisma.giftCardDenomination.count(),
   ]);
 
+  const voucherSeedMessage = seedTestVoucher
+    ? `test voucher ${testVoucherCode}`
+    : "no test voucher in production";
   console.log(
-    `Seeded gift cards: ${catCount} categories, ${brandCount} brands, ${prodCount} products, ${denomCount} denominations.`,
+    `Seeded gift cards: ${catCount} categories, ${brandCount} brands, ${prodCount} products, ${denomCount} denominations; ${voucherSeedMessage}.`,
   );
 }
-
-main()
-  .catch((err) => {
-    console.error("Gift card seed failed:", err);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await basePrisma.$disconnect();
-  });
