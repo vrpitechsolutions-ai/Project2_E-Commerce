@@ -14,6 +14,7 @@ import { InvoicingPage } from "../features/invoicing";
 import OttSubscriptionsPage from "../features/ott/pages/OttSubscriptionsPage";
 import { ReferralPage } from "../features/referrals";
 import { ProfilePage } from "../features/services";
+import ChatPage from "../features/chat/ChatPage";
 import { SettingsPage } from "../features/settings";
 import { SupportLedgerPage } from "../features/support";
 import { ROUTES } from "../utils/constants";
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
       { path: "support-ledger", element: <SupportLedgerPage /> },
       { path: "flights", element: <FlightsPage /> },
       { path: "compliance", element: <CompliancePage /> },
+      { path: "chat", element: <ChatPage /> },
       { path: "settings", element: <SettingsPage /> },
       ...dashboardSections.map(({ path, title }) => ({
         path,
