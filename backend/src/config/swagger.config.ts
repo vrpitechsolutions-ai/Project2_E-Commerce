@@ -838,9 +838,18 @@ export const openApiSpec = {
           },
         },
         responses: {
-          "200": { description: "Voucher redeemed" },
-          "400": { description: "Invalid or expired voucher" },
+          "200": {
+            description:
+              "Voucher redeemed or prior redemption returned for an identical reference",
+          },
+          "400": {
+            description: "Invalid amount, expired voucher, or voucher already redeemed",
+          },
           "401": { description: "Unauthorized" },
+          "404": { description: "Voucher is unavailable or not found" },
+          "409": {
+            description: "Reference was already used for a different redemption amount",
+          },
         },
       },
     },
