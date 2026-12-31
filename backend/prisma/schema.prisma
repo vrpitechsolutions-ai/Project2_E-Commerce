@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -78,13 +79,14 @@ model UserAccount {
   receivedReferral   Referral?            @relation("ReferredUser")
   reviewedReferrals  Referral[]           @relation("ReferralReviewer")
   referralRewards    ReferralReward[]
-  // DISABLED: Replaced by team's full-project database/schema.sql (tickets, ticket_messages)
-  // supportTickets     SupportTicket[]
   tickets            Ticket[]             @relation("TicketOwner")
   assignedTickets    Ticket[]             @relation("TicketAgent")
   resolvedTickets    Ticket[]             @relation("TicketResolver")
   ticketMessages     TicketMessage[]
   attachments        Attachment[]
+  savedLines         SavedLine[]
+  recharges          Recharge[]
+  paymentAttempts    PaymentAttempt[]
   orders             Order[]
   subscriptions      Subscription[]
   cardApplications   CardApplication[]
@@ -259,13 +261,10 @@ model Referral {
   reviewedByUserId String?        @map("reviewed_by_user_id")
   rejectionReason  String?        @map("rejection_reason")
 
-  referrer UserAccount @relation("Referrer", fields: [referrerUserId], references: [userId])
-
-  referredUser UserAccount @relation("ReferredUser", fields: [referredUserId], references: [userId])
-
-  reviewedBy UserAccount? @relation("ReferralReviewer", fields: [reviewedByUserId], references: [userId])
-
-  reward ReferralReward?
+  referrer     UserAccount     @relation("Referrer", fields: [referrerUserId], references: [userId])
+  referredUser UserAccount     @relation("ReferredUser", fields: [referredUserId], references: [userId])
+  reviewedBy   UserAccount?    @relation("ReferralReviewer", fields: [reviewedByUserId], references: [userId])
+  reward       ReferralReward?
 
   @@index([referrerUserId, status])
   @@index([status, appliedAt])
@@ -281,16 +280,13 @@ model ReferralReward {
   createdAt      DateTime             @default(now()) @map("created_at")
   creditedAt     DateTime?            @map("credited_at")
 
-  referral Referral @relation(fields: [referralId], references: [id])
-
+  referral Referral    @relation(fields: [referralId], references: [id])
   referrer UserAccount @relation(fields: [referrerUserId], references: [userId])
 
   @@index([referrerUserId, status])
   @@map("referral_rewards")
 }
-// =====================================================================
-// Team full-project database/schema.sql Support Ledger models
-// =====================================================================
+
 model Attachment {
   id             Int             @id @default(autoincrement())
   uploadedBy     Int?            @map("uploaded_by")
@@ -352,6 +348,7 @@ model TicketMessage {
 }
 
 // =====================================================================
+// INVOICING - RECHARGES & TELECOM PRIVILEGES
 // Team full-project database/schema.sql OTT / Buy Products models
 // =====================================================================
 model ProductCategory {
@@ -511,35 +508,162 @@ model CardApplication {
 //   - attachments
 //   - audit_logs (or auth_audit_logs for auth/user_accounts)
 // =====================================================================
-// model SupportTicket {
-//   id        Int                    @id @default(autoincrement())
-//   ticketId  String                 @unique @map("ticket_id")
-//   userId    String                 @map("user_id")
-//   subject   String
-//   category  String
-//   priority  String                 @default("Medium")
-//   status    String                 @default("Open")
-//   desk      String                 @default("Unassigned")
-//   icon      String                 @default("bank")
-//   createdAt DateTime               @default(now()) @map("created_at")
-//   updatedAt DateTime               @default(now()) @updatedAt @map("updated_at")
-//   user      UserAccount            @relation(fields: [userId], references: [userId], onDelete: Cascade)
-//   messages  SupportTicketMessage[]
-//
-//   @@index([userId, status, priority, createdAt])
-//   @@map("support_tickets")
-// }
-//
-// model SupportTicketMessage {
-//   id             Int           @id @default(autoincrement())
-//   ticketId       String        @map("ticket_id")
-//   senderRole     String        @default("me") @map("sender_role")
-//   body           String
-//   attachmentName String?       @map("attachment_name")
-//   note           String?
-//   createdAt      DateTime      @default(now()) @map("created_at")
-//   ticket         SupportTicket @relation(fields: [ticketId], references: [ticketId], onDelete: Cascade)
-//
-//   @@index([ticketId, createdAt])
-//   @@map("support_ticket_messages")
-// }
+
+model TelecomOperator {
+  id     Int     @id @default(autoincrement())
+  name   String
+  type   String
+  circle String?
+
+  plans      RechargePlan[]
+  savedLines SavedLine[]
+
+  @@map("telecom_operators")
+}
+
+model RechargePlan {
+  id              Int     @id @default(autoincrement())
+  operatorId      Int     @map("operator_id")
+  pricePaise      BigInt  @map("price_paise")
+  validityDays    Int?    @map("validity_days")
+  dataDesc        String? @map("data_desc")
+  voiceDesc       String? @map("voice_desc")
+  smsDesc         String? @map("sms_desc")
+  tags            String?
+  tab             String?
+  cashbackPercent Float   @default(0) @map("cashback_percent")
+  isActive        Boolean @default(true) @map("is_active")
+
+  operator  TelecomOperator @relation(fields: [operatorId], references: [id], onDelete: NoAction)
+  recharges Recharge[]
+
+  @@map("recharge_plans")
+}
+
+model SavedLine {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  label      String
+  identifier String
+  lineType   String   @map("line_type")
+  operatorId Int?     @map("operator_id")
+  isSelf     Boolean  @default(false) @map("is_self")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user      UserAccount      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  operator  TelecomOperator? @relation(fields: [operatorId], references: [id], onDelete: NoAction)
+  recharges Recharge[]
+
+  @@index([userId])
+  @@map("saved_lines")
+}
+
+model Coupon {
+  id           Int       @id @default(autoincrement())
+  code         String    @unique
+  description  String?
+  discountType String    @map("discount_type")
+  value        BigInt
+  appliesTo    String    @default("all") @map("applies_to")
+  minTier      String?   @map("min_tier")
+  validFrom    DateTime? @map("valid_from") @db.Date
+  validTo      DateTime? @map("valid_to") @db.Date
+  usageLimit   Int?      @map("usage_limit")
+  usedCount    Int       @default(0) @map("used_count")
+  isActive     Boolean   @default(true) @map("is_active")
+
+  membershipTier MembershipTier? @relation(fields: [minTier], references: [code], onDelete: NoAction)
+  recharges      Recharge[]
+
+  @@map("coupons")
+}
+
+model Recharge {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @map("user_id")
+  lineId        Int      @map("line_id")
+  planId        Int      @map("plan_id")
+  couponId      Int?     @map("coupon_id")
+  basePaise     BigInt   @map("base_paise")
+  discountPaise BigInt   @default(0) @map("discount_paise")
+  cashbackPaise BigInt   @default(0) @map("cashback_paise")
+  netPaise      BigInt   @map("net_paise")
+  status        String   @default("pending")
+  transactionId Int?     @map("transaction_id")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user            UserAccount      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  line            SavedLine        @relation(fields: [lineId], references: [id], onDelete: NoAction)
+  plan            RechargePlan     @relation(fields: [planId], references: [id], onDelete: NoAction)
+  coupon          Coupon?          @relation(fields: [couponId], references: [id], onDelete: NoAction)
+  paymentAttempts PaymentAttempt[]
+
+  @@index([userId, createdAt])
+  @@map("recharges")
+}
+
+model Gateway {
+  id                     Int      @id @default(autoincrement())
+  code                   String   @unique
+  name                   String
+  description            String?
+  railGroup              String   @default("INR") @map("rail_group")
+  mode                   String   @default("sandbox")
+  isEnabled              Boolean  @default(true) @map("is_enabled")
+  allocationPercent      Int      @default(0) @map("allocation_percent")
+  priority               Int      @default(1)
+  keyId                  String?  @map("key_id")
+  secretEncrypted        String?  @map("secret_encrypted")
+  webhookUrl             String?  @map("webhook_url")
+  webhookSecretEncrypted String? @map("webhook_secret_encrypted")
+  circuitBreakerEnabled  Boolean  @default(true) @map("circuit_breaker_enabled")
+  breakerErrorRatePct    Float    @default(0.5) @map("breaker_error_rate_pct")
+  breakerWindowSec       Int      @default(60) @map("breaker_window_sec")
+  failoverGatewayId      Int?     @map("failover_gateway_id")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  failoverGateway Gateway?        @relation("GatewayFailover", fields: [failoverGatewayId], references: [id], onDelete: NoAction)
+  failoverFor     Gateway[]       @relation("GatewayFailover")
+  paymentAttempts PaymentAttempt[]
+
+  @@map("gateways")
+}
+
+model PaymentAttempt {
+  id                BigInt   @id @default(autoincrement())
+  userId            Int      @map("user_id")
+  rechargeId        Int?     @map("recharge_id")
+  gatewayId         Int      @map("gateway_id")
+  provider           String   @default("razorpay")
+  providerOrderId    String   @unique @map("provider_order_id")
+  providerPaymentId String?  @unique @map("provider_payment_id")
+  amountPaise        BigInt   @map("amount_paise")
+  currency           String   @default("INR")
+  status             String   @default("created")
+  signatureVerified  Boolean  @default(false) @map("signature_verified")
+  failureReason      String?  @map("failure_reason")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recharge Recharge?   @relation(fields: [rechargeId], references: [id], onDelete: NoAction)
+  gateway  Gateway     @relation(fields: [gatewayId], references: [id], onDelete: NoAction)
+
+  @@index([userId, createdAt])
+  @@map("payment_attempts")
+}
+
+model RazorpayWebhookEvent {
+  id                BigInt    @id @default(autoincrement())
+  eventId           String    @unique @map("event_id")
+  eventType         String    @map("event_type")
+  providerOrderId   String?   @map("provider_order_id")
+  providerPaymentId String?   @map("provider_payment_id")
+  status            String    @default("received")
+  receivedAt        DateTime  @default(now()) @map("received_at") @db.Timestamptz(6)
+  processedAt       DateTime? @map("processed_at") @db.Timestamptz(6)
+
+  @@index([status, receivedAt])
+  @@map("razorpay_webhook_events")
+}

@@ -1,3 +1,4 @@
+
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -7,6 +8,7 @@ import { settings } from "./config/env.config";
 import { openApiSpec } from "./config/swagger.config";
 import { errorHandler } from "./middlewares/error.middleware";
 import { v1Router } from "./routes/index";
+import { razorpayWebhookController } from "./controllers/razorpay-webhook.controller";
 
 export function createApp() {
   const app = express();
@@ -14,6 +16,15 @@ export function createApp() {
 
   app.use(helmet({ contentSecurityPolicy: false }));
   app.use(cors(corsOptions));
+
+  // Razorpay webhook must receive the raw body for signature verification.
+  app.post(
+    "/api/v1/invoicing/webhook",
+    express.raw({ type: "application/json", limit: "1mb" }),
+    razorpayWebhookController
+  );
+
+  // Parse JSON for all remaining API routes.
   app.use(express.json({ limit: "1mb" }));
 
   if (settings.ENVIRONMENT !== "production") {
@@ -21,6 +32,7 @@ export function createApp() {
       void req;
       res.json(openApiSpec);
     });
+
     app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
   }
 
