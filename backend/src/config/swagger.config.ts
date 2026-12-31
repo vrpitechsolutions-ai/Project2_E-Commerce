@@ -1,3 +1,8 @@
+import {
+  clearingPortPaths,
+  clearingPortSecurityScheme,
+} from "./clearing-port.swagger";
+
 export const openApiSpec = {
   openapi: "3.0.3",
   info: {
@@ -12,6 +17,7 @@ export const openApiSpec = {
         scheme: "bearer",
         bearerFormat: "JWT",
       },
+      clearingPortBearer: clearingPortSecurityScheme,
     },
     schemas: {
       RegisterRequest: {
@@ -114,6 +120,7 @@ export const openApiSpec = {
     },
   },
   paths: {
+    ...clearingPortPaths,
     "/api/v1/ott/catalog": {
       get: {
         tags: ["ott"],
@@ -729,39 +736,7 @@ export const openApiSpec = {
         responses: { "201": { description: "Created ticket." }, "401": { description: "Unauthorized" }, "422": { description: "Validation error." } },
       },
     },
-    "/api/v1/bank-accounts": {
-      get: {
-        tags: ["bank-accounts"],
-        summary: "List linked bank accounts",
-        security: [{ HTTPBearer: [] }],
-        responses: {
-          "200": { description: "Linked bank accounts returned with masked account numbers." },
-          "401": { description: "Unauthorized" },
-        },
-      },
-      post: {
-        tags: ["bank-accounts"],
-        summary: "Link a bank account",
-        security: [{ HTTPBearer: [] }],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                required: ["subject", "category"],
-                properties: {
-                  subject: { type: "string" },
-                  category: { type: "string" },
-                  priority: { type: "string", enum: ["High / Urgent", "Medium", "Low"] },
-                },
-              },
-            },
-          },
-        },
-        responses: { "201": { description: "Ticket created." }, "401": { description: "Unauthorized" }, "422": { description: "Validation Error" } },
-      },
-    },
+    
     "/api/v1/bank-accounts": {
       get: {
         tags: ["bank-accounts"],
@@ -952,17 +927,7 @@ export const openApiSpec = {
         },
       },
     },
-    "/api/v1/cart": {
-      get: {
-        tags: ["cart"],
-        summary: "Get logged-in user's dynamic cart with server-computed subtotal",
-        security: [{ HTTPBearer: [] }],
-        responses: {
-          "200": { description: "Cart items and subtotal returned." },
-          "401": { description: "Unauthorized" },
-        },
-      },
-    },
+    
     "/api/v1/cart/items": {
       post: {
         tags: ["cart"],

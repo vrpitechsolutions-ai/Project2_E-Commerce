@@ -463,6 +463,7 @@ model Subscription {
 
   @@index([userId, status], map: "idx_subscriptions_user_status")
   @@map("subscriptions")
+}
 // Day 16-17 Cards & Metal Issuances models (database/schema.sql)
 // =====================================================================
 model CardProduct {
