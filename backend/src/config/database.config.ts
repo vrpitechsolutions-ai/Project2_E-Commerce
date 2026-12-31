@@ -299,10 +299,6 @@ export async function seedDatabase(
     // 6. SUPPORT TICKETS
     // ==========================================
 
-    const ticketCount = await client.ticket.count({
-      where: { userId: demoUser.id },
-    });
-
     // Seed team database/schema.sql Support Ledger tables (tickets, ticket_messages, attachments)
     const ticketUserId = await resolveDomainUserId(client, "tickets", demoUser);
     const ticketCount = await client.ticket.count({ where: { userId: ticketUserId } });

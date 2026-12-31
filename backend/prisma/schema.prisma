@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -91,72 +90,23 @@ model UserAccount {
   autoReloadRule         AutoReloadRule?
   autoSweepRules         AutoSweepRule[]
   cashbackRewards        CashbackReward[]
-  id                 Int                  @id @default(autoincrement())
-  userId             String               @unique @default(uuid()) @map("user_id")
-  fullName           String               @map("full_name")
-  displayName        String?              @map("display_name")
-  title              String?
-  email              String?              @unique
-  phone              String?              @unique
-  passwordHash       String               @map("password_hash")
-  role               String               @default("client")
-  roleId             Int?                 @map("role_id")
-  membershipTierCode String?              @default("standard") @map("membership_tier")
-  kycTierLevel       Int                  @default(0) @map("kyc_tier")
-  kycStatus          String               @default("pending") @map("kyc_status")
-  status             String               @default("active")
-  isActive           Boolean              @default(true) @map("is_active")
-  emailVerified      Boolean              @default(false) @map("email_verified")
-  phoneVerified      Boolean              @default(false) @map("phone_verified")
-  failedLoginCount   Int                  @default(0) @map("failed_login_count")
-  lockedUntil        DateTime?            @map("locked_until")
-  lastLoginAt        DateTime?            @map("last_login_at")
-  createdAt          DateTime             @default(now()) @map("created_at")
-  updatedAt          DateTime             @default(now()) @updatedAt @map("updated_at")
-
-  roleRef            Role?                @relation(fields: [roleId], references: [id])
-  membershipTier     MembershipTier?      @relation(fields: [membershipTierCode], references: [code])
-  kycTier            KycTier?             @relation(fields: [kycTierLevel], references: [tier])
-
-  sessions           Session[]
-  passwordResets     PasswordResetToken[]
-  otpCodes           OtpCode[]
-  loginAttempts      LoginAttempt[]
-  auditLogs          AuditLog[]
-  bankAccounts       BankAccount[]
-  issuedCards        IssuedCard[]
-  cartEntries        CartEntry[]
-  activityLedger     ActivityLedger[]
-
-  referralCode       String?              @unique @map("referral_code")
-  sentReferrals      Referral[]           @relation("Referrer")
-  receivedReferral   Referral?            @relation("ReferredUser")
-  reviewedReferrals  Referral[]           @relation("ReferralReviewer")
-  referralRewards    ReferralReward[]
-
-  // Existing Support Ledger relationships
-  tickets            Ticket[]             @relation("TicketOwner")
-  assignedTickets    Ticket[]             @relation("TicketAgent")
-  resolvedTickets    Ticket[]             @relation("TicketResolver")
-  ticketMessages     TicketMessage[]
-  attachments        Attachment[]
-  giftCardPurchases  GiftCardPurchase[]
-  apiKeys            ApiKey[]
-  autopayMandates    AutopayMandate[]
-  notifications      Notification[]
-  notificationPref   NotificationPreference?
-  dispatchChannels   DispatchChannel[]
-  savedLines         SavedLine[]
-  recharges          Recharge[]
-  paymentAttempts    PaymentAttempt[]
-  orders             Order[]
-  subscriptions      Subscription[]
-  cardApplications   CardApplication[]
+  giftCardPurchases      GiftCardPurchase[]
+  apiKeys                ApiKey[]
+  autopayMandates        AutopayMandate[]
+  notifications          Notification[]
+  notificationPref       NotificationPreference?
+  dispatchChannels       DispatchChannel[]
+  savedLines             SavedLine[]
+  recharges              Recharge[]
+  paymentAttempts        PaymentAttempt[]
+  orders                 Order[]
+  subscriptions          Subscription[]
+  cardApplications       CardApplication[]
 
   // Chat & Calls relationships
-  createdConversations Conversation[]          @relation("ConversationCreator")
+  createdConversations Conversation[]            @relation("ConversationCreator")
   conversationMembers  ConversationParticipant[]
-  sentChatMessages     ChatMessage[]            @relation("ChatMessageSender")
+  sentChatMessages     ChatMessage[]             @relation("ChatMessageSender")
   scheduledCalls       CallBooking[]             @relation("CallOrganizer")
   scheduledCallbacks   CallbackBooking[]         @relation("CallbackRequester")
 
@@ -381,44 +331,44 @@ model Attachment {
 }
 
 model Ticket {
-  id              Int             @id @default(autoincrement())
-  ticketRef       String          @unique @map("ticket_ref")
-  userId          Int             @map("user_id")
-  assignedAgentId Int?            @map("assigned_agent_id")
+  id              Int       @id @default(autoincrement())
+  ticketRef       String    @unique @map("ticket_ref")
+  userId          Int       @map("user_id")
+  assignedAgentId Int?      @map("assigned_agent_id")
   category        String
-  priority        String          @default("medium")
-  status          String          @default("new")
+  priority        String    @default("medium")
+  status          String    @default("new")
   subject         String
   description     String?
-  isEscalated     Boolean         @default(false) @map("is_escalated")
-  slaDueAt        DateTime?       @map("sla_due_at") @db.Timestamptz(6)
-  firstResponseAt DateTime?       @map("first_response_at") @db.Timestamptz(6)
-  resolvedAt      DateTime?       @map("resolved_at") @db.Timestamptz(6)
-  resolvedBy      Int?            @map("resolved_by")
-  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  isEscalated     Boolean   @default(false) @map("is_escalated")
+  slaDueAt        DateTime? @map("sla_due_at") @db.Timestamptz(6)
+  firstResponseAt DateTime? @map("first_response_at") @db.Timestamptz(6)
+  resolvedAt      DateTime? @map("resolved_at") @db.Timestamptz(6)
+  resolvedBy      Int?      @map("resolved_by")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  user            UserAccount     @relation("TicketOwner", fields: [userId], references: [id], onDelete: Cascade)
-  assignedAgent   UserAccount?    @relation("TicketAgent", fields: [assignedAgentId], references: [id], onDelete: SetNull)
-  resolver        UserAccount?    @relation("TicketResolver", fields: [resolvedBy], references: [id], onDelete: SetNull)
-  messages        TicketMessage[]
+  user          UserAccount     @relation("TicketOwner", fields: [userId], references: [id], onDelete: Cascade)
+  assignedAgent UserAccount?    @relation("TicketAgent", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  resolver      UserAccount?    @relation("TicketResolver", fields: [resolvedBy], references: [id], onDelete: SetNull)
+  messages      TicketMessage[]
 
   @@index([userId, status, priority, createdAt], map: "idx_tickets_user_status_priority")
   @@map("tickets")
 }
 
 model TicketMessage {
-  id           Int          @id @default(autoincrement())
-  ticketId     Int          @map("ticket_id")
-  senderId     Int?         @map("sender_id")
-  senderType   String       @map("sender_type")
+  id           Int      @id @default(autoincrement())
+  ticketId     Int      @map("ticket_id")
+  senderId     Int?     @map("sender_id")
+  senderType   String   @map("sender_type")
   body         String
-  isInternal   Boolean      @default(false) @map("is_internal")
-  attachmentId Int?         @map("attachment_id")
-  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  isInternal   Boolean  @default(false) @map("is_internal")
+  attachmentId Int?     @map("attachment_id")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  ticket       Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  sender       UserAccount? @relation(fields: [senderId], references: [id], onDelete: SetNull)
-  attachment   Attachment?  @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
+  ticket     Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender     UserAccount? @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  attachment Attachment?  @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
 
   @@index([ticketId, createdAt], map: "idx_ticket_msgs")
   @@map("ticket_messages")
@@ -429,15 +379,15 @@ model TicketMessage {
 // =====================================================================
 
 model Conversation {
-  id           Int                      @id @default(autoincrement())
-  title        String?
-  type         String                   @default("direct")
-  status       String                   @default("active")
-  createdById  Int                      @map("created_by_id")
-  createdAt    DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id          Int      @id @default(autoincrement())
+  title       String?
+  type        String   @default("direct")
+  status      String   @default("active")
+  createdById Int      @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  creator      UserAccount              @relation("ConversationCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  creator      UserAccount               @relation("ConversationCreator", fields: [createdById], references: [id], onDelete: Cascade)
   participants ConversationParticipant[]
   messages     ChatMessage[]
   calls        CallBooking[]
@@ -448,14 +398,14 @@ model Conversation {
 }
 
 model ConversationParticipant {
-  id             Int          @id @default(autoincrement())
-  conversationId Int          @map("conversation_id")
-  userId         Int          @map("user_id")
-  joinedAt       DateTime     @default(now()) @map("joined_at") @db.Timestamptz(6)
-  archivedAt     DateTime?    @map("archived_at") @db.Timestamptz(6)
+  id             Int       @id @default(autoincrement())
+  conversationId Int       @map("conversation_id")
+  userId         Int       @map("user_id")
+  joinedAt       DateTime  @default(now()) @map("joined_at") @db.Timestamptz(6)
+  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(6)
 
-  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  user           UserAccount  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         UserAccount  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([conversationId, userId])
   @@index([userId, archivedAt])
@@ -463,18 +413,18 @@ model ConversationParticipant {
 }
 
 model ChatMessage {
-  id             Int              @id @default(autoincrement())
-  conversationId Int              @map("conversation_id")
-  senderId       Int              @map("sender_id")
+  id             Int       @id @default(autoincrement())
+  conversationId Int       @map("conversation_id")
+  senderId       Int       @map("sender_id")
   content        String
-  messageType    String           @default("text") @map("message_type")
-  attachmentId   Int?             @map("attachment_id")
-  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  editedAt       DateTime?        @map("edited_at") @db.Timestamptz(6)
+  messageType    String    @default("text") @map("message_type")
+  attachmentId   Int?      @map("attachment_id")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  editedAt       DateTime? @map("edited_at") @db.Timestamptz(6)
 
-  conversation   Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  sender         UserAccount      @relation("ChatMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
-  attachment     Attachment?      @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       UserAccount  @relation("ChatMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  attachment   Attachment?  @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
 
   @@index([conversationId, createdAt])
   @@index([senderId])
@@ -482,37 +432,39 @@ model ChatMessage {
 }
 
 model CallBooking {
-  id             Int          @id @default(autoincrement())
-  conversationId Int          @map("conversation_id")
-  organizerId    Int          @map("organizer_id")
-  callType       String       @map("call_type")
-  status         String       @default("scheduled")
-  scheduledAt    DateTime     @map("scheduled_at") @db.Timestamptz(6)
-  startedAt      DateTime?    @map("started_at") @db.Timestamptz(6)
-  endedAt        DateTime?    @map("ended_at") @db.Timestamptz(6)
-  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  id             Int       @id @default(autoincrement())
+  conversationId Int       @map("conversation_id")
+  organizerId    Int       @map("organizer_id")
+  callType       String    @map("call_type")
+  status         String    @default("scheduled")
+  scheduledAt    DateTime  @map("scheduled_at") @db.Timestamptz(6)
+  startedAt      DateTime? @map("started_at") @db.Timestamptz(6)
+  endedAt        DateTime? @map("ended_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  organizer      UserAccount  @relation("CallOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  organizer    UserAccount  @relation("CallOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
 
   @@index([conversationId, scheduledAt])
   @@map("chat_call_bookings")
 }
 
 model CallbackBooking {
-  id             Int          @id @default(autoincrement())
-  conversationId Int          @map("conversation_id")
-  requesterId    Int          @map("requester_id")
-  scheduledAt    DateTime     @map("scheduled_at") @db.Timestamptz(6)
+  id             Int      @id @default(autoincrement())
+  conversationId Int      @map("conversation_id")
+  requesterId    Int      @map("requester_id")
+  scheduledAt    DateTime @map("scheduled_at") @db.Timestamptz(6)
   notes          String?
-  status         String       @default("scheduled")
-  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  status         String   @default("scheduled")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  requester      UserAccount  @relation("CallbackRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  requester    UserAccount  @relation("CallbackRequester", fields: [requesterId], references: [id], onDelete: Cascade)
 
   @@index([conversationId, scheduledAt])
   @@map("chat_callback_bookings")
+}
+
 // Settings & Compliance (Notifications & Security Alerts) models
 // =====================================================================
 model ApiKey {
@@ -592,6 +544,8 @@ model DispatchChannel {
 
   @@index([userId], map: "idx_dispatch_user")
   @@map("dispatch_channels")
+}
+
 // INVOICING - RECHARGES & TELECOM PRIVILEGES
 // Team full-project database/schema.sql OTT / Buy Products models
 // =====================================================================
@@ -644,6 +598,7 @@ model Coupon {
   isActive     Boolean         @default(true) @map("is_active")
   minTier      MembershipTier? @relation(fields: [minTierCode], references: [code])
   orders       Order[]
+  recharges    Recharge[]
 
   @@map("coupons")
 }
@@ -704,6 +659,8 @@ model Subscription {
 
   @@index([userId, status], map: "idx_subscriptions_user_status")
   @@map("subscriptions")
+}
+
 // Day 16-17 Cards & Metal Issuances models (database/schema.sql)
 // =====================================================================
 model CardProduct {
@@ -904,6 +861,7 @@ model GiftCardRedemption {
 
   @@index([voucherId, createdAt])
   @@map("gift_card_redemptions")
+}
 
 model TreasuryWallet {
   id                    Int      @id @default(autoincrement())
@@ -948,14 +906,14 @@ model TreasuryTransaction {
 }
 
 model WalletLedgerEntry {
-  id                 Int      @id @default(autoincrement())
-  walletId           Int      @map("wallet_id")
-  transactionId      Int      @map("transaction_id")
-  entryType          String   @map("entry_type")
-  amountPaise        BigInt   @map("amount_paise")
-  balanceAfterPaise  BigInt   @map("balance_after_paise")
-  description        String?
-  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  id                Int      @id @default(autoincrement())
+  walletId          Int      @map("wallet_id")
+  transactionId     Int      @map("transaction_id")
+  entryType         String   @map("entry_type")
+  amountPaise       BigInt   @map("amount_paise")
+  balanceAfterPaise BigInt   @map("balance_after_paise")
+  description       String?
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   wallet      TreasuryWallet      @relation(fields: [walletId], references: [id], onDelete: Cascade)
   transaction TreasuryTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
@@ -977,9 +935,9 @@ model TreasuryFundingSource {
   status        String   @default("ACTIVE")
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  user             UserAccount   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  bankAccount      BankAccount?  @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)
-  autoReloadRules  AutoReloadRule[]
+  user            UserAccount      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bankAccount     BankAccount?     @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)
+  autoReloadRules AutoReloadRule[]
 
   @@index([userId], map: "idx_treasury_funding_user")
   @@map("treasury_funding_sources")
@@ -995,22 +953,22 @@ model AutoReloadRule {
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user          UserAccount           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user          UserAccount            @relation(fields: [userId], references: [id], onDelete: Cascade)
   fundingSource TreasuryFundingSource? @relation(fields: [fundingSourceId], references: [id], onDelete: SetNull)
 
   @@map("auto_reload_rules")
 }
 
 model AutoSweepRule {
-  id                  Int      @id @default(autoincrement())
-  userId              Int      @map("user_id")
-  isEnabled           Boolean  @default(false) @map("is_enabled")
-  triggerAmountPaise  BigInt   @map("trigger_amount_paise")
-  sweepAmountPaise    BigInt   @map("sweep_amount_paise")
-  destinationType     String   @map("destination_type")
-  destinationId       String?  @map("destination_id")
-  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt           DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                 Int      @id @default(autoincrement())
+  userId             Int      @map("user_id")
+  isEnabled          Boolean  @default(false) @map("is_enabled")
+  triggerAmountPaise BigInt   @map("trigger_amount_paise")
+  sweepAmountPaise   BigInt   @map("sweep_amount_paise")
+  destinationType    String   @map("destination_type")
+  destinationId      String?  @map("destination_id")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   user UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -1033,6 +991,7 @@ model CashbackReward {
 
   @@index([userId, status], map: "idx_cashback_user_status")
   @@map("cashback_rewards")
+}
 
 model TelecomOperator {
   id     Int     @id @default(autoincrement())
@@ -1083,26 +1042,6 @@ model SavedLine {
   @@map("saved_lines")
 }
 
-model Coupon {
-  id           Int       @id @default(autoincrement())
-  code         String    @unique
-  description  String?
-  discountType String    @map("discount_type")
-  value        BigInt
-  appliesTo    String    @default("all") @map("applies_to")
-  minTier      String?   @map("min_tier")
-  validFrom    DateTime? @map("valid_from") @db.Date
-  validTo      DateTime? @map("valid_to") @db.Date
-  usageLimit   Int?      @map("usage_limit")
-  usedCount    Int       @default(0) @map("used_count")
-  isActive     Boolean   @default(true) @map("is_active")
-
-  membershipTier MembershipTier? @relation(fields: [minTier], references: [code], onDelete: NoAction)
-  recharges      Recharge[]
-
-  @@map("coupons")
-}
-
 model Recharge {
   id            Int      @id @default(autoincrement())
   userId        Int      @map("user_id")
@@ -1140,7 +1079,7 @@ model Gateway {
   keyId                  String?  @map("key_id")
   secretEncrypted        String?  @map("secret_encrypted")
   webhookUrl             String?  @map("webhook_url")
-  webhookSecretEncrypted String? @map("webhook_secret_encrypted")
+  webhookSecretEncrypted String?  @map("webhook_secret_encrypted")
   circuitBreakerEnabled  Boolean  @default(true) @map("circuit_breaker_enabled")
   breakerErrorRatePct    Float    @default(0.5) @map("breaker_error_rate_pct")
   breakerWindowSec       Int      @default(60) @map("breaker_window_sec")
@@ -1148,8 +1087,8 @@ model Gateway {
   createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  failoverGateway Gateway?        @relation("GatewayFailover", fields: [failoverGatewayId], references: [id], onDelete: NoAction)
-  failoverFor     Gateway[]       @relation("GatewayFailover")
+  failoverGateway Gateway?         @relation("GatewayFailover", fields: [failoverGatewayId], references: [id], onDelete: NoAction)
+  failoverFor     Gateway[]        @relation("GatewayFailover")
   paymentAttempts PaymentAttempt[]
 
   @@map("gateways")
@@ -1160,16 +1099,16 @@ model PaymentAttempt {
   userId            Int      @map("user_id")
   rechargeId        Int?     @map("recharge_id")
   gatewayId         Int      @map("gateway_id")
-  provider           String   @default("razorpay")
-  providerOrderId    String   @unique @map("provider_order_id")
+  provider          String   @default("razorpay")
+  providerOrderId   String   @unique @map("provider_order_id")
   providerPaymentId String?  @unique @map("provider_payment_id")
-  amountPaise        BigInt   @map("amount_paise")
-  currency           String   @default("INR")
-  status             String   @default("created")
-  signatureVerified  Boolean  @default(false) @map("signature_verified")
-  failureReason      String?  @map("failure_reason")
-  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  amountPaise       BigInt   @map("amount_paise")
+  currency          String   @default("INR")
+  status            String   @default("created")
+  signatureVerified Boolean  @default(false) @map("signature_verified")
+  failureReason     String?  @map("failure_reason")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   user     UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
   recharge Recharge?   @relation(fields: [rechargeId], references: [id], onDelete: NoAction)
