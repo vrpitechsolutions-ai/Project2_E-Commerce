@@ -19,7 +19,7 @@ import orderRoutes from "./order.routes";
 import ottRoutes from "./ott.routes";
 import productRoutes from "./product.routes";
 import referralRoutes from "./referral.routes";
-
+import treasuryRoutes from "./treasury.routes";
 import { supportRoutes } from "./support.routes";
 import { complianceRoutes, settingsRoutes } from "./settingsCompliance.routes";
 import { cardsRoutes, cartRoutes } from "./cards.routes";
@@ -29,6 +29,7 @@ const v1Router = Router();
 // Authentication and dashboard
 v1Router.use("/auth", authRoutes);
 v1Router.use("/dashboard", dashboardRoutes);
+v1Router.use("/treasury", treasuryRoutes);
 v1Router.use("/bank-accounts", bankAccountRoutes);
 
 // Products and orders

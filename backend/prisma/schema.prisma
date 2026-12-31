@@ -40,6 +40,57 @@ model MembershipTier {
 }
 
 model UserAccount {
+  id                     Int                     @id @default(autoincrement())
+  userId                 String                  @unique @default(uuid()) @map("user_id")
+  fullName               String                  @map("full_name")
+  displayName            String?                 @map("display_name")
+  title                  String?
+  email                  String?                 @unique
+  phone                  String?                 @unique
+  passwordHash           String                  @map("password_hash")
+  role                   String                  @default("client")
+  roleId                 Int?                    @map("role_id")
+  membershipTierCode     String?                 @default("standard") @map("membership_tier")
+  kycTierLevel           Int                     @default(0) @map("kyc_tier")
+  kycStatus              String                  @default("pending") @map("kyc_status")
+  status                 String                  @default("active")
+  isActive               Boolean                 @default(true) @map("is_active")
+  emailVerified          Boolean                 @default(false) @map("email_verified")
+  phoneVerified          Boolean                 @default(false) @map("phone_verified")
+  failedLoginCount       Int                     @default(0) @map("failed_login_count")
+  lockedUntil            DateTime?               @map("locked_until")
+  lastLoginAt            DateTime?               @map("last_login_at")
+  createdAt              DateTime                @default(now()) @map("created_at")
+  updatedAt              DateTime                @default(now()) @updatedAt @map("updated_at")
+  roleRef                Role?                   @relation(fields: [roleId], references: [id])
+  membershipTier         MembershipTier?         @relation(fields: [membershipTierCode], references: [code])
+  kycTier                KycTier?                @relation(fields: [kycTierLevel], references: [tier])
+  sessions               Session[]
+  passwordResets         PasswordResetToken[]
+  otpCodes               OtpCode[]
+  loginAttempts          LoginAttempt[]
+  auditLogs              AuditLog[]
+  bankAccounts           BankAccount[]
+  issuedCards            IssuedCard[]
+  cartEntries            CartEntry[]
+  activityLedger         ActivityLedger[]
+  referralCode           String?                 @unique @map("referral_code")
+  sentReferrals          Referral[]              @relation("Referrer")
+  receivedReferral       Referral?               @relation("ReferredUser")
+  reviewedReferrals      Referral[]              @relation("ReferralReviewer")
+  referralRewards        ReferralReward[]
+  // DISABLED: Replaced by team's full-project database/schema.sql (tickets, ticket_messages)
+  // supportTickets     SupportTicket[]
+  tickets                Ticket[]                @relation("TicketOwner")
+  assignedTickets        Ticket[]                @relation("TicketAgent")
+  resolvedTickets        Ticket[]                @relation("TicketResolver")
+  ticketMessages         TicketMessage[]
+  attachments            Attachment[]
+  treasuryWallet         TreasuryWallet?
+  treasuryFundingSources TreasuryFundingSource[]
+  autoReloadRule         AutoReloadRule?
+  autoSweepRules         AutoSweepRule[]
+  cashbackRewards        CashbackReward[]
   id                 Int                  @id @default(autoincrement())
   userId             String               @unique @default(uuid()) @map("user_id")
   fullName           String               @map("full_name")
@@ -181,15 +232,16 @@ model AuditLog {
 }
 
 model BankAccount {
-  id        Int         @id @default(autoincrement())
-  accountId String      @unique @default(uuid()) @map("account_id")
-  userId    String      @map("user_id")
-  iban      String      @unique
-  currency  String      @default("INR")
-  balance   Decimal     @default(0) @db.Decimal(18, 2)
-  createdAt DateTime    @default(now()) @map("created_at")
-  updatedAt DateTime    @default(now()) @updatedAt @map("updated_at")
-  user      UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  id             Int                     @id @default(autoincrement())
+  accountId      String                  @unique @default(uuid()) @map("account_id")
+  userId         String                  @map("user_id")
+  iban           String                  @unique
+  currency       String                  @default("INR")
+  balance        Decimal                 @default(0) @db.Decimal(18, 2)
+  createdAt      DateTime                @default(now()) @map("created_at")
+  updatedAt      DateTime                @default(now()) @updatedAt @map("updated_at")
+  user           UserAccount             @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  fundingSources TreasuryFundingSource[]
 
   @@index([userId])
   @@map("app_bank_accounts")
@@ -292,6 +344,9 @@ model ReferralReward {
   @@map("referral_rewards")
 }
 
+// =====================================================================
+// Team full-project database/schema.sql Support Ledger models
+// =====================================================================
 model Attachment {
   id             Int             @id @default(autoincrement())
   uploadedBy     Int?            @map("uploaded_by")
@@ -592,6 +647,168 @@ model CardApplication {
 //   - attachments
 //   - audit_logs (or auth_audit_logs for auth/user_accounts)
 // =====================================================================
+// model SupportTicket {
+//   id        Int                    @id @default(autoincrement())
+//   ticketId  String                 @unique @map("ticket_id")
+//   userId    String                 @map("user_id")
+//   subject   String
+//   category  String
+//   priority  String                 @default("Medium")
+//   status    String                 @default("Open")
+//   desk      String                 @default("Unassigned")
+//   icon      String                 @default("bank")
+//   createdAt DateTime               @default(now()) @map("created_at")
+//   updatedAt DateTime               @default(now()) @updatedAt @map("updated_at")
+//   user      UserAccount            @relation(fields: [userId], references: [userId], onDelete: Cascade)
+//   messages  SupportTicketMessage[]
+//
+//   @@index([userId, status, priority, createdAt])
+//   @@map("support_tickets")
+// }
+//
+// model SupportTicketMessage {
+//   id             Int           @id @default(autoincrement())
+//   ticketId       String        @map("ticket_id")
+//   senderRole     String        @default("me") @map("sender_role")
+//   body           String
+//   attachmentName String?       @map("attachment_name")
+//   note           String?
+//   createdAt      DateTime      @default(now()) @map("created_at")
+//   ticket         SupportTicket @relation(fields: [ticketId], references: [ticketId], onDelete: Cascade)
+//
+//   @@index([ticketId, createdAt])
+//   @@map("support_ticket_messages")
+// }
+
+
+model TreasuryWallet {
+  id                    Int      @id @default(autoincrement())
+  walletId              String   @unique @default(dbgenerated("gen_random_uuid()::text")) @map("wallet_id")
+  userId                Int      @unique @map("user_id")
+  currency              String   @default("INR")
+  availableBalancePaise BigInt   @default(0) @map("available_balance_paise")
+  lockedBalancePaise    BigInt   @default(0) @map("locked_balance_paise")
+  status                String   @default("ACTIVE")
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user          UserAccount           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions  TreasuryTransaction[]
+  ledgerEntries WalletLedgerEntry[]
+
+  @@map("treasury_wallets")
+}
+
+model TreasuryTransaction {
+  id             Int      @id @default(autoincrement())
+  transactionRef String   @unique @default(dbgenerated("gen_random_uuid()::text")) @map("transaction_ref")
+  walletId       Int      @map("wallet_id")
+  type           String
+  amountPaise    BigInt   @map("amount_paise")
+  currency       String   @default("INR")
+  status         String   @default("PENDING")
+  description    String?
+  reference      String?
+  idempotencyKey String?  @unique @map("idempotency_key")
+  isSimulated    Boolean  @default(true) @map("is_simulated")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  wallet          TreasuryWallet      @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  ledgerEntries   WalletLedgerEntry[]
+  cashbackRewards CashbackReward[]
+
+  @@index([walletId, createdAt], map: "idx_treasury_txn_wallet_date")
+  @@index([type, status], map: "idx_treasury_txn_type_status")
+  @@map("treasury_transactions")
+}
+
+model WalletLedgerEntry {
+  id                 Int      @id @default(autoincrement())
+  walletId           Int      @map("wallet_id")
+  transactionId      Int      @map("transaction_id")
+  entryType          String   @map("entry_type")
+  amountPaise        BigInt   @map("amount_paise")
+  balanceAfterPaise  BigInt   @map("balance_after_paise")
+  description        String?
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  wallet      TreasuryWallet      @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  transaction TreasuryTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  @@unique([transactionId, entryType])
+  @@index([walletId, createdAt], map: "idx_wallet_ledger_wallet_date")
+  @@map("wallet_ledger_entries")
+}
+
+model TreasuryFundingSource {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @map("user_id")
+  sourceType    String   @map("source_type")
+  bankAccountId Int?     @map("bank_account_id")
+  upiId         String?  @map("upi_id")
+  displayName   String?  @map("display_name")
+  isPrimary     Boolean  @default(false) @map("is_primary")
+  isVerified    Boolean  @default(false) @map("is_verified")
+  status        String   @default("ACTIVE")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user             UserAccount   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bankAccount      BankAccount?  @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)
+  autoReloadRules  AutoReloadRule[]
+
+  @@index([userId], map: "idx_treasury_funding_user")
+  @@map("treasury_funding_sources")
+}
+
+model AutoReloadRule {
+  id                Int      @id @default(autoincrement())
+  userId            Int      @unique @map("user_id")
+  isEnabled         Boolean  @default(false) @map("is_enabled")
+  thresholdPaise    BigInt   @map("threshold_paise")
+  reloadAmountPaise BigInt   @map("reload_amount_paise")
+  fundingSourceId   Int?     @map("funding_source_id")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user          UserAccount           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fundingSource TreasuryFundingSource? @relation(fields: [fundingSourceId], references: [id], onDelete: SetNull)
+
+  @@map("auto_reload_rules")
+}
+
+model AutoSweepRule {
+  id                  Int      @id @default(autoincrement())
+  userId              Int      @map("user_id")
+  isEnabled           Boolean  @default(false) @map("is_enabled")
+  triggerAmountPaise  BigInt   @map("trigger_amount_paise")
+  sweepAmountPaise    BigInt   @map("sweep_amount_paise")
+  destinationType     String   @map("destination_type")
+  destinationId       String?  @map("destination_id")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_auto_sweep_user")
+  @@map("auto_sweep_rules")
+}
+
+model CashbackReward {
+  id            Int       @id @default(autoincrement())
+  userId        Int       @map("user_id")
+  transactionId Int?      @unique @map("transaction_id")
+  amountPaise   BigInt    @map("amount_paise")
+  status        String    @default("PENDING")
+  description   String?
+  creditedAt    DateTime? @map("credited_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user        UserAccount          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transaction TreasuryTransaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status], map: "idx_cashback_user_status")
+  @@map("cashback_rewards")
 
 model TelecomOperator {
   id     Int     @id @default(autoincrement())

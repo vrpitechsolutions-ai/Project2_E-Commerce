@@ -468,6 +468,334 @@ export const openApiSpec = {
     },
   },
 },
+"/api/v1/treasury/wallet": {
+  get: {
+    tags: ["Treasury"],
+    summary: "Get wallet balance",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Wallet details retrieved" },
+      "401": { description: "Unauthorized" }
+    }
+  }
+},
+
+"/api/v1/treasury/add-money": {
+  post: {
+    tags: ["Treasury"],
+    summary: "Simulate adding money to wallet",
+    security: [{ HTTPBearer: [] }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            properties: {
+              amount: { type: "number", example: 1000 },
+              description: { type: "string", example: "Test deposit" },
+              fundingSourceId: { type: "integer", example: 1 },
+              reference: { type: "string", example: "UTR-HDFC123456" },
+              idempotencyKey: { type: "string", example: "idem-deposit-001" }
+            },
+            required: ["amount"]
+          }
+        }
+      }
+    },
+    responses: {
+      "200": { description: "Idempotent replay of completed deposit" },
+      "201": { description: "Simulated deposit completed" },
+      "401": { description: "Unauthorized" }
+    }
+  }
+},
+
+"/api/v1/treasury/withdraw": {
+  post: {
+    tags: ["Treasury"],
+    summary: "Simulate wallet withdrawal",
+    security: [{ HTTPBearer: [] }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            properties: {
+              amount: { type: "number", example: 200 },
+              description: { type: "string", example: "Test withdrawal" },
+              fundingSourceId: { type: "integer", example: 1 },
+              reference: { type: "string", example: "UTR-WD123456" },
+              idempotencyKey: { type: "string", example: "idem-withdraw-001" }
+            },
+            required: ["amount"]
+          }
+        }
+      }
+    },
+    responses: {
+      "200": { description: "Simulated withdrawal completed" },
+      "401": { description: "Unauthorized" }
+    }
+  }
+},
+
+"/api/v1/treasury/transactions": {
+  get: {
+    tags: ["Treasury"],
+    summary: "Get filtered and paginated transaction history",
+    security: [{ HTTPBearer: [] }],
+    parameters: [
+      { name: "type", in: "query", schema: { type: "string", enum: ["ALL", "ADDED", "SPENT", "CASHBACK"], default: "ALL" } },
+      { name: "search", in: "query", schema: { type: "string" } },
+      { name: "page", in: "query", schema: { type: "integer", default: 1 } },
+      { name: "limit", in: "query", schema: { type: "integer", default: 20 } }
+    ],
+    responses: {
+      "200": { description: "Transaction history retrieved with pagination" }
+    }
+  }
+},
+
+"/api/v1/treasury/transactions/export": {
+  get: {
+    tags: ["Treasury"],
+    summary: "Export treasury transactions as CSV statement",
+    security: [{ HTTPBearer: [] }],
+    parameters: [
+      { name: "type", in: "query", schema: { type: "string", enum: ["ALL", "ADDED", "SPENT", "CASHBACK"], default: "ALL" } },
+      { name: "from", in: "query", schema: { type: "string", format: "date-time" } },
+      { name: "to", in: "query", schema: { type: "string", format: "date-time" } }
+    ],
+    responses: {
+      "200": { description: "CSV statement download" }
+    }
+  }
+},
+
+"/api/v1/treasury/limits": {
+  get: {
+    tags: ["Treasury"],
+    summary: "Get daily and monthly limits with spend totals",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Limits and spend summary retrieved" }
+    }
+  }
+},
+
+"/api/v1/treasury/auto-reload": {
+  get: {
+    tags: ["Treasury"],
+    summary: "Get auto-reload settings",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Auto-reload settings retrieved" }
+    }
+  },
+  put: {
+    tags: ["Treasury"],
+    summary: "Update auto-reload settings",
+    security: [{ HTTPBearer: [] }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            properties: {
+              isEnabled: { type: "boolean", example: true },
+              threshold: { type: "number", example: 500 },
+              reloadAmount: { type: "number", example: 2000 },
+              fundingSourceId: { type: "integer", nullable: true, example: 1 }
+            },
+            required: ["isEnabled", "threshold", "reloadAmount"]
+          }
+        }
+      }
+    },
+    responses: {
+      "200": { description: "Auto-reload settings updated" }
+    }
+  }
+},
+
+"/api/v1/treasury/auto-sweep": {
+  get: {
+    tags: ["Treasury"],
+    summary: "Get auto-sweep rules",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Auto-sweep rules retrieved" }
+    }
+  },
+  post: {
+    tags: ["Treasury"],
+    summary: "Create auto-sweep rule",
+    security: [{ HTTPBearer: [] }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            properties: {
+              isEnabled: { type: "boolean", example: true },
+              triggerAmount: { type: "number", example: 10000 },
+              sweepAmount: { type: "number", example: 5000 },
+              destinationType: { type: "string", enum: ["BANK", "SAVINGS"], example: "BANK" },
+              destinationId: { type: "string" }
+            },
+            required: [
+              "isEnabled",
+              "triggerAmount",
+              "sweepAmount",
+              "destinationType"
+            ]
+          }
+        }
+      }
+    },
+    responses: {
+      "201": { description: "Auto-sweep rule created" }
+    }
+  }
+},
+
+"/api/v1/treasury/auto-sweep/{id}": {
+  patch: {
+    tags: ["Treasury"],
+    summary: "Update an auto-sweep rule",
+    security: [{ HTTPBearer: [] }],
+    parameters: [
+      { name: "id", in: "path", required: true, schema: { type: "integer" } }
+    ],
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            properties: {
+              isEnabled: { type: "boolean" },
+              triggerAmount: { type: "number" },
+              sweepAmount: { type: "number" },
+              destinationType: { type: "string", enum: ["BANK", "SAVINGS"] },
+              destinationId: { type: "string", nullable: true }
+            }
+          }
+        }
+      }
+    },
+    responses: {
+      "200": { description: "Auto-sweep rule updated" },
+      "404": { description: "Rule not found" }
+    }
+  },
+  delete: {
+    tags: ["Treasury"],
+    summary: "Delete an auto-sweep rule",
+    security: [{ HTTPBearer: [] }],
+    parameters: [
+      { name: "id", in: "path", required: true, schema: { type: "integer" } }
+    ],
+    responses: {
+      "200": { description: "Auto-sweep rule deleted" },
+      "404": { description: "Rule not found" }
+    }
+  }
+},
+
+"/api/v1/treasury/funding-sources": {
+  get: {
+    tags: ["Treasury"],
+    summary: "List active funding sources",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Funding sources retrieved" }
+    }
+  },
+  post: {
+    tags: ["Treasury"],
+    summary: "Add a new funding source",
+    security: [{ HTTPBearer: [] }],
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            properties: {
+              sourceType: { type: "string", enum: ["BANK", "UPI"], example: "UPI" },
+              bankAccountId: { type: "integer" },
+              upiId: { type: "string", example: "patron@upi" },
+              displayName: { type: "string", example: "HDFC Bank Infinia Corporate" },
+              isPrimary: { type: "boolean", example: true }
+            },
+            required: ["sourceType"]
+          }
+        }
+      }
+    },
+    responses: {
+      "201": { description: "Funding source added" }
+    }
+  }
+},
+
+"/api/v1/treasury/funding-sources/{id}/primary": {
+  patch: {
+    tags: ["Treasury"],
+    summary: "Set a funding source as primary",
+    security: [{ HTTPBearer: [] }],
+    parameters: [
+      { name: "id", in: "path", required: true, schema: { type: "integer" } }
+    ],
+    responses: {
+      "200": { description: "Primary funding source updated" },
+      "404": { description: "Funding source not found" }
+    }
+  }
+},
+
+"/api/v1/treasury/funding-sources/{id}": {
+  delete: {
+    tags: ["Treasury"],
+    summary: "Remove a funding source",
+    security: [{ HTTPBearer: [] }],
+    parameters: [
+      { name: "id", in: "path", required: true, schema: { type: "integer" } }
+    ],
+    responses: {
+      "200": { description: "Funding source removed" },
+      "404": { description: "Funding source not found" }
+    }
+  }
+},
+
+"/api/v1/treasury/rewards": {
+  get: {
+    tags: ["Treasury"],
+    summary: "Get cashback rewards summary and recent rewards",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Rewards summary retrieved" }
+    }
+  }
+},
+
+"/api/v1/treasury/rewards/redeem": {
+  post: {
+    tags: ["Treasury"],
+    summary: "Redeem all pending cashback rewards to wallet",
+    security: [{ HTTPBearer: [] }],
+    responses: {
+      "200": { description: "Cashback rewards redeemed" },
+      "400": { description: "No redeemable cashback balance" }
+    }
+  }
+},
 
 "/api/v1/referrals/admin/pending": {
   get: {
