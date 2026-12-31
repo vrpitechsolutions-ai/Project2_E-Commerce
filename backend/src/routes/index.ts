@@ -21,15 +21,10 @@ import productRoutes from "./product.routes";
 import referralRoutes from "./referral.routes";
 import { supportRoutes } from "./support.routes";
 import giftCardRoutes from "./gift-card.routes";
-
-const v1Router = Router();
-
-// Existing routes
 import treasuryRoutes from "./treasury.routes";
-import { supportRoutes } from "./support.routes";
 import createChatCallsRoutes from "./chat-calls.routes";
 import { complianceRoutes, settingsRoutes } from "./settingsCompliance.routes";
-import { cardsRoutes, cartRoutes } from "./cards.routes";
+import { cardsRoutes } from "./cards.routes";
 
 const v1Router = Router();
 

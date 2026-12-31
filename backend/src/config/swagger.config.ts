@@ -1480,27 +1480,6 @@ export const openApiSpec = {
         responses: { "201": { description: "Ticket created." }, "401": { description: "Unauthorized" }, "422": { description: "Validation Error" } },
       },
     },
-    "/api/v1/bank-accounts": {
-      get: {
-        tags: ["bank-accounts"],
-        summary: "List linked bank accounts",
-        security: [{ HTTPBearer: [] }],
-        responses: {
-          "200": { description: "Linked bank accounts returned with masked account numbers." },
-          "401": { description: "Unauthorized" },
-        },
-      },
-      post: {
-        tags: ["bank-accounts"],
-        summary: "Link a bank account",
-        security: [{ HTTPBearer: [] }],
-        responses: {
-          "201": { description: "Bank account linked." },
-          "401": { description: "Unauthorized" },
-          "422": { description: "Validation Error" },
-        },
-      },
-    },
     "/api/v1/support/tickets/{id}/escalate": {
       patch: {
         tags: ["support"],
@@ -2230,4 +2209,13 @@ export const openApiSpec = {
   },
 
   },
+  },
+  },
+  }
+  }
+  }
+  }
+  }
+  }
+  }
 };
