@@ -3,11 +3,17 @@ import { Outlet, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../features/auth/store/authStore";
 import { useNotice } from "../../hooks/useNotice";
 import { ROUTES } from "../../utils/constants";
-import DashboardFooter from "../common/DashboardFooter";
+import DashboardFooter, { type DashboardFooterProps } from "../common/DashboardFooter";
 import Notice from "../ui/Notice";
+import TopNavbar, { type TopNavbarProps } from "../common/TopNavbar";
 import SovereignScannerModal from "../../features/dashboard/components/SovereignScannerModal";
 import TopNavbar from "../common/TopNavbar";
 import Sidebar from "./sidebar/Sidebar";
+
+export interface DashboardOutletContext {
+  setNavbarOverride: (override: Partial<TopNavbarProps> | null) => void;
+  setFooterOverride: (override: Partial<DashboardFooterProps> | null) => void;
+}
 
 interface DashboardLayoutProps {
   children?: ReactNode;
@@ -15,6 +21,8 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [navbarOverride, setNavbarOverride] = useState<Partial<TopNavbarProps> | null>(null);
+  const [footerOverride, setFooterOverride] = useState<Partial<DashboardFooterProps> | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
@@ -48,11 +56,22 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           onNotifications={() => show("Notifications are coming soon.")}
           onMessages={() => show("Messages are coming soon.")}
           onLogout={handleLogout}
+          {...(navbarOverride ?? {})}
         />
         <main className="min-w-0 flex-1 overflow-x-clip px-2 py-4 min-[240px]:px-3 min-[360px]:px-4 sm:px-6 sm:py-6">
+          {children ?? (
+            <Outlet
+              context={
+                {
+                  setNavbarOverride,
+                  setFooterOverride,
+                } satisfies DashboardOutletContext
+              }
+            />
+          )}
           {children ?? <Outlet context={{ openScanQR: () => setScannerOpen(true) }} />}
         </main>
-        <DashboardFooter />
+        <DashboardFooter {...(footerOverride ?? {})} />
         <Notice message={message} />
         <SovereignScannerModal
           isOpen={scannerOpen}
