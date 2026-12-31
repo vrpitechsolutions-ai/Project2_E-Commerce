@@ -1480,27 +1480,6 @@ export const openApiSpec = {
         responses: { "201": { description: "Ticket created." }, "401": { description: "Unauthorized" }, "422": { description: "Validation Error" } },
       },
     },
-    "/api/v1/bank-accounts": {
-      get: {
-        tags: ["bank-accounts"],
-        summary: "List linked bank accounts",
-        security: [{ HTTPBearer: [] }],
-        responses: {
-          "200": { description: "Linked bank accounts returned with masked account numbers." },
-          "401": { description: "Unauthorized" },
-        },
-      },
-      post: {
-        tags: ["bank-accounts"],
-        summary: "Link a bank account",
-        security: [{ HTTPBearer: [] }],
-        responses: {
-          "201": { description: "Bank account linked." },
-          "401": { description: "Unauthorized" },
-          "422": { description: "Validation Error" },
-        },
-      },
-    },
     "/api/v1/support/tickets/{id}/escalate": {
       patch: {
         tags: ["support"],
@@ -1770,6 +1749,9 @@ export const openApiSpec = {
         responses: {
           "200": { description: "Recharge line added." },
           "401": { description: "Unauthorized" },
+        },
+      },
+    },
     "/api/v1/settings": {
       get: {
         tags: ["settings"],
@@ -1860,6 +1842,8 @@ export const openApiSpec = {
         summary: "Get recent compliance/security audit history",
         security: [{ HTTPBearer: [] }],
         responses: { "200": { description: "History returned." }, "401": { description: "Unauthorized" } },
+      },
+    },
     "/api/v1/cards": {
       get: {
         tags: ["cards"],
@@ -1943,6 +1927,9 @@ export const openApiSpec = {
           "200": { description: "Recharge line operator updated." },
           "401": { description: "Unauthorized" },
           "404": { description: "Recharge line not found." },
+        },
+      },
+    },
     "/api/v1/cards/applications": {
       get: {
         tags: ["cards"],
@@ -2052,7 +2039,10 @@ export const openApiSpec = {
           "402": { description: "Insufficient wallet balance." },
           "409": { description: "Recharge request already completed or is invalid." },
           "422": { description: "Invalid recharge request." },
-    "/api/v1/cart": {
+        },
+      },
+    },
+    "/api/v1/cards/cart": {
       get: {
         tags: ["cart"],
         summary: "Get logged-in user's dynamic cart with server-computed subtotal",
@@ -2063,7 +2053,7 @@ export const openApiSpec = {
         },
       },
     },
-    "/api/v1/cart/items": {
+    "/api/v1/cards/cart/items": {
       post: {
         tags: ["cart"],
         summary: "Add or increment an item in the logged-in user's cart",
@@ -2075,7 +2065,7 @@ export const openApiSpec = {
         },
       },
     },
-    "/api/v1/cart/items/{id}": {
+    "/api/v1/cards/cart/items/{id}": {
       patch: {
         tags: ["cart"],
         summary: "Update cart item quantity",
@@ -2226,8 +2216,5 @@ export const openApiSpec = {
         },
       },
     },
-  },
-  },
-
   },
 };
