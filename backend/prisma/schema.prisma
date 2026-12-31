@@ -34,11 +34,63 @@ model MembershipTier {
   cashbackMultiplier Float         @default(1.0) @map("cashback_multiplier")
   perksJson          Json?         @map("perks_json")
   users              UserAccount[]
+  coupons            Coupon[]
 
   @@map("membership_tiers")
 }
 
 model UserAccount {
+  id                     Int                     @id @default(autoincrement())
+  userId                 String                  @unique @default(uuid()) @map("user_id")
+  fullName               String                  @map("full_name")
+  displayName            String?                 @map("display_name")
+  title                  String?
+  email                  String?                 @unique
+  phone                  String?                 @unique
+  passwordHash           String                  @map("password_hash")
+  role                   String                  @default("client")
+  roleId                 Int?                    @map("role_id")
+  membershipTierCode     String?                 @default("standard") @map("membership_tier")
+  kycTierLevel           Int                     @default(0) @map("kyc_tier")
+  kycStatus              String                  @default("pending") @map("kyc_status")
+  status                 String                  @default("active")
+  isActive               Boolean                 @default(true) @map("is_active")
+  emailVerified          Boolean                 @default(false) @map("email_verified")
+  phoneVerified          Boolean                 @default(false) @map("phone_verified")
+  failedLoginCount       Int                     @default(0) @map("failed_login_count")
+  lockedUntil            DateTime?               @map("locked_until")
+  lastLoginAt            DateTime?               @map("last_login_at")
+  createdAt              DateTime                @default(now()) @map("created_at")
+  updatedAt              DateTime                @default(now()) @updatedAt @map("updated_at")
+  roleRef                Role?                   @relation(fields: [roleId], references: [id])
+  membershipTier         MembershipTier?         @relation(fields: [membershipTierCode], references: [code])
+  kycTier                KycTier?                @relation(fields: [kycTierLevel], references: [tier])
+  sessions               Session[]
+  passwordResets         PasswordResetToken[]
+  otpCodes               OtpCode[]
+  loginAttempts          LoginAttempt[]
+  auditLogs              AuditLog[]
+  bankAccounts           BankAccount[]
+  issuedCards            IssuedCard[]
+  cartEntries            CartEntry[]
+  activityLedger         ActivityLedger[]
+  referralCode           String?                 @unique @map("referral_code")
+  sentReferrals          Referral[]              @relation("Referrer")
+  receivedReferral       Referral?               @relation("ReferredUser")
+  reviewedReferrals      Referral[]              @relation("ReferralReviewer")
+  referralRewards        ReferralReward[]
+  // DISABLED: Replaced by team's full-project database/schema.sql (tickets, ticket_messages)
+  // supportTickets     SupportTicket[]
+  tickets                Ticket[]                @relation("TicketOwner")
+  assignedTickets        Ticket[]                @relation("TicketAgent")
+  resolvedTickets        Ticket[]                @relation("TicketResolver")
+  ticketMessages         TicketMessage[]
+  attachments            Attachment[]
+  treasuryWallet         TreasuryWallet?
+  treasuryFundingSources TreasuryFundingSource[]
+  autoReloadRule         AutoReloadRule?
+  autoSweepRules         AutoSweepRule[]
+  cashbackRewards        CashbackReward[]
   id                 Int                  @id @default(autoincrement())
   userId             String               @unique @default(uuid()) @map("user_id")
   fullName           String               @map("full_name")
@@ -88,6 +140,17 @@ model UserAccount {
   resolvedTickets    Ticket[]             @relation("TicketResolver")
   ticketMessages     TicketMessage[]
   attachments        Attachment[]
+  apiKeys            ApiKey[]
+  autopayMandates    AutopayMandate[]
+  notifications      Notification[]
+  notificationPref   NotificationPreference?
+  dispatchChannels   DispatchChannel[]
+  savedLines         SavedLine[]
+  recharges          Recharge[]
+  paymentAttempts    PaymentAttempt[]
+  orders             Order[]
+  subscriptions      Subscription[]
+  cardApplications   CardApplication[]
 
   // Chat & Calls relationships
   createdConversations Conversation[]          @relation("ConversationCreator")
@@ -181,15 +244,16 @@ model AuditLog {
 }
 
 model BankAccount {
-  id        Int         @id @default(autoincrement())
-  accountId String      @unique @default(uuid()) @map("account_id")
-  userId    String      @map("user_id")
-  iban      String      @unique
-  currency  String      @default("INR")
-  balance   Decimal     @default(0) @db.Decimal(18, 2)
-  createdAt DateTime    @default(now()) @map("created_at")
-  updatedAt DateTime    @default(now()) @updatedAt @map("updated_at")
-  user      UserAccount @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  id             Int                     @id @default(autoincrement())
+  accountId      String                  @unique @default(uuid()) @map("account_id")
+  userId         String                  @map("user_id")
+  iban           String                  @unique
+  currency       String                  @default("INR")
+  balance        Decimal                 @default(0) @db.Decimal(18, 2)
+  createdAt      DateTime                @default(now()) @map("created_at")
+  updatedAt      DateTime                @default(now()) @updatedAt @map("updated_at")
+  user           UserAccount             @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  fundingSources TreasuryFundingSource[]
 
   @@index([userId])
   @@map("app_bank_accounts")
@@ -266,13 +330,10 @@ model Referral {
   reviewedByUserId String?        @map("reviewed_by_user_id")
   rejectionReason  String?        @map("rejection_reason")
 
-  referrer UserAccount @relation("Referrer", fields: [referrerUserId], references: [userId])
-
-  referredUser UserAccount @relation("ReferredUser", fields: [referredUserId], references: [userId])
-
-  reviewedBy UserAccount? @relation("ReferralReviewer", fields: [reviewedByUserId], references: [userId])
-
-  reward ReferralReward?
+  referrer     UserAccount     @relation("Referrer", fields: [referrerUserId], references: [userId])
+  referredUser UserAccount     @relation("ReferredUser", fields: [referredUserId], references: [userId])
+  reviewedBy   UserAccount?    @relation("ReferralReviewer", fields: [reviewedByUserId], references: [userId])
+  reward       ReferralReward?
 
   @@index([referrerUserId, status])
   @@index([status, appliedAt])
@@ -288,8 +349,7 @@ model ReferralReward {
   createdAt      DateTime             @default(now()) @map("created_at")
   creditedAt     DateTime?            @map("credited_at")
 
-  referral Referral @relation(fields: [referralId], references: [id])
-
+  referral Referral    @relation(fields: [referralId], references: [id])
   referrer UserAccount @relation(fields: [referrerUserId], references: [userId])
 
   @@index([referrerUserId, status])
@@ -452,6 +512,235 @@ model CallbackBooking {
 
   @@index([conversationId, scheduledAt])
   @@map("chat_callback_bookings")
+// Settings & Compliance (Notifications & Security Alerts) models
+// =====================================================================
+model ApiKey {
+  id               Int         @id @default(autoincrement())
+  userId           Int         @map("user_id")
+  clientIdentifier String      @unique @map("client_identifier")
+  secretHash       String      @map("secret_hash")
+  secretLast4      String?     @map("secret_last4")
+  environment      String      @default("sandbox")
+  rateLimitPerMin  Int         @default(1000) @map("rate_limit_per_min")
+  status           String      @default("active")
+  lastRotatedAt    DateTime?   @map("last_rotated_at") @db.Timestamptz(6)
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  user             UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status], map: "idx_api_keys_user")
+  @@map("api_keys")
+}
+
+model AutopayMandate {
+  id             Int         @id @default(autoincrement())
+  userId         Int         @map("user_id")
+  payeeName      String      @map("payee_name")
+  mandateType    String      @map("mandate_type")
+  limitPaise     BigInt      @map("limit_paise")
+  frequency      String
+  nextDebitDate  DateTime?   @map("next_debit_date") @db.Date
+  estAmountPaise BigInt?     @map("est_amount_paise")
+  status         String      @default("active")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  user           UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, createdAt], map: "idx_mandates_user")
+  @@map("autopay_mandates")
+}
+
+model Notification {
+  id          Int         @id @default(autoincrement())
+  userId      Int         @map("user_id")
+  category    String
+  title       String
+  body        String?
+  badgeLabel  String?     @map("badge_label")
+  priority    String      @default("normal")
+  actionLabel String?     @map("action_label")
+  actionUrl   String?     @map("action_url")
+  relatedType String?     @map("related_type")
+  relatedId   Int?        @map("related_id")
+  isRead      Boolean     @default(false) @map("is_read")
+  isArchived  Boolean     @default(false) @map("is_archived")
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  user        UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt], map: "idx_notif_user")
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  userId       Int         @id @map("user_id")
+  focusMode    Boolean     @default(false) @map("focus_mode")
+  channelsJson Json?       @map("channels_json")
+  updatedAt    DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user         UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model DispatchChannel {
+  id                Int         @id @default(autoincrement())
+  userId            Int         @map("user_id")
+  channelType       String      @map("channel_type")
+  label             String
+  destinationMasked String?     @map("destination_masked")
+  status            String      @default("active")
+  isEnabled         Boolean     @default(true) @map("is_enabled")
+  user              UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_dispatch_user")
+  @@map("dispatch_channels")
+// INVOICING - RECHARGES & TELECOM PRIVILEGES
+// Team full-project database/schema.sql OTT / Buy Products models
+// =====================================================================
+model ProductCategory {
+  id        Int       @id @default(autoincrement())
+  code      String    @unique
+  name      String
+  tagline   String?
+  sortOrder Int       @default(0) @map("sort_order")
+  products  Product[]
+
+  @@map("product_categories")
+}
+
+model Product {
+  id              Int             @id @default(autoincrement())
+  categoryId      Int             @map("category_id")
+  sku             String          @unique
+  vendor          String?
+  name            String
+  description     String?
+  pricePaise      BigInt          @map("price_paise")
+  billingPeriod   String          @default("one_time") @map("billing_period")
+  cashbackPercent Float           @default(0) @map("cashback_percent")
+  badge           String?
+  featuresJson    Json?           @map("features_json")
+  isTrending      Boolean         @default(false) @map("is_trending")
+  isActive        Boolean         @default(true) @map("is_active")
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  category        ProductCategory @relation(fields: [categoryId], references: [id])
+  orderItems      OrderItem[]
+  subscriptions   Subscription[]
+
+  @@index([categoryId, isActive, isTrending], map: "idx_products_category_active")
+  @@map("products")
+}
+
+model Coupon {
+  id           Int             @id @default(autoincrement())
+  code         String          @unique
+  description  String?
+  discountType String          @map("discount_type")
+  value        BigInt
+  appliesTo    String          @default("all") @map("applies_to")
+  minTierCode  String?         @map("min_tier")
+  validFrom    DateTime?       @map("valid_from") @db.Date
+  validTo      DateTime?       @map("valid_to") @db.Date
+  usageLimit   Int?            @map("usage_limit")
+  usedCount    Int             @default(0) @map("used_count")
+  isActive     Boolean         @default(true) @map("is_active")
+  minTier      MembershipTier? @relation(fields: [minTierCode], references: [code])
+  orders       Order[]
+
+  @@map("coupons")
+}
+
+model Order {
+  id            Int            @id @default(autoincrement())
+  orderRef      String         @unique @map("order_ref")
+  userId        Int            @map("user_id")
+  subtotalPaise BigInt         @map("subtotal_paise")
+  addonsPaise   BigInt         @default(0) @map("addons_paise")
+  discountPaise BigInt         @default(0) @map("discount_paise")
+  gstPaise      BigInt         @default(0) @map("gst_paise")
+  cashbackPaise BigInt         @default(0) @map("cashback_paise")
+  totalPaise    BigInt         @map("total_paise")
+  couponId      Int?           @map("coupon_id")
+  status        String         @default("pending")
+  paymentTxnId  Int?           @map("payment_txn_id")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  user          UserAccount    @relation(fields: [userId], references: [id])
+  coupon        Coupon?        @relation(fields: [couponId], references: [id])
+  items         OrderItem[]
+  subscriptions Subscription[]
+
+  @@index([userId, createdAt], map: "idx_orders_user")
+  @@map("orders")
+}
+
+model OrderItem {
+  id          Int     @id @default(autoincrement())
+  orderId     Int     @map("order_id")
+  productId   Int     @map("product_id")
+  quantity    Int     @default(1)
+  unitPaise   BigInt  @map("unit_paise")
+  seats       Int?
+  addonsJson  Json?   @map("addons_json")
+  contractRef String? @map("contract_ref")
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId], map: "idx_order_items_order")
+  @@map("order_items")
+}
+
+model Subscription {
+  id            Int         @id @default(autoincrement())
+  userId        Int         @map("user_id")
+  productId     Int         @map("product_id")
+  orderId       Int?        @map("order_id")
+  billingPeriod String      @map("billing_period")
+  seats         Int         @default(1)
+  startsOn      DateTime    @map("starts_on") @db.Date
+  endsOn        DateTime?   @map("ends_on") @db.Date
+  autoRenew     Boolean     @default(true) @map("auto_renew")
+  status        String      @default("active")
+  user          UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product       Product     @relation(fields: [productId], references: [id])
+  order         Order?      @relation(fields: [orderId], references: [id])
+
+  @@index([userId, status], map: "idx_subscriptions_user_status")
+  @@map("subscriptions")
+// Day 16-17 Cards & Metal Issuances models (database/schema.sql)
+// =====================================================================
+model CardProduct {
+  id                  Int               @id @default(autoincrement())
+  issuer              String
+  name                String
+  tierLabel           String?           @map("tier_label")
+  network             String?
+  material            String?
+  annualFeePaise      BigInt            @map("annual_fee_paise")
+  feeWaiverSpendPaise BigInt?           @map("fee_waiver_spend_paise")
+  rewardType          String?           @map("reward_type")
+  rewardRate          String?           @map("reward_rate")
+  forexMarkupPct      Float?            @map("forex_markup_pct")
+  minIncomePaise      BigInt?           @map("min_income_paise")
+  benefitsJson        Json?             @map("benefits_json")
+  isActive            Boolean           @default(true) @map("is_active")
+  applications        CardApplication[]
+
+  @@index([isActive, issuer], map: "idx_card_products_active_issuer")
+  @@map("card_products")
+}
+
+model CardApplication {
+  id                    Int         @id @default(autoincrement())
+  userId                Int         @map("user_id")
+  cardProductId         Int         @map("card_product_id")
+  declaredIncomePaise   BigInt?     @map("declared_income_paise")
+  linkedBankId          Int?        @map("linked_bank_id")
+  preapprovedLimitPaise BigInt?     @map("preapproved_limit_paise")
+  status                String      @default("pre_check")
+  createdAt             DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  decidedAt             DateTime?   @map("decided_at") @db.Timestamptz(6)
+  user                  UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardProduct           CardProduct @relation(fields: [cardProductId], references: [id], onDelete: Cascade)
+
+  @@index([userId, cardProductId, createdAt], map: "idx_card_applications_user")
+  @@map("card_applications")
 }
 
 // =====================================================================
@@ -491,3 +780,292 @@ model CallbackBooking {
 //   @@index([ticketId, createdAt])
 //   @@map("support_ticket_messages")
 // }
+
+
+model TreasuryWallet {
+  id                    Int      @id @default(autoincrement())
+  walletId              String   @unique @default(dbgenerated("gen_random_uuid()::text")) @map("wallet_id")
+  userId                Int      @unique @map("user_id")
+  currency              String   @default("INR")
+  availableBalancePaise BigInt   @default(0) @map("available_balance_paise")
+  lockedBalancePaise    BigInt   @default(0) @map("locked_balance_paise")
+  status                String   @default("ACTIVE")
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user          UserAccount           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions  TreasuryTransaction[]
+  ledgerEntries WalletLedgerEntry[]
+
+  @@map("treasury_wallets")
+}
+
+model TreasuryTransaction {
+  id             Int      @id @default(autoincrement())
+  transactionRef String   @unique @default(dbgenerated("gen_random_uuid()::text")) @map("transaction_ref")
+  walletId       Int      @map("wallet_id")
+  type           String
+  amountPaise    BigInt   @map("amount_paise")
+  currency       String   @default("INR")
+  status         String   @default("PENDING")
+  description    String?
+  reference      String?
+  idempotencyKey String?  @unique @map("idempotency_key")
+  isSimulated    Boolean  @default(true) @map("is_simulated")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  wallet          TreasuryWallet      @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  ledgerEntries   WalletLedgerEntry[]
+  cashbackRewards CashbackReward[]
+
+  @@index([walletId, createdAt], map: "idx_treasury_txn_wallet_date")
+  @@index([type, status], map: "idx_treasury_txn_type_status")
+  @@map("treasury_transactions")
+}
+
+model WalletLedgerEntry {
+  id                 Int      @id @default(autoincrement())
+  walletId           Int      @map("wallet_id")
+  transactionId      Int      @map("transaction_id")
+  entryType          String   @map("entry_type")
+  amountPaise        BigInt   @map("amount_paise")
+  balanceAfterPaise  BigInt   @map("balance_after_paise")
+  description        String?
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  wallet      TreasuryWallet      @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  transaction TreasuryTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  @@unique([transactionId, entryType])
+  @@index([walletId, createdAt], map: "idx_wallet_ledger_wallet_date")
+  @@map("wallet_ledger_entries")
+}
+
+model TreasuryFundingSource {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @map("user_id")
+  sourceType    String   @map("source_type")
+  bankAccountId Int?     @map("bank_account_id")
+  upiId         String?  @map("upi_id")
+  displayName   String?  @map("display_name")
+  isPrimary     Boolean  @default(false) @map("is_primary")
+  isVerified    Boolean  @default(false) @map("is_verified")
+  status        String   @default("ACTIVE")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user             UserAccount   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bankAccount      BankAccount?  @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)
+  autoReloadRules  AutoReloadRule[]
+
+  @@index([userId], map: "idx_treasury_funding_user")
+  @@map("treasury_funding_sources")
+}
+
+model AutoReloadRule {
+  id                Int      @id @default(autoincrement())
+  userId            Int      @unique @map("user_id")
+  isEnabled         Boolean  @default(false) @map("is_enabled")
+  thresholdPaise    BigInt   @map("threshold_paise")
+  reloadAmountPaise BigInt   @map("reload_amount_paise")
+  fundingSourceId   Int?     @map("funding_source_id")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user          UserAccount           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fundingSource TreasuryFundingSource? @relation(fields: [fundingSourceId], references: [id], onDelete: SetNull)
+
+  @@map("auto_reload_rules")
+}
+
+model AutoSweepRule {
+  id                  Int      @id @default(autoincrement())
+  userId              Int      @map("user_id")
+  isEnabled           Boolean  @default(false) @map("is_enabled")
+  triggerAmountPaise  BigInt   @map("trigger_amount_paise")
+  sweepAmountPaise    BigInt   @map("sweep_amount_paise")
+  destinationType     String   @map("destination_type")
+  destinationId       String?  @map("destination_id")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_auto_sweep_user")
+  @@map("auto_sweep_rules")
+}
+
+model CashbackReward {
+  id            Int       @id @default(autoincrement())
+  userId        Int       @map("user_id")
+  transactionId Int?      @unique @map("transaction_id")
+  amountPaise   BigInt    @map("amount_paise")
+  status        String    @default("PENDING")
+  description   String?
+  creditedAt    DateTime? @map("credited_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user        UserAccount          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transaction TreasuryTransaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status], map: "idx_cashback_user_status")
+  @@map("cashback_rewards")
+
+model TelecomOperator {
+  id     Int     @id @default(autoincrement())
+  name   String
+  type   String
+  circle String?
+
+  plans      RechargePlan[]
+  savedLines SavedLine[]
+
+  @@map("telecom_operators")
+}
+
+model RechargePlan {
+  id              Int     @id @default(autoincrement())
+  operatorId      Int     @map("operator_id")
+  pricePaise      BigInt  @map("price_paise")
+  validityDays    Int?    @map("validity_days")
+  dataDesc        String? @map("data_desc")
+  voiceDesc       String? @map("voice_desc")
+  smsDesc         String? @map("sms_desc")
+  tags            String?
+  tab             String?
+  cashbackPercent Float   @default(0) @map("cashback_percent")
+  isActive        Boolean @default(true) @map("is_active")
+
+  operator  TelecomOperator @relation(fields: [operatorId], references: [id], onDelete: NoAction)
+  recharges Recharge[]
+
+  @@map("recharge_plans")
+}
+
+model SavedLine {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  label      String
+  identifier String
+  lineType   String   @map("line_type")
+  operatorId Int?     @map("operator_id")
+  isSelf     Boolean  @default(false) @map("is_self")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user      UserAccount      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  operator  TelecomOperator? @relation(fields: [operatorId], references: [id], onDelete: NoAction)
+  recharges Recharge[]
+
+  @@index([userId])
+  @@map("saved_lines")
+}
+
+model Coupon {
+  id           Int       @id @default(autoincrement())
+  code         String    @unique
+  description  String?
+  discountType String    @map("discount_type")
+  value        BigInt
+  appliesTo    String    @default("all") @map("applies_to")
+  minTier      String?   @map("min_tier")
+  validFrom    DateTime? @map("valid_from") @db.Date
+  validTo      DateTime? @map("valid_to") @db.Date
+  usageLimit   Int?      @map("usage_limit")
+  usedCount    Int       @default(0) @map("used_count")
+  isActive     Boolean   @default(true) @map("is_active")
+
+  membershipTier MembershipTier? @relation(fields: [minTier], references: [code], onDelete: NoAction)
+  recharges      Recharge[]
+
+  @@map("coupons")
+}
+
+model Recharge {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @map("user_id")
+  lineId        Int      @map("line_id")
+  planId        Int      @map("plan_id")
+  couponId      Int?     @map("coupon_id")
+  basePaise     BigInt   @map("base_paise")
+  discountPaise BigInt   @default(0) @map("discount_paise")
+  cashbackPaise BigInt   @default(0) @map("cashback_paise")
+  netPaise      BigInt   @map("net_paise")
+  status        String   @default("pending")
+  transactionId Int?     @map("transaction_id")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user            UserAccount      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  line            SavedLine        @relation(fields: [lineId], references: [id], onDelete: NoAction)
+  plan            RechargePlan     @relation(fields: [planId], references: [id], onDelete: NoAction)
+  coupon          Coupon?          @relation(fields: [couponId], references: [id], onDelete: NoAction)
+  paymentAttempts PaymentAttempt[]
+
+  @@index([userId, createdAt])
+  @@map("recharges")
+}
+
+model Gateway {
+  id                     Int      @id @default(autoincrement())
+  code                   String   @unique
+  name                   String
+  description            String?
+  railGroup              String   @default("INR") @map("rail_group")
+  mode                   String   @default("sandbox")
+  isEnabled              Boolean  @default(true) @map("is_enabled")
+  allocationPercent      Int      @default(0) @map("allocation_percent")
+  priority               Int      @default(1)
+  keyId                  String?  @map("key_id")
+  secretEncrypted        String?  @map("secret_encrypted")
+  webhookUrl             String?  @map("webhook_url")
+  webhookSecretEncrypted String? @map("webhook_secret_encrypted")
+  circuitBreakerEnabled  Boolean  @default(true) @map("circuit_breaker_enabled")
+  breakerErrorRatePct    Float    @default(0.5) @map("breaker_error_rate_pct")
+  breakerWindowSec       Int      @default(60) @map("breaker_window_sec")
+  failoverGatewayId      Int?     @map("failover_gateway_id")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  failoverGateway Gateway?        @relation("GatewayFailover", fields: [failoverGatewayId], references: [id], onDelete: NoAction)
+  failoverFor     Gateway[]       @relation("GatewayFailover")
+  paymentAttempts PaymentAttempt[]
+
+  @@map("gateways")
+}
+
+model PaymentAttempt {
+  id                BigInt   @id @default(autoincrement())
+  userId            Int      @map("user_id")
+  rechargeId        Int?     @map("recharge_id")
+  gatewayId         Int      @map("gateway_id")
+  provider           String   @default("razorpay")
+  providerOrderId    String   @unique @map("provider_order_id")
+  providerPaymentId String?  @unique @map("provider_payment_id")
+  amountPaise        BigInt   @map("amount_paise")
+  currency           String   @default("INR")
+  status             String   @default("created")
+  signatureVerified  Boolean  @default(false) @map("signature_verified")
+  failureReason      String?  @map("failure_reason")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recharge Recharge?   @relation(fields: [rechargeId], references: [id], onDelete: NoAction)
+  gateway  Gateway     @relation(fields: [gatewayId], references: [id], onDelete: NoAction)
+
+  @@index([userId, createdAt])
+  @@map("payment_attempts")
+}
+
+model RazorpayWebhookEvent {
+  id                BigInt    @id @default(autoincrement())
+  eventId           String    @unique @map("event_id")
+  eventType         String    @map("event_type")
+  providerOrderId   String?   @map("provider_order_id")
+  providerPaymentId String?   @map("provider_payment_id")
+  status            String    @default("received")
+  receivedAt        DateTime  @default(now()) @map("received_at") @db.Timestamptz(6)
+  processedAt       DateTime? @map("processed_at") @db.Timestamptz(6)
+
+  @@index([status, receivedAt])
+  @@map("razorpay_webhook_events")
+}

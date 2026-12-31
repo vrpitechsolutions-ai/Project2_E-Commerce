@@ -1,36 +1,25 @@
 import { Request, Response } from "express";
+import { prisma } from "../config/database.config";
 import { OrderItemService } from "../services/order-item.service";
-
-const convertBigInt = (data: unknown): unknown => {
-  if (typeof data === "bigint") {
-    return data.toString();
-  }
-  if (Array.isArray(data)) {
-    return data.map(convertBigInt);
-  }
-  if (data !== null && typeof data === "object" && !(data instanceof Date)) {
-    return Object.fromEntries(
-      Object.entries(data).map(([key, value]) => [key, convertBigInt(value)])
-    );
-  }
-  return data;
-};
+import { convertBigInt } from "../utils/json.utils";
+import { resolveDomainUserId } from "../utils/user-bridge.utils";
 
 export class OrderItemController {
   constructor(private readonly orderItemService: OrderItemService) {}
 
   getOrderItems = async (req: Request, res: Response) => {
     try {
-      const userId = req.currentUser?.id;
-      if (!userId) {
+      const user = req.currentUser;
+      if (!user) {
         return res.status(401).json({
           success: false,
           message: "Authentication required",
         });
       }
 
+      const orderUserId = await resolveDomainUserId(prisma, "orders", user);
       const orderId = Number(req.params.orderId);
-      const items = await this.orderItemService.getItemsByOrderId(orderId, userId);
+      const items = await this.orderItemService.getItemsByOrderId(orderId, orderUserId);
 
       return res.status(200).json({
         success: true,
@@ -48,17 +37,18 @@ export class OrderItemController {
 
   getOrderItemById = async (req: Request, res: Response) => {
     try {
-      const userId = req.currentUser?.id;
-      if (!userId) {
+      const user = req.currentUser;
+      if (!user) {
         return res.status(401).json({
           success: false,
           message: "Authentication required",
         });
       }
 
+      const orderUserId = await resolveDomainUserId(prisma, "orders", user);
       const item = await this.orderItemService.getItemById(
         Number(req.params.itemId),
-        userId
+        orderUserId
       );
 
       return res.status(200).json({
