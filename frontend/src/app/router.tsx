@@ -1,3 +1,4 @@
+
 import { Navigate, createBrowserRouter } from "react-router-dom";
 
 import PlaceholderPage from "../components/common/PlaceholderPage";
@@ -10,6 +11,8 @@ import {
   ProtectedRoute,
   RegisterPage,
 } from "../features/auth";
+
+import Treasury from "../features/dashboard/Treasury/Treasury";
 import { BankAccounts } from "../features/bank-accounts";
 import BuyProductsPage from "../features/buy-products/BuyProductsPage";
 import { CardsPage } from "../features/cards";
@@ -28,19 +31,33 @@ import { ROUTES } from "../utils/constants";
 
 // Dashboard sections without dedicated pages
 const dashboardSections = [
-  { path: "treasury", title: "Treasury" },
   { path: "transfers", title: "Transfers" },
   { path: "investments", title: "Investments" },
   { path: "analytics", title: "Analytics" },
 ];
 
 export const router = createBrowserRouter([
-  // Authentication
-  { path: ROUTES.login, element: <LoginPage /> },
-  { path: ROUTES.register, element: <RegisterPage /> },
-  { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
+  // Authentication routes
+  {
+    path: ROUTES.login,
+    element: <LoginPage />,
+  },
+  {
+    path: ROUTES.register,
+    element: <RegisterPage />,
+  },
+  {
+    path: ROUTES.forgotPassword,
+    element: <ForgotPasswordPage />,
+  },
 
-  // Protected dashboard
+  // Treasury standalone route
+  {
+    path: "/treasury",
+    element: <Treasury />,
+  },
+
+  // Protected dashboard routes
   {
     path: ROUTES.dashboard,
     element: (
@@ -73,8 +90,14 @@ export const router = createBrowserRouter([
   {
     element: <DashboardLayout />,
     children: [
-      { path: ROUTES.services, element: <ProfilePage /> },
-      { path: ROUTES.profile, element: <ProfilePage /> },
+      {
+        path: ROUTES.services,
+        element: <ProfilePage />,
+      },
+      {
+        path: ROUTES.profile,
+        element: <ProfilePage />,
+      },
     ],
   },
 
