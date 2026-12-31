@@ -251,4 +251,57 @@ export async function seedDatabase(client: PrismaClient = prisma): Promise<void>
       });
     }
   }
+
+  const cardProductCount = await client.cardProduct.count();
+  if (cardProductCount === 0) {
+    await client.cardProduct.createMany({
+      data: [
+        {
+          issuer: "HDFC Bank Sovereign Private",
+          name: "Infinia Sovereign Metal",
+          tierLabel: "Ultra-Luxe Sovereign",
+          network: "Visa Infinite",
+          material: "Brushed Titanium",
+          annualFeePaise: 1250000n,
+          feeWaiverSpendPaise: 100000000n,
+          rewardType: "Aviation & Air Miles",
+          rewardRate: "10% Sovereign Points",
+          forexMarkupPct: 0.0,
+          minIncomePaise: 300000000n,
+          benefitsJson: ["Unlimited Global Lounges", "Zero Forex Markup", "24/7 Concierge"],
+          isActive: true,
+        },
+        {
+          issuer: "American Express Private",
+          name: "Centurion Obsidian Reserve",
+          tierLabel: "By Invitation Only",
+          network: "Amex",
+          material: "Anodized Obsidian Metal",
+          annualFeePaise: 2500000n,
+          feeWaiverSpendPaise: 250000000n,
+          rewardType: "Luxury Travel & Hotels",
+          rewardRate: "12% Reserve Points",
+          forexMarkupPct: 0.0,
+          minIncomePaise: 500000000n,
+          benefitsJson: ["Private Aviation Access", "Dedicated Liaison", "Hotel Upgrades"],
+          isActive: true,
+        },
+        {
+          issuer: "ICICI Wealth",
+          name: "Emerald Private Tungsten",
+          tierLabel: "Private Tier",
+          network: "Mastercard",
+          material: "Tungsten Core",
+          annualFeePaise: 1000000n,
+          feeWaiverSpendPaise: 80000000n,
+          rewardType: "Dining & Cashback",
+          rewardRate: "6% Wealth Points",
+          forexMarkupPct: 1.0,
+          minIncomePaise: 200000000n,
+          benefitsJson: ["Golf Privileges", "Airport Meet & Greet", "Dining Credits"],
+          isActive: true,
+        },
+      ],
+    });
+  }
 }

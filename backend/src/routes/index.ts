@@ -17,6 +17,7 @@ import productRoutes from "./product.routes";
 import referralRoutes from "./referral.routes";
 
 import { supportRoutes } from "./support.routes";
+import { cardsRoutes, cartRoutes } from "./cards.routes";
 
 const v1Router = Router();
 
@@ -31,6 +32,8 @@ v1Router.use("/order-items", orderItemRoutes);
 v1Router.use("/referrals", referralRoutes);
 
 v1Router.use("/support", supportRoutes);
+v1Router.use("/cards", cardsRoutes);
+v1Router.use("/cart", cartRoutes);
 
 // Service routes
 v1Router.use(

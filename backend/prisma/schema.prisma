@@ -84,6 +84,7 @@ model UserAccount {
   resolvedTickets    Ticket[]             @relation("TicketResolver")
   ticketMessages     TicketMessage[]
   attachments        Attachment[]
+  cardApplications   CardApplication[]
 
   @@map("user_accounts")
 }
@@ -345,6 +346,47 @@ model TicketMessage {
 
   @@index([ticketId, createdAt], map: "idx_ticket_msgs")
   @@map("ticket_messages")
+}
+
+// =====================================================================
+// Day 16-17 Cards & Metal Issuances models (database/schema.sql)
+// =====================================================================
+model CardProduct {
+  id                  Int               @id @default(autoincrement())
+  issuer              String
+  name                String
+  tierLabel           String?           @map("tier_label")
+  network             String?
+  material            String?
+  annualFeePaise      BigInt            @map("annual_fee_paise")
+  feeWaiverSpendPaise BigInt?           @map("fee_waiver_spend_paise")
+  rewardType          String?           @map("reward_type")
+  rewardRate          String?           @map("reward_rate")
+  forexMarkupPct      Float?            @map("forex_markup_pct")
+  minIncomePaise      BigInt?           @map("min_income_paise")
+  benefitsJson        Json?             @map("benefits_json")
+  isActive            Boolean           @default(true) @map("is_active")
+  applications        CardApplication[]
+
+  @@index([isActive, issuer], map: "idx_card_products_active_issuer")
+  @@map("card_products")
+}
+
+model CardApplication {
+  id                    Int         @id @default(autoincrement())
+  userId                Int         @map("user_id")
+  cardProductId         Int         @map("card_product_id")
+  declaredIncomePaise   BigInt?     @map("declared_income_paise")
+  linkedBankId          Int?        @map("linked_bank_id")
+  preapprovedLimitPaise BigInt?     @map("preapproved_limit_paise")
+  status                String      @default("pre_check")
+  createdAt             DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  decidedAt             DateTime?   @map("decided_at") @db.Timestamptz(6)
+  user                  UserAccount @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardProduct           CardProduct @relation(fields: [cardProductId], references: [id], onDelete: Cascade)
+
+  @@index([userId, cardProductId, createdAt], map: "idx_card_applications_user")
+  @@map("card_applications")
 }
 
 // =====================================================================

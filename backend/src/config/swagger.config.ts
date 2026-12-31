@@ -480,6 +480,26 @@ export const openApiSpec = {
       post: {
         tags: ["support"],
         summary: "Create Support Ticket",
+        security: [{ HTTPBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["subject", "category"],
+                properties: {
+                  subject: { type: "string" },
+                  category: { type: "string" },
+                  priority: { type: "string", enum: ["High / Urgent", "Medium", "Low"], default: "Medium" },
+                },
+              },
+            },
+          },
+        },
+        responses: { "201": { description: "Created ticket." }, "401": { description: "Unauthorized" }, "422": { description: "Validation error." } },
+      },
+    },
     "/api/v1/bank-accounts": {
       get: {
         tags: ["bank-accounts"],
@@ -599,6 +619,137 @@ export const openApiSpec = {
           "404": { description: "Bank account not found." },
           "409": { description: "Cannot unlink the primary account while it has an active mandate." },
           "422": { description: "Invalid account id." },
+        },
+      },
+    },
+    "/api/v1/cards": {
+      get: {
+        tags: ["cards"],
+        summary: "List sovereign credit and metal cards with filtering & pagination",
+        parameters: [
+          { name: "issuer", in: "query", schema: { type: "string" } },
+          { name: "material", in: "query", schema: { type: "string" } },
+          { name: "reward_type", in: "query", schema: { type: "string" } },
+          { name: "max_annual_fee", in: "query", schema: { type: "number" } },
+          { name: "min_income", in: "query", schema: { type: "number" } },
+          { name: "search", in: "query", schema: { type: "string" } },
+          { name: "sort", in: "query", schema: { type: "string", enum: ["prestige", "fee_asc", "fee_desc"] } },
+          { name: "limit", in: "query", schema: { type: "integer", default: 20 } },
+          { name: "offset", in: "query", schema: { type: "integer", default: 0 } },
+        ],
+        responses: {
+          "200": { description: "Paginated list of active card products." },
+          "422": { description: "Invalid query parameters." },
+        },
+      },
+    },
+    "/api/v1/cards/{id}": {
+      get: {
+        tags: ["cards"],
+        summary: "Get single card product details",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          "200": { description: "Card product details returned." },
+          "404": { description: "Card product not found." },
+          "422": { description: "Invalid card id." },
+        },
+      },
+    },
+    "/api/v1/cards/issued": {
+      get: {
+        tags: ["cards"],
+        summary: "List logged-in user's issued cards (masked PAN only)",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Issued cards returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/cards/pre-check": {
+      post: {
+        tags: ["cards"],
+        summary: "Run real-time pre-approval eligibility check",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Eligibility & server-computed preapproved limit returned." },
+          "401": { description: "Unauthorized" },
+          "404": { description: "Card product not found." },
+          "422": { description: "Validation error." },
+        },
+      },
+    },
+    "/api/v1/cards/applications": {
+      get: {
+        tags: ["cards"],
+        summary: "List logged-in user's card applications",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "User applications returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+      post: {
+        tags: ["cards"],
+        summary: "Submit a new card application",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "201": { description: "Application created." },
+          "401": { description: "Unauthorized" },
+          "404": { description: "Card product not found." },
+          "409": { description: "Active application already exists for this card." },
+          "422": { description: "Validation error." },
+        },
+      },
+    },
+    "/api/v1/cart": {
+      get: {
+        tags: ["cart"],
+        summary: "Get logged-in user's dynamic cart with server-computed subtotal",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Cart items and subtotal returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/cart/items": {
+      post: {
+        tags: ["cart"],
+        summary: "Add or increment an item in the logged-in user's cart",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "201": { description: "Cart item added/updated." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Validation error." },
+        },
+      },
+    },
+    "/api/v1/cart/items/{id}": {
+      patch: {
+        tags: ["cart"],
+        summary: "Update cart item quantity",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          "200": { description: "Cart item quantity updated." },
+          "401": { description: "Unauthorized" },
+          "403": { description: "Forbidden" },
+          "404": { description: "Cart item not found." },
+          "422": { description: "Validation error." },
+        },
+      },
+      delete: {
+        tags: ["cart"],
+        summary: "Remove item from cart",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          "204": { description: "Cart item removed." },
+          "401": { description: "Unauthorized" },
+          "403": { description: "Forbidden" },
+          "404": { description: "Cart item not found." },
+          "422": { description: "Validation error." },
         },
       },
     },
@@ -725,7 +876,5 @@ export const openApiSpec = {
         },
       },
     },
-  },
-  },
   },
 };
