@@ -43,10 +43,13 @@ export default function ProfileForm() {
           setSavedNotice("Profile changes saved.");
         }}
       >
-        <label className="block text-sm font-medium text-slate-700">
+        <label htmlFor="profile-full-name" className="block text-sm font-medium text-slate-700">
           Full Legal Name
           <div className="relative mt-1.5">
             <input
+              id="profile-full-name"
+              name="fullName"
+              autoComplete="name"
               className={`${inputClass} pr-10`}
               value={values.fullName}
               onChange={(event) => updateField("fullName", event.target.value)}
@@ -58,7 +61,7 @@ export default function ProfileForm() {
           </div>
         </label>
 
-        <label className="block text-sm font-medium text-slate-700">
+        <label htmlFor="profile-email" className="block text-sm font-medium text-slate-700">
           <span className="flex flex-wrap items-center justify-between gap-2">
             <span>Official Email Address</span>
             <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
@@ -67,7 +70,10 @@ export default function ProfileForm() {
           </span>
           <div className="relative mt-1.5">
             <input
+              id="profile-email"
+              name="email"
               type="email"
+              autoComplete="email"
               className={`${inputClass} pr-10`}
               value={values.email}
               onChange={(event) => updateField("email", event.target.value)}
@@ -80,10 +86,14 @@ export default function ProfileForm() {
         </label>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="block min-w-0 text-sm font-medium text-slate-700">
+          <label htmlFor="profile-phone" className="block min-w-0 text-sm font-medium text-slate-700">
             Direct Contact Number
             <div className="relative mt-1.5">
               <input
+                id="profile-phone"
+                name="phone"
+                type="tel"
+                autoComplete="tel"
                 className={`${inputClass} pr-10`}
                 value={values.phone}
                 onChange={(event) => updateField("phone", event.target.value)}
@@ -95,7 +105,7 @@ export default function ProfileForm() {
             </div>
           </label>
 
-          <label className="block min-w-0 text-sm font-medium text-slate-700">
+          <label htmlFor="profile-pan" className="block min-w-0 text-sm font-medium text-slate-700">
             <span className="flex flex-wrap items-center justify-between gap-2">
               <span>PAN / Institutional Tax UID</span>
               <span className="text-xs font-semibold text-emerald-600">
@@ -104,6 +114,8 @@ export default function ProfileForm() {
             </span>
             <div className="relative mt-1.5">
               <input
+                id="profile-pan"
+                name="pan"
                 className={`${inputClass} cursor-default pr-10 text-slate-700`}
                 value={values.pan}
                 readOnly
@@ -116,9 +128,12 @@ export default function ProfileForm() {
           </label>
         </div>
 
-        <label className="block text-sm font-medium text-slate-700">
+        <label htmlFor="profile-address" className="block text-sm font-medium text-slate-700">
           Residential Citadel / Sovereign Address
           <input
+            id="profile-address"
+            name="address"
+            autoComplete="street-address"
             className={`${inputClass} mt-1.5`}
             value={values.address}
             onChange={(event) => updateField("address", event.target.value)}

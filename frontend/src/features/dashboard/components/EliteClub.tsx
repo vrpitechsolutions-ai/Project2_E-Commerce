@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+// @ts-ignore - CSS imports are handled by the Vite bundler.
 import "./EliteClub.css";
 
 const AVAILABLE_POINTS = 34850;
