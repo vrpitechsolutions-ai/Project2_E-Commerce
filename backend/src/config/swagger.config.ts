@@ -89,6 +89,28 @@ export const openApiSpec = {
           token_type: { type: "string", example: "bearer" },
         },
       },
+      FlightBookingRequest: {
+        type: "object",
+        required: ["flight_id", "seat_no"],
+        properties: {
+          flight_id: { type: "integer", minimum: 1 },
+          seat_no: { type: "string", pattern: "^\\d{1,2}[A-K]$" },
+          trip_type: { type: "string", enum: ["one_way"], default: "one_way" },
+          ground_services: {
+            type: "array",
+            maxItems: 3,
+            items: { type: "string", enum: ["chauffeur", "lounge_meet", "fast_track"] },
+          },
+        },
+      },
+      SubscriptionRequest: {
+        type: "object",
+        required: ["plan_id"],
+        properties: {
+          plan_id: { type: "integer", minimum: 1 },
+          seats: { type: "integer", minimum: 1, maximum: 500, default: 1 },
+        },
+      },
     },
   },
   paths: {
@@ -698,6 +720,39 @@ export const openApiSpec = {
                 properties: {
                   subject: { type: "string" },
                   category: { type: "string" },
+                  priority: { type: "string", enum: ["High / Urgent", "Medium", "Low"], default: "Medium" },
+                },
+              },
+            },
+          },
+        },
+        responses: { "201": { description: "Created ticket." }, "401": { description: "Unauthorized" }, "422": { description: "Validation error." } },
+      },
+    },
+    "/api/v1/bank-accounts": {
+      get: {
+        tags: ["bank-accounts"],
+        summary: "List linked bank accounts",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Linked bank accounts returned with masked account numbers." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+      post: {
+        tags: ["bank-accounts"],
+        summary: "Link a bank account",
+        security: [{ HTTPBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["subject", "category"],
+                properties: {
+                  subject: { type: "string" },
+                  category: { type: "string" },
                   priority: { type: "string", enum: ["High / Urgent", "Medium", "Low"] },
                 },
               },
@@ -814,6 +869,260 @@ export const openApiSpec = {
           "404": { description: "Bank account not found." },
           "409": { description: "Cannot unlink the primary account while it has an active mandate." },
           "422": { description: "Invalid account id." },
+        },
+      },
+    },
+    "/api/v1/cards": {
+      get: {
+        tags: ["cards"],
+        summary: "List sovereign credit and metal cards with filtering & pagination",
+        parameters: [
+          { name: "issuer", in: "query", schema: { type: "string" } },
+          { name: "material", in: "query", schema: { type: "string" } },
+          { name: "reward_type", in: "query", schema: { type: "string" } },
+          { name: "max_annual_fee", in: "query", schema: { type: "number" } },
+          { name: "min_income", in: "query", schema: { type: "number" } },
+          { name: "search", in: "query", schema: { type: "string" } },
+          { name: "sort", in: "query", schema: { type: "string", enum: ["prestige", "fee_asc", "fee_desc"] } },
+          { name: "limit", in: "query", schema: { type: "integer", default: 20 } },
+          { name: "offset", in: "query", schema: { type: "integer", default: 0 } },
+        ],
+        responses: {
+          "200": { description: "Paginated list of active card products." },
+          "422": { description: "Invalid query parameters." },
+        },
+      },
+    },
+    "/api/v1/cards/{id}": {
+      get: {
+        tags: ["cards"],
+        summary: "Get single card product details",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          "200": { description: "Card product details returned." },
+          "404": { description: "Card product not found." },
+          "422": { description: "Invalid card id." },
+        },
+      },
+    },
+    "/api/v1/cards/issued": {
+      get: {
+        tags: ["cards"],
+        summary: "List logged-in user's issued cards (masked PAN only)",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Issued cards returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/cards/pre-check": {
+      post: {
+        tags: ["cards"],
+        summary: "Run real-time pre-approval eligibility check",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Eligibility & server-computed preapproved limit returned." },
+          "401": { description: "Unauthorized" },
+          "404": { description: "Card product not found." },
+          "422": { description: "Validation error." },
+        },
+      },
+    },
+    "/api/v1/cards/applications": {
+      get: {
+        tags: ["cards"],
+        summary: "List logged-in user's card applications",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "User applications returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+      post: {
+        tags: ["cards"],
+        summary: "Submit a new card application",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "201": { description: "Application created." },
+          "401": { description: "Unauthorized" },
+          "404": { description: "Card product not found." },
+          "409": { description: "Active application already exists for this card." },
+          "422": { description: "Validation error." },
+        },
+      },
+    },
+    "/api/v1/cart": {
+      get: {
+        tags: ["cart"],
+        summary: "Get logged-in user's dynamic cart with server-computed subtotal",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Cart items and subtotal returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/cart/items": {
+      post: {
+        tags: ["cart"],
+        summary: "Add or increment an item in the logged-in user's cart",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "201": { description: "Cart item added/updated." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Validation error." },
+        },
+      },
+    },
+    "/api/v1/cart/items/{id}": {
+      patch: {
+        tags: ["cart"],
+        summary: "Update cart item quantity",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          "200": { description: "Cart item quantity updated." },
+          "401": { description: "Unauthorized" },
+          "403": { description: "Forbidden" },
+          "404": { description: "Cart item not found." },
+          "422": { description: "Validation error." },
+        },
+      },
+      delete: {
+        tags: ["cart"],
+        summary: "Remove item from cart",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          "204": { description: "Cart item removed." },
+          "401": { description: "Unauthorized" },
+          "403": { description: "Forbidden" },
+          "404": { description: "Cart item not found." },
+          "422": { description: "Validation error." },
+        },
+      },
+    },
+    "/api/v1/flights": {
+      get: {
+        tags: ["flights"],
+        summary: "Search available flights",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "origin", in: "query", required: true, schema: { type: "string", pattern: "^[A-Z]{3}$" } },
+          { name: "destination", in: "query", required: true, schema: { type: "string", pattern: "^[A-Z]{3}$" } },
+          { name: "date", in: "query", required: true, schema: { type: "string", format: "date" } },
+          { name: "cabin", in: "query", required: false, schema: { type: "string", enum: ["first_suite", "business", "premium_jet"], default: "first_suite" } },
+          { name: "sort", in: "query", required: false, schema: { type: "string", enum: ["fastest", "cheapest"], default: "fastest" } },
+        ],
+        responses: {
+          "200": { description: "Available flights returned." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Invalid search parameters." },
+        },
+      },
+    },
+    "/api/v1/flights/fare-calendar": {
+      get: {
+        tags: ["flights"],
+        summary: "Get flight fares by date",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "origin", in: "query", required: true, schema: { type: "string", pattern: "^[A-Z]{3}$" } },
+          { name: "destination", in: "query", required: true, schema: { type: "string", pattern: "^[A-Z]{3}$" } },
+          { name: "from", in: "query", required: true, schema: { type: "string", format: "date" } },
+          { name: "cabin", in: "query", required: true, schema: { type: "string", enum: ["first_suite", "business", "premium_jet"] } },
+        ],
+        responses: {
+          "200": { description: "Fare calendar returned." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Invalid calendar parameters." },
+        },
+      },
+    },
+    "/api/v1/flights/bookings": {
+      get: {
+        tags: ["flights"],
+        summary: "List the current user's flight bookings",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Flight bookings returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+      post: {
+        tags: ["flights"],
+        summary: "Book a flight",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "Idempotency-Key", in: "header", required: true, schema: { type: "string", minLength: 8, maxLength: 64, pattern: "^[A-Za-z0-9-]+$" } },
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { $ref: "#/components/schemas/FlightBookingRequest" } } },
+        },
+        responses: {
+          "201": { description: "Flight booking created." },
+          "200": { description: "Previously completed booking returned." },
+          "401": { description: "Unauthorized" },
+          "409": { description: "Seat is unavailable." },
+          "422": { description: "Invalid booking request." },
+        },
+      },
+    },
+    "/api/v1/flights/{id}/seats": {
+      get: {
+        tags: ["flights"],
+        summary: "Get available seats for a flight",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "integer", minimum: 1 } },
+        ],
+        responses: {
+          "200": { description: "Available seats returned." },
+          "401": { description: "Unauthorized" },
+          "404": { description: "Flight not found." },
+          "422": { description: "Invalid flight id." },
+        },
+      },
+    },
+    "/api/v1/subscriptions/plans": {
+      get: {
+        tags: ["subscriptions"],
+        summary: "List available subscription plans",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Subscription plans returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/subscriptions": {
+      get: {
+        tags: ["subscriptions"],
+        summary: "List the current user's subscriptions",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Subscriptions returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+      post: {
+        tags: ["subscriptions"],
+        summary: "Subscribe to a plan",
+        security: [{ HTTPBearer: [] }],
+        parameters: [
+          { name: "Idempotency-Key", in: "header", required: true, schema: { type: "string", minLength: 8, maxLength: 64, pattern: "^[A-Za-z0-9-]+$" } },
+        ],
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { $ref: "#/components/schemas/SubscriptionRequest" } } },
+        },
+        responses: {
+          "201": { description: "Subscription created." },
+          "200": { description: "Previously completed subscription returned." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Invalid subscription request." },
         },
       },
     },

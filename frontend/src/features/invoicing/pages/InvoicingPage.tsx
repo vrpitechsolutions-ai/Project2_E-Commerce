@@ -166,18 +166,7 @@ export default function InvoicingPage() {
   return (
     <div>
       <div>
-        <nav
-          aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-slate-500"
-        >
-          <span>Home</span>
-          <span aria-hidden="true">›</span>
-          <span>Marketplace &amp; Concierge</span>
-          <span aria-hidden="true">›</span>
-          <span className="font-semibold text-slate-900">Recharges &amp; Utilities</span>
-        </nav>
-
-        <div className="mt-2 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0 lg:flex-1">
             <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 break-words sm:text-[28px]">
               Recharges &amp; Telecom Privileges

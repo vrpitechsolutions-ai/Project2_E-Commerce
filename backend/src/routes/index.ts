@@ -5,6 +5,8 @@ import { prisma } from "../config/database.config";
 
 import { authRoutes } from "./auth.routes";
 import { dashboardRoutes } from "./dashboard.routes";
+import flightRoutes from "./flight.routes";
+import subscriptionRoutes from "./subscription.routes";
 import bankAccountRoutes from "./bankAccount.routes";
 import { createServiceRoutes } from "./service.routes";
 
@@ -17,12 +19,15 @@ import productRoutes from "./product.routes";
 import referralRoutes from "./referral.routes";
 
 import { supportRoutes } from "./support.routes";
+import { cardsRoutes, cartRoutes } from "./cards.routes";
 
 const v1Router = Router();
 
 v1Router.use("/auth", authRoutes);
 v1Router.use("/dashboard", dashboardRoutes);
 v1Router.use("/bank-accounts", bankAccountRoutes);
+v1Router.use("/flights", flightRoutes);
+v1Router.use("/subscriptions", subscriptionRoutes);
 v1Router.use("/products", productRoutes);
 v1Router.use("/ott", ottRoutes);
 v1Router.use("/cart", cartRoutes);
@@ -31,6 +36,8 @@ v1Router.use("/order-items", orderItemRoutes);
 v1Router.use("/referrals", referralRoutes);
 
 v1Router.use("/support", supportRoutes);
+v1Router.use("/cards", cardsRoutes);
+v1Router.use("/cart", cartRoutes);
 
 // Service routes
 v1Router.use(
