@@ -25,6 +25,7 @@ import treasuryRoutes from "./treasury.routes";
 import createChatCallsRoutes from "./chat-calls.routes";
 import { complianceRoutes, settingsRoutes } from "./settingsCompliance.routes";
 import { cardsRoutes } from "./cards.routes";
+import { vaultRoutes } from "./vault.routes";
 
 const v1Router = Router();
 
@@ -48,6 +49,7 @@ v1Router.use("/order-items", orderItemRoutes);
 // Referrals and support
 v1Router.use("/referrals", referralRoutes);
 v1Router.use("/support", supportRoutes);
+v1Router.use("/vault", vaultRoutes);
 v1Router.use("/settings", settingsRoutes);
 v1Router.use("/compliance", complianceRoutes);
 v1Router.use("/cards", cardsRoutes);
