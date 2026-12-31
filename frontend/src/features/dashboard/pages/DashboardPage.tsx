@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import BalanceOverview from "../components/BalanceOverview";
 import DashboardHeader from "../components/DashboardHeader";
@@ -12,6 +13,7 @@ import type { TransactionFilter } from "../types/transaction.types";
 
 export default function DashboardPage() {
   const [activeFilter, setActiveFilter] = useState<TransactionFilter>("All");
+  const outletContext = useOutletContext<{ openScanQR?: () => void } | null>();
 
   const meQuery = useQuery({
     queryKey: ["auth", "me"],
@@ -34,6 +36,7 @@ export default function DashboardPage() {
           tierName={summary?.membership.tier_name}
           activeCards={summary?.active_cards}
           cartItems={summary?.cart_items}
+          onScanQR={outletContext?.openScanQR}
         />
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="min-w-0 space-y-6 lg:col-span-2">

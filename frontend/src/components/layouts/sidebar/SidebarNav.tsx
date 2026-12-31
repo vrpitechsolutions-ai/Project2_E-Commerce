@@ -12,6 +12,7 @@ import {
   ChartNoAxesCombined,
   ShoppingBag,
   ShieldCheck,
+  Headphones,
   Settings,
 } from "lucide-react";
 
@@ -82,6 +83,11 @@ const navItems: SidebarNavItem[] = [
     label: "Compliance",
     to: ROUTES.dashboardCompliance,
     icon: ShieldCheck,
+  },
+   {
+    label: "Chat & Calls",
+    to: `${ROUTES.dashboard}/chat`,
+    icon: Headphones,
   },
   {
     label: "Bank Accounts",
