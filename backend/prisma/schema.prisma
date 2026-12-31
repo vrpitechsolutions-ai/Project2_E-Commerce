@@ -113,9 +113,11 @@ model UserAccount {
   lastLoginAt        DateTime?            @map("last_login_at")
   createdAt          DateTime             @default(now()) @map("created_at")
   updatedAt          DateTime             @default(now()) @updatedAt @map("updated_at")
+
   roleRef            Role?                @relation(fields: [roleId], references: [id])
   membershipTier     MembershipTier?      @relation(fields: [membershipTierCode], references: [code])
   kycTier            KycTier?             @relation(fields: [kycTierLevel], references: [tier])
+
   sessions           Session[]
   passwordResets     PasswordResetToken[]
   otpCodes           OtpCode[]
@@ -125,11 +127,14 @@ model UserAccount {
   issuedCards        IssuedCard[]
   cartEntries        CartEntry[]
   activityLedger     ActivityLedger[]
+
   referralCode       String?              @unique @map("referral_code")
   sentReferrals      Referral[]           @relation("Referrer")
   receivedReferral   Referral?            @relation("ReferredUser")
   reviewedReferrals  Referral[]           @relation("ReferralReviewer")
   referralRewards    ReferralReward[]
+
+  // Existing Support Ledger relationships
   tickets            Ticket[]             @relation("TicketOwner")
   assignedTickets    Ticket[]             @relation("TicketAgent")
   resolvedTickets    Ticket[]             @relation("TicketResolver")
@@ -146,6 +151,13 @@ model UserAccount {
   orders             Order[]
   subscriptions      Subscription[]
   cardApplications   CardApplication[]
+
+  // Chat & Calls relationships
+  createdConversations Conversation[]          @relation("ConversationCreator")
+  conversationMembers  ConversationParticipant[]
+  sentChatMessages     ChatMessage[]            @relation("ChatMessageSender")
+  scheduledCalls       CallBooking[]             @relation("CallOrganizer")
+  scheduledCallbacks   CallbackBooking[]         @relation("CallbackRequester")
 
   @@map("user_accounts")
 }
@@ -347,6 +359,7 @@ model ReferralReward {
 // =====================================================================
 // Team full-project database/schema.sql Support Ledger models
 // =====================================================================
+
 model Attachment {
   id             Int             @id @default(autoincrement())
   uploadedBy     Int?            @map("uploaded_by")
@@ -361,6 +374,7 @@ model Attachment {
   createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
   uploader       UserAccount?    @relation(fields: [uploadedBy], references: [id], onDelete: SetNull)
   ticketMessages TicketMessage[]
+  chatMessages   ChatMessage[]
 
   @@map("attachments")
 }
@@ -381,6 +395,7 @@ model Ticket {
   resolvedAt      DateTime?       @map("resolved_at") @db.Timestamptz(6)
   resolvedBy      Int?            @map("resolved_by")
   createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
   user            UserAccount     @relation("TicketOwner", fields: [userId], references: [id], onDelete: Cascade)
   assignedAgent   UserAccount?    @relation("TicketAgent", fields: [assignedAgentId], references: [id], onDelete: SetNull)
   resolver        UserAccount?    @relation("TicketResolver", fields: [resolvedBy], references: [id], onDelete: SetNull)
@@ -399,6 +414,7 @@ model TicketMessage {
   isInternal   Boolean      @default(false) @map("is_internal")
   attachmentId Int?         @map("attachment_id")
   createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
   ticket       Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
   sender       UserAccount? @relation(fields: [senderId], references: [id], onDelete: SetNull)
   attachment   Attachment?  @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
@@ -408,6 +424,94 @@ model TicketMessage {
 }
 
 // =====================================================================
+// CHAT & CALLS MODULE
+// =====================================================================
+
+model Conversation {
+  id           Int                      @id @default(autoincrement())
+  title        String?
+  type         String                   @default("direct")
+  status       String                   @default("active")
+  createdById  Int                      @map("created_by_id")
+  createdAt    DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  creator      UserAccount              @relation("ConversationCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  participants ConversationParticipant[]
+  messages     ChatMessage[]
+  calls        CallBooking[]
+  callbacks    CallbackBooking[]
+
+  @@index([createdById, createdAt])
+  @@map("chat_conversations")
+}
+
+model ConversationParticipant {
+  id             Int          @id @default(autoincrement())
+  conversationId Int          @map("conversation_id")
+  userId         Int          @map("user_id")
+  joinedAt       DateTime     @default(now()) @map("joined_at") @db.Timestamptz(6)
+  archivedAt     DateTime?    @map("archived_at") @db.Timestamptz(6)
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           UserAccount  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId, archivedAt])
+  @@map("chat_conversation_participants")
+}
+
+model ChatMessage {
+  id             Int              @id @default(autoincrement())
+  conversationId Int              @map("conversation_id")
+  senderId       Int              @map("sender_id")
+  content        String
+  messageType    String           @default("text") @map("message_type")
+  attachmentId   Int?             @map("attachment_id")
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  editedAt       DateTime?        @map("edited_at") @db.Timestamptz(6)
+
+  conversation   Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         UserAccount      @relation("ChatMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  attachment     Attachment?      @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+  @@map("chat_messages")
+}
+
+model CallBooking {
+  id             Int          @id @default(autoincrement())
+  conversationId Int          @map("conversation_id")
+  organizerId    Int          @map("organizer_id")
+  callType       String       @map("call_type")
+  status         String       @default("scheduled")
+  scheduledAt    DateTime     @map("scheduled_at") @db.Timestamptz(6)
+  startedAt      DateTime?    @map("started_at") @db.Timestamptz(6)
+  endedAt        DateTime?    @map("ended_at") @db.Timestamptz(6)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  organizer      UserAccount  @relation("CallOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, scheduledAt])
+  @@map("chat_call_bookings")
+}
+
+model CallbackBooking {
+  id             Int          @id @default(autoincrement())
+  conversationId Int          @map("conversation_id")
+  requesterId    Int          @map("requester_id")
+  scheduledAt    DateTime     @map("scheduled_at") @db.Timestamptz(6)
+  notes          String?
+  status         String       @default("scheduled")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  requester      UserAccount  @relation("CallbackRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, scheduledAt])
+  @@map("chat_callback_bookings")
 // Settings & Compliance (Notifications & Security Alerts) models
 // =====================================================================
 model ApiKey {
@@ -641,12 +745,9 @@ model CardApplication {
 
 // =====================================================================
 // DISABLED: Local Day 11-12 Support Ledger Prisma models commented out.
-// Use the team's full-project database/schema.sql tables instead:
-//   - tickets
-//   - ticket_messages
-//   - attachments
-//   - audit_logs (or auth_audit_logs for auth/user_accounts)
+// Use the team's full-project database/schema.sql tables instead.
 // =====================================================================
+
 // model SupportTicket {
 //   id        Int                    @id @default(autoincrement())
 //   ticketId  String                 @unique @map("ticket_id")

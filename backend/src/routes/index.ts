@@ -21,6 +21,7 @@ import productRoutes from "./product.routes";
 import referralRoutes from "./referral.routes";
 import treasuryRoutes from "./treasury.routes";
 import { supportRoutes } from "./support.routes";
+import createChatCallsRoutes from "./chat-calls.routes";
 import { complianceRoutes, settingsRoutes } from "./settingsCompliance.routes";
 import { cardsRoutes, cartRoutes } from "./cards.routes";
 
@@ -50,6 +51,12 @@ v1Router.use("/settings", settingsRoutes);
 v1Router.use("/compliance", complianceRoutes);
 v1Router.use("/cards", cardsRoutes);
 v1Router.use("/cart", cartRoutes);
+
+// Chat & Calls routes
+v1Router.use(
+  "/chat-calls",
+  createChatCallsRoutes(prisma, requireAuth)
+);
 
 // Service routes
 v1Router.use(
