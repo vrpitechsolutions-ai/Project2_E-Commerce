@@ -872,6 +872,96 @@ export const openApiSpec = {
         },
       },
     },
+    "/api/v1/settings": {
+      get: {
+        tags: ["settings"],
+        summary: "Get Settings page summary (masked API key, mandates, linked bank accounts)",
+        security: [{ HTTPBearer: [] }],
+        responses: { "200": { description: "Settings returned." }, "401": { description: "Unauthorized" } },
+      },
+    },
+    "/api/v1/settings/api-keys/rotate": {
+      post: {
+        tags: ["settings"],
+        summary: "Rotate API key (plaintext secret returned ONCE)",
+        security: [{ HTTPBearer: [] }],
+        responses: { "200": { description: "New API key created." }, "401": { description: "Unauthorized" } },
+      },
+    },
+    "/api/v1/settings/mandates": {
+      get: {
+        tags: ["settings"],
+        summary: "List autopay mandates",
+        security: [{ HTTPBearer: [] }],
+        responses: { "200": { description: "Mandates returned." }, "401": { description: "Unauthorized" } },
+      },
+      post: {
+        tags: ["settings"],
+        summary: "Create an autopay mandate",
+        security: [{ HTTPBearer: [] }],
+        responses: { "201": { description: "Mandate created." }, "401": { description: "Unauthorized" }, "422": { description: "Validation error." } },
+      },
+    },
+    "/api/v1/settings/mandates/{id}": {
+      patch: {
+        tags: ["settings"],
+        summary: "Update mandate status or limit",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: { "200": { description: "Mandate updated." }, "401": { description: "Unauthorized" }, "403": { description: "Forbidden" }, "404": { description: "Not found" } },
+      },
+    },
+    "/api/v1/compliance/alerts": {
+      get: {
+        tags: ["compliance"],
+        summary: "List notifications & security alerts with filtering",
+        security: [{ HTTPBearer: [] }],
+        responses: { "200": { description: "Alerts returned." }, "401": { description: "Unauthorized" } },
+      },
+      delete: {
+        tags: ["compliance"],
+        summary: "Delete selected alerts owned by user",
+        security: [{ HTTPBearer: [] }],
+        responses: { "204": { description: "Alerts deleted." }, "401": { description: "Unauthorized" } },
+      },
+    },
+    "/api/v1/compliance/alerts/read": {
+      patch: {
+        tags: ["compliance"],
+        summary: "Mark selected alerts as read",
+        security: [{ HTTPBearer: [] }],
+        responses: { "200": { description: "Alerts marked read." }, "401": { description: "Unauthorized" } },
+      },
+    },
+    "/api/v1/compliance/preferences": {
+      get: {
+        tags: ["compliance"],
+        summary: "Get focus mode & dispatch channels",
+        security: [{ HTTPBearer: [] }],
+        responses: { "200": { description: "Preferences returned." }, "401": { description: "Unauthorized" } },
+      },
+      patch: {
+        tags: ["compliance"],
+        summary: "Toggle executive focus mode",
+        security: [{ HTTPBearer: [] }],
+        responses: { "200": { description: "Preferences updated." }, "401": { description: "Unauthorized" } },
+      },
+    },
+    "/api/v1/compliance/channels/{id}": {
+      patch: {
+        tags: ["compliance"],
+        summary: "Toggle dispatch channel ON/OFF",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: { "200": { description: "Channel toggled." }, "401": { description: "Unauthorized" }, "403": { description: "Forbidden" }, "404": { description: "Not found" } },
+      },
+    },
+    "/api/v1/compliance/history": {
+      get: {
+        tags: ["compliance"],
+        summary: "Get recent compliance/security audit history",
+        security: [{ HTTPBearer: [] }],
+        responses: { "200": { description: "History returned." }, "401": { description: "Unauthorized" } },
     "/api/v1/cards": {
       get: {
         tags: ["cards"],
