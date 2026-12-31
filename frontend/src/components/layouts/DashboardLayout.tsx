@@ -6,6 +6,8 @@ import { ROUTES } from "../../utils/constants";
 import DashboardFooter, { type DashboardFooterProps } from "../common/DashboardFooter";
 import Notice from "../ui/Notice";
 import TopNavbar, { type TopNavbarProps } from "../common/TopNavbar";
+import SovereignScannerModal from "../../features/dashboard/components/SovereignScannerModal";
+import TopNavbar from "../common/TopNavbar";
 import Sidebar from "./sidebar/Sidebar";
 
 export interface DashboardOutletContext {
@@ -21,6 +23,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [navbarOverride, setNavbarOverride] = useState<Partial<TopNavbarProps> | null>(null);
   const [footerOverride, setFooterOverride] = useState<Partial<DashboardFooterProps> | null>(null);
+  const [scannerOpen, setScannerOpen] = useState(false);
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
@@ -49,7 +52,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         <TopNavbar
           userName={user?.name}
           onMenuClick={() => setMobileOpen((prev) => !prev)}
-          onScanQR={() => show("Scan QR is coming soon.")}
+          onScanQR={() => setScannerOpen(true)}
           onNotifications={() => show("Notifications are coming soon.")}
           onMessages={() => show("Messages are coming soon.")}
           onLogout={handleLogout}
@@ -66,9 +69,15 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               }
             />
           )}
+          {children ?? <Outlet context={{ openScanQR: () => setScannerOpen(true) }} />}
         </main>
         <DashboardFooter {...(footerOverride ?? {})} />
         <Notice message={message} />
+        <SovereignScannerModal
+          isOpen={scannerOpen}
+          onClose={() => setScannerOpen(false)}
+          userName={user?.name}
+        />
       </div>
     </div>
   );
