@@ -114,6 +114,235 @@ export const openApiSpec = {
     },
   },
   paths: {
+    "/api/v1/ott/catalog": {
+      get: {
+        tags: ["ott"],
+        summary: "Get dynamic OTT plans, bundles, add-ons, cycles, filter tabs, and featured coupon",
+        parameters: [
+          { name: "cycle", in: "query", schema: { type: "string", enum: ["monthly", "quarterly", "yearly"], default: "yearly" } },
+          { name: "category", in: "query", schema: { type: "string", enum: ["all", "intelligence", "media"], default: "all" } },
+        ],
+        responses: {
+          "200": { description: "OTT catalog returned." },
+          "422": { description: "Invalid query parameters." },
+        },
+      },
+    },
+    "/api/v1/ott/summary": {
+      get: {
+        tags: ["ott"],
+        summary: "Get OTT header KPIs (assigned seats, vault direct debit, active cards, cart count)",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "OTT user summary returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/ott/subscriptions": {
+      get: {
+        tags: ["ott"],
+        summary: "List user's OTT subscriptions",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "User subscriptions returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/ott/subscriptions/{id}/auto-renew": {
+      patch: {
+        tags: ["ott"],
+        summary: "Toggle auto-renew on a subscription",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["auto_renew"],
+                properties: { auto_renew: { type: "boolean" } },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Auto-renew updated." },
+          "401": { description: "Unauthorized" },
+          "404": { description: "Subscription not found." },
+        },
+      },
+    },
+    "/api/v1/ott/coupons/validate": {
+      post: {
+        tags: ["ott"],
+        summary: "Validate a privilege voucher/coupon against a selected plan",
+        security: [{ HTTPBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["code", "productId"],
+                properties: {
+                  code: { type: "string", example: "PATRON_ELITE_10" },
+                  productId: { type: "integer", example: 1 },
+                  billingCycle: { type: "string", enum: ["monthly", "quarterly", "yearly"], default: "yearly" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Coupon valid and discount calculated." },
+          "400": { description: "Coupon not applicable or expired." },
+          "404": { description: "Coupon or product not found." },
+        },
+      },
+    },
+    "/api/v1/ott/bespoke-request": {
+      post: {
+        tags: ["ott"],
+        summary: "Submit a bespoke corporate suite request",
+        security: [{ HTTPBearer: [] }],
+        requestBody: {
+          required: false,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  notes: { type: "string" },
+                  estimatedSeats: { type: "integer" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "201": { description: "Request logged." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/cart": {
+      get: {
+        tags: ["cart"],
+        summary: "Get current user's cart items and subtotal",
+        security: [{ HTTPBearer: [] }],
+        responses: { "200": { description: "Cart returned." }, "401": { description: "Unauthorized" } },
+      },
+      post: {
+        tags: ["cart"],
+        summary: "Add a product/plan/bundle to the cart (server resolves price from DB)",
+        security: [{ HTTPBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  productId: { type: "integer" },
+                  sku: { type: "string", example: "OTT-BBG-PRO" },
+                  billingCycle: { type: "string", enum: ["monthly", "quarterly", "yearly"], default: "yearly" },
+                  quantity: { type: "integer", default: 1 },
+                },
+              },
+            },
+          },
+        },
+        responses: { "201": { description: "Item added." }, "404": { description: "Product not found." } },
+      },
+      delete: {
+        tags: ["cart"],
+        summary: "Clear current user's cart",
+        security: [{ HTTPBearer: [] }],
+        responses: { "200": { description: "Cart cleared." }, "401": { description: "Unauthorized" } },
+      },
+    },
+    "/api/v1/cart/{id}": {
+      patch: {
+        tags: ["cart"],
+        summary: "Update quantity of a cart item",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["quantity"],
+                properties: { quantity: { type: "integer", minimum: 1, maximum: 100 } },
+              },
+            },
+          },
+        },
+        responses: { "200": { description: "Cart item updated." }, "404": { description: "Not found." } },
+      },
+      delete: {
+        tags: ["cart"],
+        summary: "Remove a cart item",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: { "200": { description: "Cart item removed." }, "404": { description: "Not found." } },
+      },
+    },
+    "/api/v1/cart/quote": {
+      post: {
+        tags: ["cart"],
+        summary: "Calculate server-side Custody Ledger Order Summary quote",
+        security: [{ HTTPBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["productId"],
+                properties: {
+                  productId: { type: "integer" },
+                  billingCycle: { type: "string", enum: ["monthly", "quarterly", "yearly"], default: "yearly" },
+                  addonIds: { type: "array", items: { type: "integer" } },
+                  couponCode: { type: "string", example: "PATRON_ELITE_10" },
+                },
+              },
+            },
+          },
+        },
+        responses: { "200": { description: "Quote breakdown returned." }, "404": { description: "Plan or coupon not found." } },
+      },
+    },
+    "/api/v1/orders/ott-checkout": {
+      post: {
+        tags: ["orders"],
+        summary: "Confirm and create an OTT subscription order + active subscription + ledger entry",
+        security: [{ HTTPBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["productId"],
+                properties: {
+                  productId: { type: "integer" },
+                  billingCycle: { type: "string", enum: ["monthly", "quarterly", "yearly"], default: "yearly" },
+                  addonIds: { type: "array", items: { type: "integer" } },
+                  couponCode: { type: "string", example: "PATRON_ELITE_10" },
+                  clearCart: { type: "boolean", default: false },
+                },
+              },
+            },
+          },
+        },
+        responses: { "201": { description: "Order and subscription created." }, "400": { description: "Validation or coupon error." }, "404": { description: "Product or coupon not found." } },
+      },
+    },
     "/api/v1/referrals/code": {
   get: {
     tags: ["Referrals"],
@@ -533,6 +762,27 @@ export const openApiSpec = {
         responses: { "201": { description: "Ticket created." }, "401": { description: "Unauthorized" }, "422": { description: "Validation Error" } },
       },
     },
+    "/api/v1/bank-accounts": {
+      get: {
+        tags: ["bank-accounts"],
+        summary: "List linked bank accounts",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Linked bank accounts returned with masked account numbers." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+      post: {
+        tags: ["bank-accounts"],
+        summary: "Link a bank account",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "201": { description: "Bank account linked." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Validation Error" },
+        },
+      },
+    },
     "/api/v1/support/tickets/{id}/escalate": {
       patch: {
         tags: ["support"],
@@ -712,6 +962,135 @@ export const openApiSpec = {
         summary: "Get recent compliance/security audit history",
         security: [{ HTTPBearer: [] }],
         responses: { "200": { description: "History returned." }, "401": { description: "Unauthorized" } },
+    "/api/v1/cards": {
+      get: {
+        tags: ["cards"],
+        summary: "List sovereign credit and metal cards with filtering & pagination",
+        parameters: [
+          { name: "issuer", in: "query", schema: { type: "string" } },
+          { name: "material", in: "query", schema: { type: "string" } },
+          { name: "reward_type", in: "query", schema: { type: "string" } },
+          { name: "max_annual_fee", in: "query", schema: { type: "number" } },
+          { name: "min_income", in: "query", schema: { type: "number" } },
+          { name: "search", in: "query", schema: { type: "string" } },
+          { name: "sort", in: "query", schema: { type: "string", enum: ["prestige", "fee_asc", "fee_desc"] } },
+          { name: "limit", in: "query", schema: { type: "integer", default: 20 } },
+          { name: "offset", in: "query", schema: { type: "integer", default: 0 } },
+        ],
+        responses: {
+          "200": { description: "Paginated list of active card products." },
+          "422": { description: "Invalid query parameters." },
+        },
+      },
+    },
+    "/api/v1/cards/{id}": {
+      get: {
+        tags: ["cards"],
+        summary: "Get single card product details",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          "200": { description: "Card product details returned." },
+          "404": { description: "Card product not found." },
+          "422": { description: "Invalid card id." },
+        },
+      },
+    },
+    "/api/v1/cards/issued": {
+      get: {
+        tags: ["cards"],
+        summary: "List logged-in user's issued cards (masked PAN only)",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Issued cards returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/cards/pre-check": {
+      post: {
+        tags: ["cards"],
+        summary: "Run real-time pre-approval eligibility check",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Eligibility & server-computed preapproved limit returned." },
+          "401": { description: "Unauthorized" },
+          "404": { description: "Card product not found." },
+          "422": { description: "Validation error." },
+        },
+      },
+    },
+    "/api/v1/cards/applications": {
+      get: {
+        tags: ["cards"],
+        summary: "List logged-in user's card applications",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "User applications returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+      post: {
+        tags: ["cards"],
+        summary: "Submit a new card application",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "201": { description: "Application created." },
+          "401": { description: "Unauthorized" },
+          "404": { description: "Card product not found." },
+          "409": { description: "Active application already exists for this card." },
+          "422": { description: "Validation error." },
+        },
+      },
+    },
+    "/api/v1/cart": {
+      get: {
+        tags: ["cart"],
+        summary: "Get logged-in user's dynamic cart with server-computed subtotal",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "200": { description: "Cart items and subtotal returned." },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/v1/cart/items": {
+      post: {
+        tags: ["cart"],
+        summary: "Add or increment an item in the logged-in user's cart",
+        security: [{ HTTPBearer: [] }],
+        responses: {
+          "201": { description: "Cart item added/updated." },
+          "401": { description: "Unauthorized" },
+          "422": { description: "Validation error." },
+        },
+      },
+    },
+    "/api/v1/cart/items/{id}": {
+      patch: {
+        tags: ["cart"],
+        summary: "Update cart item quantity",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          "200": { description: "Cart item quantity updated." },
+          "401": { description: "Unauthorized" },
+          "403": { description: "Forbidden" },
+          "404": { description: "Cart item not found." },
+          "422": { description: "Validation error." },
+        },
+      },
+      delete: {
+        tags: ["cart"],
+        summary: "Remove item from cart",
+        security: [{ HTTPBearer: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        responses: {
+          "204": { description: "Cart item removed." },
+          "401": { description: "Unauthorized" },
+          "403": { description: "Forbidden" },
+          "404": { description: "Cart item not found." },
+          "422": { description: "Validation error." },
+        },
       },
     },
     "/api/v1/flights": {

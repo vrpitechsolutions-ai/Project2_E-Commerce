@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { OrderRepository } from "../repositories/order.repository";
+import type { OttCheckoutInput } from "../validators/order.validator";
 
 export class OrderService {
   constructor(private readonly orderRepository: OrderRepository) {}
@@ -34,6 +35,25 @@ export class OrderService {
       userId,
       orderRef: `ORD-${randomUUID()}`,
       items,
+    });
+  }
+
+  async checkoutOttSubscription(
+    userIntId: number,
+    userUuid: string,
+    input: OttCheckoutInput
+  ) {
+    const shortId = randomUUID().slice(0, 6).toUpperCase();
+    return this.orderRepository.createOttCheckoutOrder({
+      userIntId,
+      userUuid,
+      orderRef: `#SUB-${shortId}-OTT`,
+      contractRef: `CNT-${shortId}`,
+      productId: input.productId,
+      billingCycle: input.billingCycle,
+      addonIds: input.addonIds,
+      couponCode: input.couponCode,
+      clearCart: input.clearCart,
     });
   }
 
