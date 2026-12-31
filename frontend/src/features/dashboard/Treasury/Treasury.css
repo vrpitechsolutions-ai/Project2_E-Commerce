@@ -1,0 +1,1017 @@
+/* =====================================
+   1. BASE STYLES
+===================================== */
+
+.treasury {
+  width: 100%;
+  min-width: 0;
+  padding: 22px;
+  background: #f5f8fc;
+  color: #172235;
+  font-family: var(--font-inter), Inter, sans-serif;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.treasury * {
+  box-sizing: border-box;
+}
+
+.treasury button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* =====================================
+   2. PAGE HEADER
+===================================== */
+
+.tr-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.tr-heading h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.tr-heading p {
+  color: #475569;
+  font-size: 13px;
+}
+
+.heading-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.heading-title h1 {
+  margin: 0;
+}
+
+.tr-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tr-heading-actions button {
+  padding: 9px 12px;
+  border: 1px solid #dce2e9;
+  border-radius: 20px;
+  background: #fff;
+  color: #334155;
+  font-size: 11px;
+}
+
+.live {
+  padding: 6px 9px;
+  border-radius: 15px;
+  background: #e3f5ed;
+  color: #288b70;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.tag {
+  padding: 6px 9px;
+  border-radius: 15px;
+  background: #edf2f8;
+  color: #475569;
+  font-size: 11px;
+}
+
+/* =====================================
+   3. MAIN LAYOUT
+===================================== */
+
+.tr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(220px, 0.95fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.tr-main,
+.tr-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.tr-card {
+  padding: 17px;
+  border: 1px solid #e5e9ef;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.tr-card h2 {
+  font-size: 18px;
+}
+
+/* =====================================
+   4. SOVEREIGN WALLET
+===================================== */
+
+.wallet {
+  padding: 21px;
+  border-radius: 12px;
+  background: linear-gradient(120deg, #1d3458, #102342);
+  color: #fff;
+}
+
+.wallet-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.wallet-top strong {
+  font-size: 16px;
+}
+
+.wallet-top small {
+  color: #d4deeb;
+  font-size: 11px;
+}
+
+.wallet > label {
+  display: block;
+  margin-top: 23px;
+  color: #d4deeb;
+  font-size: 11px;
+}
+
+.wallet > h2 {
+  margin: 6px 0;
+  font-size: 40px;
+}
+
+.liquidity {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 15px;
+  background: #174e4b;
+  color: #70e0c1;
+  font-size: 11px;
+}
+
+.limits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-top: 24px;
+}
+
+.limits div {
+  color: #d4deeb;
+  font-size: 11px;
+}
+
+.limits b {
+  display: block;
+  margin-top: 5px;
+  color: #fff;
+  font-size: 11px;
+}
+
+.limits i {
+  display: block;
+  height: 5px;
+  margin-top: 7px;
+  border-radius: 5px;
+  background: #ffffff30;
+}
+
+.limits i span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #d9bb65, #55bca1);
+}
+
+.wallet-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.wallet-actions > span {
+  margin-left: auto;
+  color: #d4deeb;
+  font-size: 11px;
+}
+
+.gold,
+.outline {
+  padding: 10px 15px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.gold {
+  border: 1px solid #d2b254;
+  background: #e5c367;
+  color: #243148;
+}
+
+.outline {
+  border: 1px solid #9cacc3;
+  background: transparent;
+  color: #fff;
+}
+
+/* =====================================
+   5. TOP-UP CARD
+===================================== */
+
+.card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.card-heading p,
+.transaction-heading p {
+  margin-top: 7px;
+  color: #475569;
+  font-size: 13px;
+}
+
+.tr-label {
+  display: block;
+  margin: 13px 0 8px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.amount-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid #dce1e8;
+  border-radius: 8px;
+  background: #fafbfd;
+  font-size: 20px;
+}
+
+.amount-field input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #172235;
+  font-size: 23px;
+}
+
+.amount-field small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.presets button,
+.custom,
+.add-source {
+  padding: 8px 11px;
+  border: 1px solid #dce2e9;
+  border-radius: 7px;
+  background: #fff;
+  color: #334155;
+  font-size: 12px;
+}
+
+.presets .chosen {
+  background: #142b4a;
+  color: #fff;
+}
+
+.custom {
+  margin-top: 8px;
+}
+
+.source-label {
+  margin-top: 20px;
+}
+
+/* =====================================
+   6. PAYMENT SOURCES
+===================================== */
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.source {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #e4e8ef;
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+}
+
+.source.selected {
+  border-color: #243a59;
+  background: #f2f6fb;
+}
+
+.radio {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radio-selected {
+  border: 6px solid #142b4a;
+}
+
+.source-icon {
+  padding: 7px;
+  border-radius: 5px;
+  background: #eff2f6;
+}
+
+.source-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.source-info b,
+.source-info small {
+  display: block;
+}
+
+.source-info b {
+  color: #273449;
+  font-size: 13px;
+}
+
+.source-info small {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.source-tag {
+  padding: 6px;
+  border-radius: 12px;
+  background: #e5f5f1;
+  color: #287c6b;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.add-source {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.proceed {
+  width: 100%;
+  height: 42px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #dfbf66;
+  color: #25334b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.security {
+  margin-top: 8px;
+  color: #64748b;
+  font-size: 9px;
+}
+/* =====================================
+   7. TRANSACTIONS
+===================================== */
+
+.transaction-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.transaction-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.transaction-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.filters {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 18px;
+  background: #f3f5f8;
+  flex-shrink: 0;
+}
+
+.filters button {
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #475569;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.filters .active {
+  background: #fff;
+  color: #172235;
+  font-weight: 700;
+}
+
+.view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+
+  border: none;
+  background: transparent;
+  color: #8b7842;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.view-all-text {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.view-all-arrow {
+  font-size: 19px;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.view-all:hover {
+  color: #66552c;
+}
+
+.table-scroll table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+.table-scroll th,
+.table-scroll td {
+  padding: 11px 9px;
+  border-bottom: 1px solid #eff1f4;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.table-scroll th {
+  background: #f9fafc;
+  color: #475569;
+  font-weight: 700;
+}
+
+.table-scroll th:nth-child(1),
+.table-scroll td:nth-child(1) {
+  width: 40%;
+}
+
+.table-scroll th:nth-child(2),
+.table-scroll td:nth-child(2) {
+  width: 20%;
+}
+
+.table-scroll th:nth-child(3),
+.table-scroll td:nth-child(3) {
+  width: 19%;
+}
+
+.table-scroll th:nth-child(4),
+.table-scroll td:nth-child(4) {
+  width: 21%;
+}
+
+.table-scroll td {
+  color: #475569;
+}
+
+.table-scroll td b,
+.table-scroll td small {
+  display: block;
+}
+
+.table-scroll td b {
+  color: #273449;
+  font-size: 12px;
+  white-space: normal;
+}
+
+.table-scroll td small {
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.table-scroll .positive {
+  color: #218768;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: #e7f5ef;
+  color: #287c6b;
+  white-space: nowrap;
+}
+
+.table-footer {
+  margin: 10px 0 0;
+  color: #64748b;
+  font-size: 11px;
+}
+
+/* =====================================
+   8. KYC CARD
+===================================== */
+
+.standing small {
+  display: block;
+  margin-bottom: 5px;
+  color: #806515;
+}
+
+.standing .standing-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.standing-row svg {
+  flex-shrink: 0;
+}
+
+.standing-row b {
+  color: #332b17;
+  font-size: 13px;
+}
+
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  margin: 15px 0 7px;
+  color: #334155;
+  font-size: 12px;
+}
+
+.progress-text b {
+  color: #806515;
+}
+
+.progress {
+  height: 6px;
+  border-radius: 5px;
+  background: #edf0f3;
+}
+
+.progress span {
+  display: block;
+  width: 75%;
+  height: 100%;
+  background: #66b89d;
+}
+
+.kyc-item {
+  display: flex;
+  gap: 9px;
+  margin-top: 15px;
+  color: #1f2937;
+}
+
+.kyc-item div {
+  flex: 1;
+}
+
+.kyc-item b,
+.kyc-item small {
+  display: block;
+  line-height: 1.5;
+}
+
+.kyc-item small {
+  margin-top: 3px;
+  color: #475569;
+  font-size: 11px;
+}
+
+.upgrade {
+  margin: 15px 0;
+  padding: 10px;
+  border-radius: 7px;
+  background: #eff4fa;
+  color: #334155;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.navy-button {
+  width: 100%;
+  padding: 11px;
+  border: 0;
+  border-radius: 7px;
+  background: #142b4a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* =====================================
+   9. REWARDS CARD
+===================================== */
+
+.rewards {
+  border-color: #f0e9d6;
+  background: #fffdf3;
+}
+
+.reward-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #766638;
+}
+
+.reward-head small {
+  font-size: 11px;
+  text-align: right;
+}
+
+.rewards > p {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.rewards > h2 {
+  font-size: 30px;
+}
+
+.rewards > h2 span {
+  color: #c2a451;
+}
+
+.reward-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 15px 0;
+}
+
+.reward-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 7px;
+  background: #f3f5f8;
+}
+
+.reward-stats small {
+  color: #64748b;
+}
+
+.reward-stats b {
+  font-size: 14px;
+}
+
+.full {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+}
+
+.full:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =====================================
+   10. RBI PROTECTION
+===================================== */
+
+.protection h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #172235;
+  font-size: 21px;
+}
+
+.protection-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #142b4a;
+}
+
+.protection p,
+.protection li {
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.auditor {
+  color: #475569;
+  font-size: 12px;
+}
+
+.auditor b {
+  color: #334155;
+}
+
+/* =====================================
+   11. MODAL
+===================================== */
+
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #0b1c33a6;
+}
+
+.modal {
+  position: relative;
+  width: min(400px, 100%);
+  padding: 25px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.modal h2 {
+  font-size: 21px;
+}
+
+.modal p,
+.modal label {
+  display: block;
+  margin: 12px 0;
+  color: #475569;
+  font-size: 13px;
+}
+
+.modal input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #dce2e9;
+  border-radius: 6px;
+}
+
+.modal .navy-button {
+  margin-top: 17px;
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  border: 0;
+  background: #f0f2f5;
+  font-size: 18px;
+}
+
+/* =====================================
+   12. SUCCESS NOTIFICATION
+===================================== */
+
+.tr-toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 320px;
+  padding: 24px;
+  transform: translate(-50%, -50%);
+  border-radius: 14px;
+  background: #fff;
+  color: #142b4a;
+  box-shadow: 0 15px 45px #0b1c3333;
+}
+
+.tr-toast button {
+  border: 0;
+  background: transparent;
+  color: #142b4a;
+  font-size: 20px;
+}
+
+/* =====================================
+   13. RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 1050px) {
+  .tr-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 760px) {
+  .tr-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tr-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .protection {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .treasury {
+    padding: 12px;
+  }
+
+  .tr-heading h1 {
+    font-size: 20px;
+  }
+
+  .tr-heading-actions {
+    flex-wrap: wrap;
+  }
+
+  .limits {
+    grid-template-columns: 1fr;
+  }
+
+  .wallet > h2 {
+    font-size: 28px;
+  }
+
+  .wallet-actions > span {
+    margin-left: 0;
+  }
+
+  .tr-side {
+    display: flex;
+  }
+
+  .transaction-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .transaction-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filters button {
+    padding: 6px;
+    font-size: 11px;
+  }
+
+  .table-scroll table {
+    min-width: 680px;
+  }
+}
+#topup {
+  margin-bottom: 20px;
+}
+.proceed {
+  margin-bottom: 12px;
+}
+.protection-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.protection-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #172235;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.protection-check {
+  flex-shrink: 0;
+  color: #269e82;
+  font-size: 19px;
+  font-weight: 700;
+}
+.source-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border: 1px solid #dce2e9;
+  border-radius: 9px;
+  background: #f0f4fa;
+  color: #142b4a;
+}
+.wallet-balance-display {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0;
+}
+
+.wallet-balance-display h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 50px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -1.5px;
+}
+
+.wallet-balance-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #c5d1e2;
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  .wallet-balance-display h2 {
+    font-size: 34px;
+  }
+}

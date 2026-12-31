@@ -3,6 +3,7 @@ import PlaceholderPage from "../components/common/PlaceholderPage";
 import DashboardLayout from "../components/layouts/DashboardLayout";
 import { ForgotPasswordPage, LoginPage, ProtectedRoute, RegisterPage } from "../features/auth";
 import { DashboardPage, SectionPlaceholder } from "../features/dashboard";
+import Treasury from "../features/dashboard/Treasury/Treasury";
 import { ReferralPage } from "../features/referrals";
 import { ProfilePage } from "../features/services";
 import { SupportLedgerPage } from "../features/support";
@@ -11,7 +12,7 @@ import Terms from "../components/common/Terms";
 
 // Sections linked from the sidebar that don't have a page yet.
 const dashboardSections = [
-  { path: "treasury", title: "Treasury" },
+ 
   { path: "transfers", title: "Transfers" },
   { path: "cards", title: "Cards" },
   { path: "investments", title: "Investments" },
@@ -23,27 +24,29 @@ const dashboardSections = [
 
 export const router = createBrowserRouter([
   { path: ROUTES.login, element: <LoginPage /> },
+  { path: "treasury", element: <Treasury /> },
   { path: ROUTES.register, element: <RegisterPage /> },
   { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
 
-  {
-    path: ROUTES.dashboard,
-    element: (
-      <ProtectedRoute>
-        <DashboardLayout />
-      </ProtectedRoute>
-    ),
-    children: [
-      { index: true, element: <DashboardPage /> },
-      { path: "referrals", element: <ReferralPage /> },
-      { path: "support-ledger", element: <SupportLedgerPage /> },
-      ...dashboardSections.map(({ path, title }) => ({
-        path,
-        element: <SectionPlaceholder title={title} />,
-      })),
-    ],
-  },
+ {
+  path: ROUTES.dashboard,
+  element: (
+    <ProtectedRoute>
+      <DashboardLayout />
+    </ProtectedRoute>
+  ),
+  children: [
+    { index: true, element: <DashboardPage /> },
+    { path: "referrals", element: <ReferralPage /> },
+    { path: "support-ledger", element: <SupportLedgerPage /> },
+    { path: "treasury", element: <Treasury /> },
 
+    ...dashboardSections.map(({ path, title }) => ({
+      path,
+      element: <SectionPlaceholder title={title} />,
+    })),
+  ],
+},
   {
     element: <DashboardLayout />,
     children: [
