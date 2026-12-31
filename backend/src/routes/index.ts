@@ -19,6 +19,12 @@ import orderRoutes from "./order.routes";
 import ottRoutes from "./ott.routes";
 import productRoutes from "./product.routes";
 import referralRoutes from "./referral.routes";
+import { supportRoutes } from "./support.routes";
+import giftCardRoutes from "./gift-card.routes";
+
+const v1Router = Router();
+
+// Existing routes
 import treasuryRoutes from "./treasury.routes";
 import { supportRoutes } from "./support.routes";
 import createChatCallsRoutes from "./chat-calls.routes";
@@ -59,6 +65,10 @@ v1Router.use(
 );
 
 // Service routes
+v1Router.use("/services", createServiceRoutes(prisma, requireAuth));
+
+// Gift Card routes
+v1Router.use("/gift-cards", giftCardRoutes);
 v1Router.use(
   "/services",
   createServiceRoutes(prisma, requireAuth)
