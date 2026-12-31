@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 
 import { prisma } from "../config/database.config";
@@ -8,6 +7,8 @@ import { dashboardRoutes } from "./dashboard.routes";
 import flightRoutes from "./flight.routes";
 import subscriptionRoutes from "./subscription.routes";
 import bankAccountRoutes from "./bankAccount.routes";
+import billRoutes from "./bill.routes";
+import rechargeRoutes from "./recharge.routes";
 import { createServiceRoutes } from "./service.routes";
 import { createInvoicingRoutes } from "./invoicing.routes";
 
@@ -33,6 +34,8 @@ v1Router.use("/bank-accounts", bankAccountRoutes);
 // Products and orders
 v1Router.use("/flights", flightRoutes);
 v1Router.use("/subscriptions", subscriptionRoutes);
+v1Router.use("/bills/recharges", rechargeRoutes);
+v1Router.use("/bills", billRoutes);
 v1Router.use("/products", productRoutes);
 v1Router.use("/ott", ottRoutes);
 v1Router.use("/cart", cartRoutes);
