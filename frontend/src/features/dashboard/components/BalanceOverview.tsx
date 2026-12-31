@@ -20,6 +20,7 @@ interface BalanceOverviewProps {
   tierName?: string;
   activeCards?: number;
   cartItems?: number;
+  onScanQR?: () => void;
 }
 
 export default function BalanceOverview({
@@ -27,6 +28,7 @@ export default function BalanceOverview({
   tierName,
   activeCards,
   cartItems,
+  onScanQR,
 }: BalanceOverviewProps) {
   const [hidden, setHidden] = useState(false);
   const [notice, setNotice] = useState("");
@@ -82,7 +84,13 @@ export default function BalanceOverview({
             <button
               key={label}
               type="button"
-              onClick={() => setNotice(`${label} is coming soon.`)}
+              onClick={() => {
+                if (label === "Scan QR" && onScanQR) {
+                  onScanQR();
+                  return;
+                }
+                setNotice(`${label} is coming soon.`);
+              }}
               className="flex min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-left transition hover:bg-white/10"
             >
               <span

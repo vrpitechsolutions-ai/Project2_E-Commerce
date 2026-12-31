@@ -19,7 +19,8 @@ beforeAll(async () => {
   });
   const { prisma, seedDatabase } = await import("../src/config/database.config");
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "ticket_messages", "attachments", "tickets", "auth_audit_logs", "login_attempts", "otp_codes", "password_resets", "auth_sessions", "app_bank_accounts", "issued_cards", "cart_entries", "activity_ledger", "user_accounts", "roles", "kyc_tiers", "membership_tiers" RESTART IDENTITY CASCADE;'
+    'TRUNCATE TABLE "subscriptions", "order_items", "orders", "coupons", "products", "product_categories", "ticket_messages", "attachments", "tickets", "auth_audit_logs", "login_attempts", "otp_codes", "password_resets", "auth_sessions", "app_bank_accounts", "issued_cards", "cart_entries", "activity_ledger", "user_accounts", "roles", "kyc_tiers", "membership_tiers" RESTART IDENTITY CASCADE;'
+    'TRUNCATE TABLE "card_applications", "card_products", "ticket_messages", "attachments", "tickets", "auth_audit_logs", "login_attempts", "otp_codes", "password_resets", "auth_sessions", "app_bank_accounts", "issued_cards", "cart_entries", "activity_ledger", "user_accounts", "roles", "kyc_tiers", "membership_tiers" RESTART IDENTITY CASCADE;'
   );
   await seedDatabase(prisma);
 });
